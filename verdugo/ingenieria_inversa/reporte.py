@@ -183,6 +183,50 @@ def html(datos):
                       'pares de palabras presentes en la mayoría de los competidores y ausentes en el sitio del cliente.</p>%s</section>'
                       % ''.join('<span class="term">%s · %d sitios</span>' % (_e(t['termino']), len(t['sitios']))
                                 for t in comp['terminos_que_ellos_trabajan']))
+    # Demanda (Planificador de palabras clave)
+    demanda = datos.get('demanda')
+    if demanda:
+        filas_d = ''.join('<tr><td>%s</td><td>%s</td><td>%s</td><td class="%s">%s</td><td>%s</td></tr>' % (
+            _e(f['palabra']), _e(f['volumen_texto'] or '—'), _e(f['competencia'] or '—'),
+            {True: 'ok', False: 'no', None: 'na'}[f['cliente']], ICONO[f['cliente']],
+            _e(', '.join(f['competidores']) or '—')) for f in demanda['palabras'][:30])
+        huecos = ''.join('<span class="term">%s · %s/mes</span>' % (_e(h['palabra']), _e(h['volumen_texto']))
+                         for h in demanda['huecos'])
+        partes.append('<section><h2>Demanda del nicho</h2><p class="lead">Palabras del Planificador de Google Ads '
+                      'ordenadas por búsquedas mensuales, y quién las menciona en su sitio.</p>%s'
+                      '<div class="scroll"><table><tr><th>Palabra clave</th><th>Búsquedas/mes</th><th>Competencia</th>'
+                      '<th>Cliente</th><th>Competidores que la mencionan</th></tr>%s</table></div></section>' % (
+                          ('<p><b>Con volumen y sin cubrir por el cliente:</b></p><p>%s</p>' % huecos) if huecos else '',
+                          filas_d))
+    # Historial
+    hist = datos.get('historial')
+    if hist:
+        bloques_h = []
+        for c in hist['cambios']:
+            detalles = []
+            if c['gano']:
+                detalles.append('Ahora sí: ' + '; '.join(g['revision'] for g in c['gano']))
+            if c['perdio']:
+                detalles.append('Ya no: ' + '; '.join(g['revision'] for g in c['perdio']))
+            if c['tecnologia_nueva']:
+                detalles.append('Tecnología nueva: ' + ', '.join(c['tecnologia_nueva']))
+            if c['tecnologia_retirada']:
+                detalles.append('Retiró: ' + ', '.join(c['tecnologia_retirada']))
+            if c['servicios_nuevos']:
+                detalles.append('Servicios nuevos: ' + '; '.join(c['servicios_nuevos']))
+            if c['precios_nuevos']:
+                detalles.append('Precios nuevos: ' + '; '.join(c['precios_nuevos']))
+            bloques_h.append('<li><b>%s</b> %s → %s%s</li>' % (
+                _e(c['sitio'] + (' (tu cliente)' if c['rol'] == 'cliente' else '')), _e(c['puntuacion_antes']),
+                _e(c['puntuacion_ahora']), ''.join('<br><span class="ev">%s</span>' % _e(d) for d in detalles)))
+        extra = []
+        if hist['competidores_nuevos']:
+            extra.append('<li>Nuevos en el radar: %s</li>' % _e(', '.join(hist['competidores_nuevos'])))
+        if hist['competidores_que_salieron']:
+            extra.append('<li>Ya no aparecen: %s</li>' % _e(', '.join(hist['competidores_que_salieron'])))
+        partes.append('<section><h2>Qué cambió desde el reporte anterior</h2><p class="lead">Comparado contra el '
+                      'reporte del %s.</p><ul class="lista">%s</ul></section>' % (
+                          _e(hist['anterior']), ''.join(bloques_h + extra) or '<li>Sin cambios detectados.</li>'))
     # Matriz
     m = comp['matriz']
     cab = ''.join('<th>%s</th>' % _e(s) for s in m['sitios'])
@@ -227,6 +271,13 @@ def markdown(datos):
     if comp['terminos_que_ellos_trabajan']:
         lineas += ['', '## Temas que ellos trabajan y tu cliente no', '',
                    ', '.join(t['termino'] for t in comp['terminos_que_ellos_trabajan'])]
+    if datos.get('demanda') and datos['demanda']['huecos']:
+        lineas += ['', '## Palabras con volumen que tu cliente no cubre', '']
+        lineas += ['- %s (%s/mes)' % (h['palabra'], h['volumen_texto']) for h in datos['demanda']['huecos']]
+    if datos.get('historial'):
+        lineas += ['', '## Qué cambió desde el %s' % datos['historial']['anterior'], '']
+        for c in datos['historial']['cambios']:
+            lineas.append('- %s: %s → %s' % (c['sitio'], c['puntuacion_antes'], c['puntuacion_ahora']))
     lineas += ['', '## Límites', ''] + ['- ' + x for x in LIMITES]
     return '\n'.join(lineas) + '\n'
 

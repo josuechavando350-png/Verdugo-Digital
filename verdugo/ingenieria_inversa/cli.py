@@ -10,7 +10,8 @@ import re
 
 from ..common import VerdugoError
 from .. import subscriptions
-from . import VERSION, captura, catalogo, lighthouse as faro, nicho, radar, renderizar, reporte
+from . import (VERSION, captura, catalogo, historial, lighthouse as faro, nicho, palabras, radar,
+               renderizar, reporte)
 
 SALIDA = 'reportes-ingenieria'
 REGLAS = [
@@ -45,6 +46,12 @@ def registrar(sub):
     c.add_argument('--competidor', action='append', required=True)
     c.add_argument('--salida', default=SALIDA)
     c.add_argument('--pdf', action='store_true')
+    _extras(c)
+
+
+def _extras(c):
+    c.add_argument('--palabras', help='CSV exportado del Planificador de palabras clave de Google Ads')
+    c.add_argument('--anterior', help='datos.json (o su carpeta) del reporte anterior para ver qué cambió')
 
 
 def _comunes(c):
@@ -56,6 +63,7 @@ def _comunes(c):
     c.add_argument('--guardar-html', action='store_true',
                    help='Guardar el HTML real en la carpeta del reporte (solo para calibrar; nunca en Git)')
     c.add_argument('--execute', action='store_true')
+    _extras(c)
 
 
 def requerir_pdf():
@@ -75,6 +83,8 @@ def _resultado(datos, archivos):
     return {'state': 'succeeded' if leidos else 'failed', 'version': VERSION, 'modo': datos['modo'],
             'archivos': archivos, 'peticiones': datos['peticiones'], 'resumen': comp['resumen'],
             'primeras_mejoras': [m['que_cambiar'] for m in comp['plan'][:5]],
+            'palabras_sin_cubrir': [h['palabra'] for h in (datos.get('demanda') or {}).get('huecos', [])[:5]],
+            'cambios_desde_anterior': len((datos.get('historial') or {}).get('cambios', [])),
             'nota': None if leidos else 'No se pudo leer ningún competidor; revisa errores en datos.json.'}
 
 
@@ -99,13 +109,29 @@ def plan(args):
                 presupuesto={'paginas_por_sitio': args.paginas, 'candidatos_maximos': min(20, args.top * 3)})
 
 
+def _complementos(args):
+    """Lee el CSV de palabras y el reporte anterior antes de tocar la red: si fallan, no se captura."""
+    lista = palabras.leer_planificador(args.palabras) if args.palabras else None
+    anterior = historial.leer(args.anterior) if args.anterior else None
+    return lista, anterior
+
+
+def _enriquecer(datos, lista, anterior):
+    if lista is not None:
+        datos['demanda'] = palabras.cruzar(lista, datos['cliente'], datos['competidores'])
+    if anterior is not None:
+        datos['historial'] = historial.comparar(anterior, datos)
+    return datos
+
+
 def ejecutar(engine, args):
     if args.ii_cmd == 'catalogo':
         return catalogo.summary(args.pieza)
     if args.pdf:
         requerir_pdf()
+    lista_palabras, anterior = _complementos(args)
     if args.ii_cmd == 'html':
-        datos = radar.modo_html(args.cliente, args.competidor)
+        datos = _enriquecer(radar.modo_html(args.cliente, args.competidor), lista_palabras, anterior)
         nombre = datos['cliente']['etiqueta'] if datos['cliente'] else 'archivos'
         return dict(_resultado(datos, reporte.escribir(_carpeta(args.salida, nombre), datos, args.pdf)), red=False)
     if not args.execute:
@@ -136,4 +162,5 @@ def ejecutar(engine, args):
     finally:
         if renderizador is not None:
             renderizador.cerrar()
+    _enriquecer(datos, lista_palabras, anterior)
     return _resultado(datos, reporte.escribir(_carpeta(args.salida, nombre), datos, args.pdf, crudo))

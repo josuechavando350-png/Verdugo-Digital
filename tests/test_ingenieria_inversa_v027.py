@@ -16,8 +16,8 @@ from verdugo.__main__ import main
 from verdugo.catalog import catalog
 from verdugo.common import VerdugoError
 from verdugo.engine import Engine
-from verdugo.ingenieria_inversa import (analisis, captura, catalogo, cli, comparar, dominios, huellas,
-                                        lectura, nicho, oferta, radar, reporte)
+from verdugo.ingenieria_inversa import (analisis, captura, catalogo, cli, comparar, dominios, historial, huellas,
+                                        lectura, lighthouse, nicho, oferta, palabras, radar, renderizar, reporte)
 from verdugo.transport import TransportError
 
 F = Path(__file__).resolve().parent / 'fixtures' / 'ingenieria_inversa'
@@ -330,6 +330,110 @@ class NichoTests(unittest.TestCase):
             self.assertEqual(2, len(nicho.leer_lista(ruta)))
 
 
+class ComplementosTests(unittest.TestCase):
+    def datos(self):
+        nav, _, _ = navegador()
+        return radar.modo_competidor(nav, 'cliente.example', ['alfa-defensa.example', 'beta-abogados.example'], 3)
+
+    def test_planificador_utf16_con_rangos_y_cruce(self):
+        lista = palabras.leer_planificador(F / 'planificador.csv')
+        self.assertEqual(4, len(lista))  # el duplicado con mayúsculas se descarta
+        self.assertEqual((1000, 10000), (lista[0]['volumen_min'], lista[0]['volumen_max']))
+        datos = self.datos()
+        cruce = palabras.cruzar(lista, datos['cliente'], datos['competidores'])
+        amparo = next(f for f in cruce['palabras'] if f['palabra'] == 'amparo penal')
+        self.assertFalse(amparo['cliente'])
+        self.assertEqual(['alfa-defensa.example', 'beta-abogados.example'], amparo['competidores'])
+        self.assertIn('amparo penal', [h['palabra'] for h in cruce['huecos']])
+
+    def test_csv_sin_columnas_falla(self):
+        with tempfile.TemporaryDirectory() as d:
+            ruta = Path(d) / 'malo.csv'
+            ruta.write_text('a,b\n1,2\n', encoding='utf-8')
+            with self.assertRaisesRegex(VerdugoError, 'Palabra clave'):
+                palabras.leer_planificador(ruta)
+
+    def test_historial_detecta_lo_que_cambio(self):
+        actual = self.datos()
+        anterior = json.loads(json.dumps(reporte.publico(actual)))
+        alfa = next(p for p in anterior['competidores'] if p['etiqueta'] == 'alfa-defensa.example')
+        alfa['tecnologia'] = [h for h in alfa['tecnologia'] if h['id'] != 'meta-pixel']
+        next(c for c in alfa['chequeos'] if c['id'] == 'whatsapp')['pasa'] = False
+        alfa['puntuacion']['total'] -= 5
+        anterior['generado'] = '2026-10-30 10:00'
+        cambio = historial.comparar(anterior, actual)
+        fila = next(c for c in cambio['cambios'] if c['sitio'] == 'alfa-defensa.example')
+        self.assertIn('Píxel de Meta', fila['tecnologia_nueva'])
+        self.assertIn('Botón o enlace de WhatsApp', [g['revision'] for g in fila['gano']])
+        actual['historial'] = cambio
+        actual['demanda'] = palabras.cruzar(palabras.leer_planificador(F / 'planificador.csv'),
+                                            actual['cliente'], actual['competidores'])
+        html = reporte.html(reporte.publico(actual))
+        self.assertIn('Qué cambió desde el reporte anterior', html)
+        self.assertIn('Demanda del nicho', html)
+
+    def test_lighthouse_interpreta_y_cuenta_en_chequeos(self):
+        crudo = {'lighthouseVersion': '13.6.0', 'categories': {'performance': {'score': 0.42}, 'seo': {'score': 0.92},
+                                                               'accessibility': {'score': 0.88},
+                                                               'best-practices': {'score': 0.75}},
+                 'audits': {'largest-contentful-paint': {'numericValue': 5234.2}, 'cumulative-layout-shift': {'numericValue': 0.1234}}}
+        lh = lighthouse.interpretar(crudo)
+        self.assertEqual({'rendimiento': 42, 'seo': 92, 'accesibilidad': 88, 'buenas_practicas': 75}, {
+            k: lh[k] for k in ('rendimiento', 'seo', 'accesibilidad', 'buenas_practicas')})
+        self.assertEqual(5234, lh['lcp_ms'])
+        nav, _, _ = navegador()
+        cap = captura.capturar_sitio(nav, 'alfa-defensa.example', 1)
+        cap['lighthouse'] = lh
+        estado = {c['id']: c['pasa'] for c in analisis.perfil('alfa', cap)['chequeos']}
+        self.assertFalse(estado['lh_rendimiento'])
+        self.assertTrue(estado['lh_seo'])
+        with patch('shutil.which', return_value=None):
+            with self.assertRaisesRegex(VerdugoError, 'npm install -g lighthouse'):
+                lighthouse.auditar('https://alfa-defensa.example/')
+
+    def test_reglas_del_navegador(self):
+        r = renderizar.Renderizador.__new__(renderizar.Renderizador)
+        r._hosts = {'alfa-defensa.example': True, 'interno.example': False}
+        self.assertTrue(r.permitida('GET', 'script', 'https://alfa-defensa.example/app.js'))
+        self.assertFalse(r.permitida('POST', 'xhr', 'https://alfa-defensa.example/api'))
+        self.assertFalse(r.permitida('GET', 'image', 'https://alfa-defensa.example/foto.jpg'))
+        self.assertFalse(r.permitida('GET', 'xhr', 'https://alfa-defensa.example/g/collect?v=2'))
+        self.assertFalse(r.permitida('GET', 'script', 'https://interno.example/x.js'))
+        self.assertFalse(r.permitida('GET', 'document', 'file:///etc/passwd'))
+        with patch.object(renderizar, 'disponible', return_value=False):
+            with self.assertRaisesRegex(VerdugoError, 'Playwright'):
+                renderizar.requerir()
+
+    def test_render_reemplaza_el_html_y_registra_errores(self):
+        class Falso:
+            def html(self, url):
+                return url, '<html><body><h1>Pintado con JS</h1><a href="https://wa.me/5215511112222">WA</a></body></html>'
+        http = FakeHTTP()
+        nav = captura.Navegador(http=http, pausa=0, dormir=lambda s: None, renderizador=Falso())
+        pagina = nav.pagina('https://gamma.example/')
+        self.assertTrue(pagina['renderizada'])
+        self.assertIn('Pintado con JS', pagina['html'])
+
+        class Roto:
+            def html(self, url):
+                raise VerdugoError('No se pudo renderizar (TimeoutError)')
+        nav = captura.Navegador(http=FakeHTTP(), pausa=0, dormir=lambda s: None, renderizador=Roto())
+        pagina = nav.pagina('https://gamma.example/')
+        self.assertFalse(pagina['renderizada'])
+        self.assertIn('TimeoutError', pagina['render_error'])
+
+    def test_guardar_html_solo_en_la_carpeta_del_reporte(self):
+        nav, _, _ = navegador()
+        crudo = []
+        datos = radar.modo_competidor(nav, None, ['beta-abogados.example'], 1, crudo=crudo)
+        with tempfile.TemporaryDirectory() as d:
+            archivos = reporte.escribir(Path(d) / 'rep', datos, crudo=crudo)
+            indice = json.loads((Path(archivos['paginas_crudas']) / 'indice.json').read_text(encoding='utf-8'))
+            self.assertEqual('https://beta-abogados.example/', indice[0]['url'])
+            self.assertTrue((Path(d) / 'rep' / indice[0]['archivo']).is_file())
+            self.assertNotIn('<html', Path(archivos['json']).read_text(encoding='utf-8'))
+
+
 class CliTests(unittest.TestCase):
     def correr(self, *argumentos):
         salida, errores = io.StringIO(), io.StringIO()
@@ -367,7 +471,8 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             config = {'tenants': {'nexus': {'services': {}}, 'otro': {'services': {}}}}
             args = argparse.Namespace(ii_cmd='competidor', cliente=None, competidor=['alfa-defensa.example'],
-                                      paginas=2, salida=d, pdf=False, execute=True)
+                                      paginas=2, salida=d, pdf=False, execute=True, palabras=None, anterior=None,
+                                      render=False, lighthouse=False, guardar_html=False)
             visor = Engine(Path(d) / 's.sqlite3', config, 'nexus', role='viewer')
             try:
                 with self.assertRaisesRegex(VerdugoError, 'rol operator'):

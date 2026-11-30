@@ -78,7 +78,8 @@ jobs:
           GUARDAR_HTML: ${{ inputs.guardar_html }}
         run: |
           set -euo pipefail
-          args=(--state "$RUNNER_TEMP/verdugo.sqlite3" ingenieria-inversa "$MODO")
+          install -d -m 700 "$RUNNER_TEMP/estado"
+          args=(--state "$RUNNER_TEMP/estado/verdugo.sqlite3" ingenieria-inversa "$MODO")
           if [ "$MODO" = "nicho" ]; then
             args+=(--giro "$GIRO" --zona "$ZONA" --top "$TOP")
           fi
