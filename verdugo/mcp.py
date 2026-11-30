@@ -9,6 +9,7 @@ from .adapters import SPECS
 from . import source_evidence, license_policy, connections, product
 from . import workflow, jobs, reconciliation, readback, surface, commercial, pilot, office, subscriptions, ads
 from . import __version__, closed_loop
+from . import cerebro
 from .bridge import contact_bridge
 from .diagnostics import doctor
 
@@ -17,6 +18,10 @@ SUPPORTED = (VERSION, '2025-06-18')
 OBJ = {'type': 'object'}
 BOOL = {'type': 'boolean', 'default': False}
 TOOLS = [
+ ('verdugo_cerebro_buscar','Read-only search over the sourced marketing knowledge cards. No network, no state, no tenant data.', {'consulta': {'type': 'string'}, 'tema': {'type': 'string'}, 'limite': {'type': 'integer'}}, [], True),
+ ('verdugo_cerebro_revisar','Read-only checklist for one piece of copy against the knowledge cards. Reports what is missing; it does not predict reach, virality or sales.', {'pieza': OBJ}, ['pieza'], True),
+ ('verdugo_cerebro_pronostico','Read-only probability that each variant has the highest rate, computed from counts supplied by the caller. Not neuroforecasting and not a sales forecast.', {'solicitud': OBJ}, ['solicitud'], True),
+ ('verdugo_cerebro_plan','Read-only content and measurement plan built from the knowledge cards. Publishes nothing, sends nothing and starts no campaign.', {'solicitud': OBJ}, ['solicitud'], True),
  ('verdugo_closed_loop_status','Read-only closed-loop attribution, paid sales and reconciliation status. No uploads, exports or matching.', {'params': OBJ}, [], True),
  ('verdugo_ads_report', 'Read-only local advertising aggregates. Platform conversions are not paid clients; no imports or subscription changes.',
   {'params': OBJ}, [], True),
@@ -86,6 +91,7 @@ def invoke(engine, name, args):
     if not spec: raise VerdugoError('Unknown tool')
     fields(args, spec[3], set(spec[2])-set(spec[3]),
            max_bytes=workflow.MAX_MANIFEST_BYTES if name in ('verdugo_product_run', 'verdugo_workflow') else 32768)
+    if name in cerebro.HERRAMIENTAS: return cerebro.herramienta(name, args)
     if name == 'verdugo_product_status': return product.overview(engine, args.get('dataset', 'real'))
     if name == 'verdugo_closed_loop_status':
         params=args.get('params',{});fields(params,(),('start_date','end_date'))

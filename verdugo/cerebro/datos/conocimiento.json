@@ -1,0 +1,695 @@
+{
+  "version": 1,
+  "revisado": "2026-11-30",
+  "aviso": "Cada ficha resume una fuente publicada y dice hasta dónde llega. Nada aquí garantiza ventas ni viralidad.",
+  "niveles": {
+    "experimento": "Experimento publicado en revista arbitrada",
+    "analisis-masivo": "Análisis de datos a gran escala publicado en revista arbitrada",
+    "base-de-casos": "Análisis de bases de casos de la industria publicitaria",
+    "libro": "Síntesis de investigación publicada en libro",
+    "documentacion-oficial": "Documentación o declaración oficial de la plataforma",
+    "dato-de-proveedor": "Cifra publicada por la propia plataforma o proveedor, sin auditoría independiente",
+    "encuesta": "Encuestas y mediciones de audiencia",
+    "metodo-propio": "Método de Verdugo apoyado en las fichas que cita"
+  },
+  "temas": {
+    "neuro": "Neuroforecasting y neuromarketing",
+    "viralidad": "Por qué se comparte el contenido",
+    "marca": "Cómo crecen las marcas",
+    "creatividad": "Creatividad que funciona",
+    "plataformas": "Cómo recomiendan las plataformas",
+    "busqueda": "Google: búsqueda y mapa",
+    "web": "Sitio web",
+    "ventas": "Respuesta y cierre",
+    "mexico": "Audiencia en México",
+    "medicion": "Medición y pronóstico"
+  },
+  "fichas": [
+    {
+      "id": "neuro-senal-afectiva-escala",
+      "tema": "neuro",
+      "titulo": "La señal afectiva de pocos anticipa la conducta de muchos",
+      "principio": "Treinta personas eligieron proyectos de crowdfunding dentro de un resonador. La actividad del núcleo accumbens y de la corteza prefrontal medial predijo lo que cada quien apoyaba, pero solo la del núcleo accumbens anticipó qué proyectos se fondearon en internet semanas después, mejor que las propias elecciones del grupo.",
+      "nivel": "experimento",
+      "aplicar": [
+        "Diseña la pieza para provocar anticipación de algo bueno antes de dar argumentos.",
+        "No confundas una pieza que convence en una junta con una pieza que mueve a desconocidos."
+      ],
+      "medir": "Conducta temprana de una muestra pequeña: retención del arranque, envíos y clics.",
+      "limites": "Muestra de 30 personas y un solo tipo de decisión. La señal se midió con resonancia magnética; no existe forma de medirla con un celular.",
+      "fuentes": [
+        {"titulo": "When Brain Beats Behavior: Neuroforecasting Crowdfunding Outcomes", "autores": "Genevsky, Yoon y Knutson", "anio": 2017, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5588458"}
+      ]
+    },
+    {
+      "id": "neuro-afecto-generaliza",
+      "tema": "neuro",
+      "titulo": "La reacción inmediata se parece más entre personas que la opinión razonada",
+      "principio": "El marco de neuroforecasting propone que los componentes afectivos tempranos de una decisión se repiten más de una persona a otra que los componentes deliberados, y por eso sirven mejor para anticipar al mercado.",
+      "nivel": "experimento",
+      "aplicar": [
+        "Evalúa primero qué se siente en el primer instante y después qué se entiende.",
+        "Cuando dos versiones dicen lo mismo, quédate con la que provoca reacción más rápida."
+      ],
+      "medir": "Compara versiones por su tasa de retención del arranque, no por comentarios.",
+      "limites": "Es un marco apoyado en un número reducido de estudios; sigue en investigación.",
+      "fuentes": [
+        {"titulo": "Neuroforecasting Aggregate Choice", "autores": "Knutson y Genevsky", "anio": 2018, "url": "https://stanford.edu/~knutson/nfc/knutson18.pdf"}
+      ]
+    },
+    {
+      "id": "neuro-arranque-video",
+      "tema": "neuro",
+      "titulo": "El pronóstico de un video se decide en su arranque",
+      "principio": "Con 36 participantes, más actividad del núcleo accumbens y menos de la ínsula anterior al inicio de cada video pronosticaron cuántas veces y cuánto tiempo se vio ese video en YouTube, por encima de las medidas convencionales.",
+      "nivel": "experimento",
+      "aplicar": [
+        "Abre con la promesa o la imagen más fuerte; corta saludos y presentaciones.",
+        "Evita abrir con confusión, relleno o amenaza sin salida: son señales de rechazo.",
+        "Graba dos o tres arranques distintos para la misma pieza y compáralos."
+      ],
+      "medir": "Porcentaje de personas que siguen viendo después de 3 segundos y duración media.",
+      "limites": "36 personas, videos de YouTube de una época concreta. El estudio mide cerebros, no dicta qué escribir.",
+      "fuentes": [
+        {"titulo": "Brain activity forecasts video engagement in an internet attention market", "autores": "Tong, Acikalin, Genevsky, Shiv y Knutson", "anio": 2020, "url": "https://stanford.edu/~knutson/nfc/tong20.pdf"},
+        {"titulo": "Nota de Stanford sobre el estudio", "autores": "Stanford Report", "anio": 2020, "url": "https://news.stanford.edu/stories/2020/03/brain-knows-whether-video-will-go-viral-online"}
+      ]
+    },
+    {
+      "id": "neuro-opinion-no-escala",
+      "tema": "neuro",
+      "titulo": "Lo que la gente dice que le gusta no predice a la multitud",
+      "principio": "En el estudio de videos, lo que cada participante declaró sirvió para predecir su propia conducta pero no la del público general. En el estudio de anuncios de televisión, la actividad cerebral explicó la respuesta del mercado más allá de las encuestas.",
+      "nivel": "experimento",
+      "aplicar": [
+        "No decidas una campaña preguntando '¿te gusta?' a conocidos.",
+        "Decide con conducta observada: quién siguió viendo, quién lo envió, quién escribió."
+      ],
+      "medir": "Tasas de conducta por variante con el pronóstico de Verdugo.",
+      "limites": "No significa que las encuestas no sirvan para nada; significa que no bastan para anticipar resultados agregados.",
+      "fuentes": [
+        {"titulo": "Brain activity forecasts video engagement in an internet attention market", "autores": "Tong y colaboradores", "anio": 2020, "url": "https://stanford.edu/~knutson/nfc/tong20.pdf"},
+        {"titulo": "Predicting Advertising Success Beyond Traditional Measures", "autores": "Venkatraman y colaboradores", "anio": 2015, "url": "https://stanford.edu/~knutson/nfc/venkatraman15.pdf"}
+      ]
+    },
+    {
+      "id": "neuro-estriado-anuncios",
+      "tema": "neuro",
+      "titulo": "En anuncios, la señal de recompensa fue el mejor predictor",
+      "principio": "Un estudio comparó seis métodos de investigación con anuncios de televisión de 30 segundos y más de 300 participantes. La actividad del estriado ventral medida con resonancia fue lo que más explicó la respuesta real del mercado a la publicidad, por encima de lo declarado.",
+      "nivel": "experimento",
+      "aplicar": [
+        "Construye el anuncio alrededor de un deseo concreto del cliente, no de la lista de servicios.",
+        "Muestra el resultado deseado pronto y de forma visible."
+      ],
+      "medir": "Respuesta directa por anuncio: mensajes, llamadas y formularios por cada mil impresiones.",
+      "limites": "La resonancia magnética es costosa y no hay un sustituto barato validado con la misma fuerza.",
+      "fuentes": [
+        {"titulo": "Predicting Advertising Success Beyond Traditional Measures: New Insights from Neurophysiological Methods and Market Response Modeling", "autores": "Venkatraman y colaboradores", "anio": 2015, "url": "https://stanford.edu/~knutson/nfc/venkatraman15.pdf"}
+      ]
+    },
+    {
+      "id": "neuro-limites-honestos",
+      "tema": "neuro",
+      "titulo": "Lo que Verdugo sí hace y lo que no con el neuroforecasting",
+      "principio": "El neuroforecasting real requiere escanear cerebros. Se ha probado en crowdfunding, videos, anuncios y hasta movimientos de precios de acciones, siempre con decenas de participantes. Verdugo no mide actividad cerebral: aplica sus hallazgos al diseño del arranque y pronostica con conducta temprana.",
+      "nivel": "experimento",
+      "aplicar": [
+        "Vende el método con su nombre correcto: diseño basado en hallazgos de neuroforecasting y pronóstico con datos tempranos.",
+        "No prometas leer la mente del cliente ni garantizar el resultado de un anuncio."
+      ],
+      "medir": "No aplica: es un límite de alcance.",
+      "limites": "Son estudios con muestras pequeñas y falta replicarlos a mayor escala.",
+      "fuentes": [
+        {"titulo": "Brain Activity Foreshadows Stock Price Dynamics", "autores": "Stallen y colaboradores", "anio": 2021, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8026346"}
+      ]
+    },
+    {
+      "id": "viral-alta-activacion",
+      "tema": "viralidad",
+      "titulo": "Se comparte lo que activa, no lo que apaga",
+      "principio": "Al analizar tres meses de artículos del New York Times, el contenido que despierta emociones de alta activación, como asombro, enojo o ansiedad, se compartió más; el que provoca tristeza, de baja activación, se compartió menos.",
+      "nivel": "analisis-masivo",
+      "aplicar": [
+        "Busca asombro: un dato, un antes y después o un caso que haga decir 'no sabía eso'.",
+        "Si tocas un miedo o una injusticia, ofrece la salida en la misma pieza.",
+        "Evita piezas que solo dejan desánimo."
+      ],
+      "medir": "Envíos y compartidos divididos entre alcance.",
+      "limites": "Son artículos de un periódico de Estados Unidos, no videos cortos; la relación es estadística, no una receta.",
+      "fuentes": [
+        {"titulo": "What Makes Online Content Viral?", "autores": "Berger y Milkman", "anio": 2012, "url": "https://faculty.wharton.upenn.edu/wp-content/uploads/2011/11/Virality.pdf"}
+      ]
+    },
+    {
+      "id": "viral-positivo-gana",
+      "tema": "viralidad",
+      "titulo": "Lo positivo viaja más que lo negativo",
+      "principio": "En el mismo análisis, el contenido positivo fue más viral que el negativo, aunque la activación emocional pesa por separado.",
+      "nivel": "analisis-masivo",
+      "aplicar": [
+        "Cuando puedas elegir el ángulo, cuenta lo que se gana antes que lo que se pierde.",
+        "Usa el enojo o la alarma con medida y siempre con solución."
+      ],
+      "medir": "Compara dos ángulos de la misma idea por envíos entre alcance.",
+      "limites": "Promedio de un medio y una época; hay temas donde la alerta legítima funciona mejor.",
+      "fuentes": [
+        {"titulo": "What Makes Online Content Viral?", "autores": "Berger y Milkman", "anio": 2012, "url": "https://faculty.wharton.upenn.edu/wp-content/uploads/2011/11/Virality.pdf"}
+      ]
+    },
+    {
+      "id": "viral-utilidad-practica",
+      "tema": "viralidad",
+      "titulo": "Lo útil, lo interesante y lo sorprendente también se envían",
+      "principio": "El contenido con utilidad práctica, interesante o sorprendente se asoció con más envíos, y el efecto de la emoción se mantuvo aun descontando esos rasgos.",
+      "nivel": "analisis-masivo",
+      "aplicar": [
+        "Convierte lo que el cliente pregunta siempre en piezas de 'cómo' con pasos claros.",
+        "Entrega algo que se pueda guardar: lista, plantilla, costo real, error común."
+      ],
+      "medir": "Guardados y envíos entre alcance.",
+      "limites": "Utilidad sin emoción suele guardarse pero no siempre se envía.",
+      "fuentes": [
+        {"titulo": "What Makes Online Content Viral?", "autores": "Berger y Milkman", "anio": 2012, "url": "https://faculty.wharton.upenn.edu/wp-content/uploads/2011/11/Virality.pdf"}
+      ]
+    },
+    {
+      "id": "viral-raro-pero-real",
+      "tema": "viralidad",
+      "titulo": "Lo viral existe, pero es raro; lo popular casi siempre tiene un emisor grande",
+      "principio": "Un análisis de mil millones de eventos de difusión en Twitter encontró que lo popular crece tanto por una emisión grande de una sola fuente como por cadenas de persona a persona, y en todas las mezclas intermedias. Las cadenas verdaderamente virales aparecieron, pero fueron pocas.",
+      "nivel": "analisis-masivo",
+      "aplicar": [
+        "No planees 'un viral': planea muchos intentos buenos.",
+        "Construye tu propia emisión: base de clientes en WhatsApp, colaboraciones y cuentas aliadas que publiquen la pieza."
+      ],
+      "medir": "De dónde llega el alcance: seguidores, no seguidores y envíos.",
+      "limites": "Datos de Twitter de la década pasada; las plataformas de video recomiendan de forma distinta.",
+      "fuentes": [
+        {"titulo": "The Structural Virality of Online Diffusion", "autores": "Goel, Anderson, Hofman y Watts", "anio": 2016, "url": "https://5harad.com/papers/twiral.pdf"}
+      ]
+    },
+    {
+      "id": "viral-impredecible",
+      "tema": "viralidad",
+      "titulo": "La calidad pone el piso; el éxito exacto no se puede predecir",
+      "principio": "En un mercado musical artificial con 14,341 participantes, ver lo que otros descargaban aumentó la desigualdad y la impredecibilidad del éxito. Las mejores canciones rara vez quedaron mal y las peores rara vez quedaron bien, pero cualquier otro resultado fue posible.",
+      "nivel": "experimento",
+      "aplicar": [
+        "Sube la calidad media de todas las piezas en lugar de apostar todo a una.",
+        "A un cliente dile la verdad: se puede mejorar la probabilidad, no garantizar un éxito."
+      ],
+      "medir": "Mediana de alcance y de envíos del mes, no el mejor video.",
+      "limites": "Experimento con canciones desconocidas; el principio es general pero las magnitudes no se trasladan.",
+      "fuentes": [
+        {"titulo": "Experimental Study of Inequality and Unpredictability in an Artificial Cultural Market", "autores": "Salganik, Dodds y Watts", "anio": 2006, "url": "https://doi.org/10.1126/science.1121066"}
+      ]
+    },
+    {
+      "id": "marca-largo-y-corto",
+      "tema": "marca",
+      "titulo": "Marca y activación trabajan en plazos distintos",
+      "principio": "El análisis de 996 campañas del banco de casos del IPA entre 1980 y 2010 encontró que la construcción de marca rinde a largo plazo y la activación de ventas a corto, con un equilibrio promedio cercano a 60 por ciento marca y 40 por ciento activación.",
+      "nivel": "base-de-casos",
+      "aplicar": [
+        "Separa en tu calendario las piezas que construyen recuerdo de las que piden la venta hoy.",
+        "No midas una pieza de marca con el costo por mensaje de esta semana."
+      ],
+      "medir": "Activación: mensajes y ventas de la semana. Marca: búsquedas del nombre y mensajes directos sin anuncio a lo largo de meses.",
+      "limites": "Es un promedio de campañas que se inscribieron a premios; cambia por categoría y etapa del negocio, y tiene críticos. Un negocio nuevo sin caja puede necesitar más activación al inicio.",
+      "fuentes": [
+        {"titulo": "The Long and the Short of It", "autores": "Binet y Field, IPA", "anio": 2013, "url": "https://ipa.co.uk/knowledge/ipa-blog/the-next-chapter-for-the-long-and-the-short-of-it/"}
+      ]
+    },
+    {
+      "id": "marca-penetracion",
+      "tema": "marca",
+      "titulo": "Se crece ganando compradores nuevos y ocasionales",
+      "principio": "La investigación del Instituto Ehrenberg-Bass sostiene que las marcas crecen sobre todo por penetración, es decir, por sumar compradores, muchos de ellos ocasionales, y que las marcas pequeñas tienen menos compradores que además son algo menos leales.",
+      "nivel": "libro",
+      "aplicar": [
+        "Háblale a todos los que podrían necesitar el servicio, no solo a quienes ya te siguen.",
+        "Reserva parte del contenido para gente que nunca ha oído de la marca."
+      ],
+      "medir": "Cuentas nuevas alcanzadas y clientes nuevos por mes.",
+      "limites": "Leyes observadas principalmente en consumo masivo; en servicios de alto valor la recomendación personal pesa más.",
+      "fuentes": [
+        {"titulo": "How Brands Grow", "autores": "Byron Sharp", "anio": 2010, "url": "https://contagious.com/iq/article/how-brands-grow"}
+      ]
+    },
+    {
+      "id": "marca-disponibilidad",
+      "tema": "marca",
+      "titulo": "Venir a la mente y ser fácil de comprar",
+      "principio": "Una marca crece cuando viene a la mente en el momento de necesidad, que es la disponibilidad mental, y cuando es fácil de encontrar y contratar, que es la disponibilidad física.",
+      "nivel": "libro",
+      "aplicar": [
+        "Liga la marca a situaciones concretas: 'cuando te llegue un citatorio', 'cuando se fugue el agua'.",
+        "Quita fricción para contratar: botón de WhatsApp, ficha de Google completa, horarios y precio de entrada claros."
+      ],
+      "medir": "Búsquedas del nombre de la marca y solicitudes de cómo llegar o llamar en la ficha de Google.",
+      "limites": "Medir disponibilidad mental con rigor requiere encuestas; en un negocio chico se usan indicadores aproximados.",
+      "fuentes": [
+        {"titulo": "How Brands Grow", "autores": "Sharp; Romaniuk y Sharp", "anio": 2015, "url": "https://contagious.com/iq/article/how-brands-grow"}
+      ]
+    },
+    {
+      "id": "marca-activos-distintivos",
+      "tema": "marca",
+      "titulo": "Activos distintivos usados siempre igual",
+      "principio": "Colores, logotipo, personaje, frase o sonido propios hacen que la gente reconozca la marca sin leer el nombre, siempre que se usen de forma consistente durante años.",
+      "nivel": "libro",
+      "aplicar": [
+        "Elige de dos a cuatro activos y repítelos en todas las piezas.",
+        "No cambies de estilo cada mes: el reconocimiento se construye por repetición."
+      ],
+      "medir": "Muestra una pieza sin logotipo a diez personas del público y cuenta cuántas dicen la marca.",
+      "limites": "Un activo nuevo tarda en funcionar; no esperes efecto en semanas.",
+      "fuentes": [
+        {"titulo": "How Brands Grow", "autores": "Sharp; Romaniuk y Sharp", "anio": 2015, "url": "https://contagious.com/iq/article/how-brands-grow"}
+      ]
+    },
+    {
+      "id": "marca-compromiso-creativo",
+      "tema": "marca",
+      "titulo": "Compromiso creativo: presupuesto, duración y número de canales",
+      "principio": "Un análisis de cerca de cinco mil casos de premios de efectividad entre 2011 y 2019 encontró que la efectividad sube con el compromiso creativo, una medida que combina presupuesto de medios, duración de la campaña y cantidad de canales.",
+      "nivel": "base-de-casos",
+      "aplicar": [
+        "Sostén una misma idea durante meses y en varios canales en vez de cambiarla cada semana.",
+        "Si no hay presupuesto, compensa con duración y con más canales propios."
+      ],
+      "medir": "Semanas que lleva viva la idea y canales donde aparece.",
+      "limites": "Casos de marcas que se inscriben a premios; no hay grupo de control.",
+      "fuentes": [
+        {"titulo": "The Effectiveness Code", "autores": "Hurman y Field, Cannes Lions y WARC", "anio": 2020, "url": "https://lbbonline.com/news/cannes-lions-and-warc-release-white-paper-the-effectiveness-code"}
+      ]
+    },
+    {
+      "id": "marca-escalera-efectividad",
+      "tema": "marca",
+      "titulo": "La escalera de efectividad creativa",
+      "principio": "El mismo trabajo ordena los efectos de la creatividad en seis niveles, del más bajo, una idea influyente, al más alto, un ícono duradero, pasando por cambio de conducta, pico de ventas, construcción de marca y triunfo comercial.",
+      "nivel": "base-de-casos",
+      "aplicar": [
+        "Antes de producir, escribe a qué nivel apunta la campaña y con qué número se va a comprobar.",
+        "No presentes alcance o comentarios como si fueran ventas."
+      ],
+      "medir": "El indicador del nivel elegido: conversación, conducta, ventas del periodo, marca o ganancia sostenida.",
+      "limites": "Es una herramienta de planeación y evaluación, no un resultado experimental.",
+      "fuentes": [
+        {"titulo": "The Creative Effectiveness Ladder", "autores": "IPA, Cannes Lions y WARC", "anio": 2020, "url": "https://ipa.co.uk/effworks/marketing-marketing-v2/creative-effectiveness-ladder"}
+      ]
+    },
+    {
+      "id": "creativo-hemisferio-derecho",
+      "tema": "creatividad",
+      "titulo": "Personas, lugar, historia y humor construyen efecto duradero",
+      "principio": "El trabajo de Orlando Wood con System1 asocia el crecimiento a largo plazo con rasgos como personajes, sentido de lugar, historia y humor, y documenta que los anuncios británicos traían en promedio más rasgos abstractos y directos, 3.9, que rasgos de ese tipo, 2.3.",
+      "nivel": "base-de-casos",
+      "aplicar": [
+        "Pon a una persona con nombre y situación en la pieza, no solo texto sobre fondo.",
+        "Muestra el lugar real: el despacho, la obra, el consultorio.",
+        "Cuenta un caso con principio, problema y desenlace."
+      ],
+      "medir": "Retención a mitad del video y recordación de la marca en la muestra pequeña.",
+      "limites": "Metodología propia de un proveedor de pruebas de anuncios; se basa en televisión de Reino Unido.",
+      "fuentes": [
+        {"titulo": "Lemon. How the advertising brain turned sour", "autores": "Orlando Wood, IPA y System1", "anio": 2019, "url": "https://lbbonline.com/news/are-ads-becoming-too-far-left-brain"}
+      ]
+    },
+    {
+      "id": "creativo-emocion-positiva",
+      "tema": "creatividad",
+      "titulo": "Emoción positiva por encima del promedio, más recordación",
+      "principio": "Un estudio de Pinterest con System1 reportó que los anuncios digitales que provocan emoción positiva superior al promedio logran alrededor de 20 por ciento más recordación y seis veces más intención de actuar.",
+      "nivel": "dato-de-proveedor",
+      "aplicar": [
+        "Cierra con el alivio o el logro del cliente, no con la amenaza.",
+        "Prueba la versión con sonrisa, humor ligero o satisfacción visible."
+      ],
+      "medir": "Clics y mensajes por cada mil impresiones entre versión neutra y versión positiva.",
+      "limites": "Estudio pagado por una plataforma publicitaria; tómalo como indicio, no como ley.",
+      "fuentes": [
+        {"titulo": "Emotion and digital ad effectiveness", "autores": "Pinterest y System1", "anio": 2024, "url": "https://business.pinterest.com/insights/emotion-and-digital-ad-effectiveness"}
+      ]
+    },
+    {
+      "id": "creativo-abcd-atencion",
+      "tema": "creatividad",
+      "titulo": "Atención: entra directo a la historia",
+      "principio": "La guía de Google para video pide enganchar y sostener la atención con una historia inmersiva: entrar al tema de inmediato, usar ritmo ágil y encuadre cerrado, apoyar el mensaje con audio y texto en pantalla y cuidar brillo y contraste para pantallas chicas.",
+      "nivel": "documentacion-oficial",
+      "aplicar": [
+        "Primer plano cerrado y acción desde el primer cuadro.",
+        "Texto en pantalla que repita la idea clave, sin elementos que compitan.",
+        "Revisa el video en un celular con brillo bajo antes de publicar."
+      ],
+      "medir": "Retención a 3 y a 15 segundos.",
+      "limites": "Guía escrita para anuncios en YouTube; es buena práctica, no garantía.",
+      "fuentes": [
+        {"titulo": "About the ABCDs of effective video ads", "autores": "Ayuda de Google Ads", "anio": 2024, "url": "https://support.google.com/google-ads/answer/14783551"}
+      ]
+    },
+    {
+      "id": "creativo-abcd-marca",
+      "tema": "creatividad",
+      "titulo": "Marca: temprano, seguido y de varias formas",
+      "principio": "La misma guía recomienda mostrar la marca pronto, varias veces y con distintos elementos, y señala que mencionarla en audio refuerza lo que aparece en pantalla.",
+      "nivel": "documentacion-oficial",
+      "aplicar": [
+        "Nombra o muestra la marca en el primer tercio de la pieza.",
+        "Di el nombre en voz además de ponerlo en pantalla.",
+        "Usa tus activos distintivos, no solo el logotipo al final."
+      ],
+      "medir": "Posición de la primera aparición de la marca y recordación en la muestra pequeña.",
+      "limites": "En contenido orgánico una marca demasiado insistente puede bajar la retención; pruébalo.",
+      "fuentes": [
+        {"titulo": "About the ABCDs of effective video ads", "autores": "Ayuda de Google Ads", "anio": 2024, "url": "https://support.google.com/google-ads/answer/14783551"}
+      ]
+    },
+    {
+      "id": "creativo-abcd-conexion",
+      "tema": "creatividad",
+      "titulo": "Conexión: haz pensar o sentir algo, con un solo mensaje",
+      "principio": "La guía pide ayudar a la gente a pensar o sentir algo con recursos como humor, sorpresa e intriga, humanizar la historia y enfocar el mensaje en lugar de querer decir todo.",
+      "nivel": "documentacion-oficial",
+      "aplicar": [
+        "Una pieza, una idea. Lo demás va en otra pieza.",
+        "Elige una emoción y construye todo alrededor de ella."
+      ],
+      "medir": "Comentarios que repiten la idea central y envíos entre alcance.",
+      "limites": "Es criterio de ejecución; no sustituye a una buena idea.",
+      "fuentes": [
+        {"titulo": "About the ABCDs of effective video ads", "autores": "Ayuda de Google Ads", "anio": 2024, "url": "https://support.google.com/google-ads/answer/14783551"}
+      ]
+    },
+    {
+      "id": "creativo-abcd-direccion",
+      "tema": "creatividad",
+      "titulo": "Dirección: pide una acción clara",
+      "principio": "La guía cierra con pedir la acción mediante instrucciones claras y simples, en texto, gráfico, audio o dentro de la propia historia.",
+      "nivel": "documentacion-oficial",
+      "aplicar": [
+        "Termina con una sola acción: 'Escríbenos por WhatsApp y te decimos el costo'.",
+        "Di la acción en voz y ponla en pantalla."
+      ],
+      "medir": "Mensajes o clics por cada mil reproducciones.",
+      "limites": "Pedir varias acciones a la vez suele diluir todas.",
+      "fuentes": [
+        {"titulo": "About the ABCDs of effective video ads", "autores": "Ayuda de Google Ads", "anio": 2024, "url": "https://support.google.com/google-ads/answer/14783551"}
+      ]
+    },
+    {
+      "id": "creativo-abcd-cifras",
+      "tema": "creatividad",
+      "titulo": "Qué reporta Google sobre seguir la guía ABCD",
+      "principio": "Google cita un estudio con Kantar de 2021 según el cual los anuncios que siguen la guía logran hasta 30 por ciento más probabilidad de venta a corto plazo y 17 por ciento más contribución de marca a largo plazo. La propia guía aclara que no es una fórmula para generar ideas.",
+      "nivel": "dato-de-proveedor",
+      "aplicar": [
+        "Usa la guía como lista de revisión de ejecución después de tener la idea.",
+        "No presentes ese porcentaje a un cliente como resultado esperado de su campaña."
+      ],
+      "medir": "Cumplimiento de los cuatro puntos en cada anuncio antes de pautar.",
+      "limites": "Cifra del vendedor del espacio publicitario, medida como probabilidad modelada y no como ventas reales de un negocio.",
+      "fuentes": [
+        {"titulo": "About the ABCDs of effective video ads", "autores": "Ayuda de Google Ads, con datos de Google y Kantar", "anio": 2021, "url": "https://support.google.com/google-ads/answer/14783551"}
+      ]
+    },
+    {
+      "id": "creativo-tiktok-arranque",
+      "tema": "creatividad",
+      "titulo": "El mensaje clave en los primeros 3 segundos; el gancho en los primeros 6",
+      "principio": "TikTok reporta que más de 63 por ciento de los videos con mayor tasa de clics muestran su mensaje o producto en los primeros 3 segundos, y que 90 por ciento del impacto en recordación de un anuncio se captura en los primeros 6 segundos.",
+      "nivel": "dato-de-proveedor",
+      "aplicar": [
+        "Di de qué trata y para quién es antes del segundo 3.",
+        "Usa suspenso, sorpresa o emoción en los primeros 6 segundos.",
+        "Si no puedes resumir la pieza con sus primeros 3 segundos, reescribe el arranque."
+      ],
+      "medir": "Retención a 3 y 6 segundos; tasa de clics en anuncios.",
+      "limites": "Cifras de la propia plataforma sobre sus anuncios; describen a los que mejor rinden, no prueban causa.",
+      "fuentes": [
+        {"titulo": "9 creative tips to drive auction ad performance", "autores": "TikTok for Business", "anio": 2020, "url": "https://ads.tiktok.com/business/library/Auction_Ads_Creative_Tips.pdf"},
+        {"titulo": "Creative best practices for top-performing ads", "autores": "TikTok for Business, con estudio de Ipsos", "anio": 2022, "url": "https://ads.tiktok.com/business/en-CA/blog/creative-best-practices-top-performing-ads"}
+      ]
+    },
+    {
+      "id": "creativo-tiktok-nativo",
+      "tema": "creatividad",
+      "titulo": "Hecho para la plataforma: vertical, con sonido, con personas",
+      "principio": "TikTok recomienda video vertical 9:16, sonido como parte de la historia, subtítulos o texto que den contexto y personas reales en cuadro. Reporta que los anuncios pensados para la plataforma generan cerca de 3.3 veces más acciones, y su guía indica que entre 21 y 34 segundos es la duración que mejor rinde en anuncios.",
+      "nivel": "dato-de-proveedor",
+      "aplicar": [
+        "Graba vertical y a pantalla completa; deja texto dentro de la zona segura.",
+        "Pon a alguien hablando a cámara: dueño, empleado o cliente.",
+        "Para anuncio, apunta a un guion de 21 a 34 segundos."
+      ],
+      "medir": "Tasa de reproducción completa y acciones por cada mil impresiones.",
+      "limites": "Datos de TikTok y Kantar sobre 3,500 anuncios de 2021; la duración ideal del contenido orgánico puede ser otra.",
+      "fuentes": [
+        {"titulo": "Creative Codes", "autores": "TikTok for Business, con análisis de Kantar", "anio": 2023, "url": "https://www.tiktok.com/business/library/Creative_Codes_May_2023.pdf"},
+        {"titulo": "Video advertising guide", "autores": "TikTok for Business", "anio": 2025, "url": "https://ads.tiktok.com/business/en/guides/video-advertising-guide"},
+        {"titulo": "Creative best practices for performance ads", "autores": "Centro de ayuda de TikTok Ads", "anio": 2025, "url": "https://ads.tiktok.com/help/article/creative-best-practices"}
+      ]
+    },
+    {
+      "id": "plataforma-youtube-satisfaccion",
+      "tema": "plataformas",
+      "titulo": "YouTube busca videos para cada espectador y premia la satisfacción",
+      "principio": "YouTube explica que su sistema encuentra videos para cada persona en vez de empujar un video a la gente. Usa señales como clics, tiempo de reproducción, encuestas de satisfacción, compartidos, me gusta y no me gusta, y considera el dispositivo y la hora. Recomienda calidad constante por encima de publicar mucho.",
+      "nivel": "documentacion-oficial",
+      "aplicar": [
+        "Título y miniatura deben prometer exactamente lo que el video cumple.",
+        "Cuida que la gente termine satisfecha: entrega lo prometido pronto.",
+        "Publica menos piezas y mejores."
+      ],
+      "medir": "Tasa de clics de la miniatura, duración media y porcentaje visto.",
+      "limites": "YouTube no publica pesos exactos y el sistema cambia.",
+      "fuentes": [
+        {"titulo": "How YouTube recommendations work", "autores": "Ayuda de YouTube", "anio": 2025, "url": "https://support.google.com/youtube/answer/16089387"},
+        {"titulo": "On YouTube's recommendation system", "autores": "Blog oficial de YouTube", "anio": 2021, "url": "https://blog.youtube/inside-youtube/on-youtubes-recommendation-system/"}
+      ]
+    },
+    {
+      "id": "plataforma-instagram-senales",
+      "tema": "plataformas",
+      "titulo": "Instagram: tiempo de reproducción, me gusta por alcance y envíos por alcance",
+      "principio": "El director de Instagram dijo en enero de 2025 que las tres señales que más pesan son el tiempo de reproducción, los me gusta y los envíos. Los me gusta importan algo más con quienes ya te siguen y los envíos con quienes todavía no.",
+      "nivel": "documentacion-oficial",
+      "aplicar": [
+        "Diseña cada pieza pensando a quién se la mandaría alguien por mensaje directo.",
+        "Dilo en la pieza: 'mándaselo a quien está por firmar un contrato'.",
+        "Revisa envíos por alcance de tus últimas piezas y repite el formato que más se envió."
+      ],
+      "medir": "Tiempo medio de reproducción, me gusta entre alcance y envíos entre alcance.",
+      "limites": "Es una declaración pública, no una especificación técnica; Instagram usa miles de señales y las ajusta.",
+      "fuentes": [
+        {"titulo": "Instagram shares algorithm insights for 2025", "autores": "Social Media Today, con declaraciones de Adam Mosseri", "anio": 2025, "url": "https://www.socialmediatoday.com/news/instagram-shares-algorithm-2025/738034/"},
+        {"titulo": "Instagram chief says post share rates are now a key driver of reach", "autores": "Social Media Today", "anio": 2024, "url": "https://www.socialmediatoday.com/news/instagram-chief-says-post-share-rates-are-now-a-key-driver-of-reach/716540/"}
+      ]
+    },
+    {
+      "id": "plataforma-tasas-no-conteos",
+      "tema": "plataformas",
+      "titulo": "Importa la tasa, no el total",
+      "principio": "El director de Instagram ha insistido en que la proporción pesa más que el conteo: envíos por alcance, me gusta por alcance y comentarios por alcance.",
+      "nivel": "documentacion-oficial",
+      "aplicar": [
+        "Compara piezas dividiendo entre su alcance; un video con menos vistas puede ser el mejor.",
+        "Usa el pronóstico de Verdugo con esos dos números por pieza."
+      ],
+      "medir": "Evento entre alcance, por pieza.",
+      "limites": "Con alcance muy bajo las tasas saltan mucho; por eso se calcula la incertidumbre.",
+      "fuentes": [
+        {"titulo": "Instagram chief says post share rates are now a key driver of reach", "autores": "Social Media Today, con declaraciones de Adam Mosseri", "anio": 2024, "url": "https://www.socialmediatoday.com/news/instagram-chief-says-post-share-rates-are-now-a-key-driver-of-reach/716540/"}
+      ]
+    },
+    {
+      "id": "plataforma-tiktok-senales",
+      "tema": "plataformas",
+      "titulo": "TikTok: ver hasta el final pesa más que tener seguidores",
+      "principio": "TikTok explica que su página Para ti ordena videos según interacciones del usuario, información del video como subtítulos, sonidos y etiquetas, y ajustes del dispositivo y la cuenta. Ver un video completo es una señal fuerte; el idioma o el país son señales débiles; y el número de seguidores no es un factor directo.",
+      "nivel": "documentacion-oficial",
+      "aplicar": [
+        "Haz piezas que se vean completas: cortas, con una sola idea y cierre claro.",
+        "Escribe en el texto y en pantalla las palabras con las que el cliente buscaría el tema.",
+        "Una cuenta nueva puede alcanzar gente si la pieza retiene."
+      ],
+      "medir": "Porcentaje de reproducciones completas y tiempo medio.",
+      "limites": "Descripción general publicada en 2020; TikTok no revela pesos y el sistema ha cambiado.",
+      "fuentes": [
+        {"titulo": "How TikTok recommends videos #ForYou", "autores": "Sala de prensa de TikTok", "anio": 2020, "url": "https://newsroom.tiktok.com/en-us/how-tiktok-recommends-videos-for-you/"}
+      ]
+    },
+    {
+      "id": "busqueda-rsa-variedad",
+      "tema": "busqueda",
+      "titulo": "Anuncios de búsqueda: da variedad real de títulos y descripciones",
+      "principio": "Un anuncio adaptable de búsqueda admite hasta 15 títulos de 30 caracteres y 4 descripciones de 90, con mínimo de 3 y 2. Google recomienda dar al menos de 8 a 10 títulos únicos, no fijar posiciones de más y tener al menos dos anuncios con calidad Buena o Excelente por grupo.",
+      "nivel": "documentacion-oficial",
+      "aplicar": [
+        "Escribe títulos de familias distintas: servicio, beneficio, prueba, zona, precio de entrada, acción.",
+        "Incluye en los títulos las palabras que la gente busca.",
+        "Fija solo lo que la ley o la marca obliguen a mostrar."
+      ],
+      "medir": "Calidad del anuncio, tasa de clics y conversiones por grupo de anuncios.",
+      "limites": "Más variedad da más combinaciones, no garantiza más ventas; revisa los términos de búsqueda reales.",
+      "fuentes": [
+        {"titulo": "About responsive search ads", "autores": "Ayuda de Google Ads", "anio": 2026, "url": "https://support.google.com/google-ads/answer/7684791"},
+        {"titulo": "Best practices for creating effective responsive search ads", "autores": "Ayuda de Google Ads", "anio": 2026, "url": "https://support.google.com/google-ads/answer/6167122"}
+      ]
+    },
+    {
+      "id": "busqueda-rsa-calidad",
+      "tema": "busqueda",
+      "titulo": "Qué reporta Google sobre la calidad del anuncio",
+      "principio": "Google indica que quienes suben la calidad de sus anuncios adaptables de Deficiente a Excelente ven en promedio 15 por ciento más conversiones, y que mostrar logotipo y nombre del negocio se asocia con 8 por ciento más conversiones a costo similar. También aclara que la calificación no decide por sí sola si el anuncio se publica, y pide evitar lenguaje genérico, usar llamadas a la acción específicas y dar al menos seis enlaces de sitio.",
+      "nivel": "dato-de-proveedor",
+      "aplicar": [
+        "Cambia frases genéricas por datos: años, casos, tiempos, zona, costo de la primera consulta.",
+        "Agrega nombre, logotipo y al menos seis enlaces de sitio.",
+        "Trata la calificación como diagnóstico, no como meta."
+      ],
+      "medir": "Conversiones y costo por conversión antes y después del cambio, con el mismo presupuesto.",
+      "limites": "Promedios internos de Google; versiones anteriores de la misma página decían 12 por ciento. Tu cuenta puede comportarse distinto.",
+      "fuentes": [
+        {"titulo": "About Ad Strength for responsive search ads", "autores": "Ayuda de Google Ads", "anio": 2026, "url": "https://support.google.com/google-ads/answer/9921843"},
+        {"titulo": "Create effective Search ads", "autores": "Ayuda de Google Ads", "anio": 2026, "url": "https://support.google.com/google-ads/answer/6167101"}
+      ]
+    },
+    {
+      "id": "busqueda-local-tres-factores",
+      "tema": "busqueda",
+      "titulo": "Mapa de Google: relevancia, distancia y prominencia",
+      "principio": "Google explica que los resultados locales dependen sobre todo de la relevancia de la ficha frente a la búsqueda, la distancia al usuario y la prominencia del negocio. La cantidad de reseñas y la calificación cuentan, igual que los enlaces y menciones en la web y la posición del sitio en resultados.",
+      "nivel": "documentacion-oficial",
+      "aplicar": [
+        "Completa la ficha: categoría correcta, servicios, horarios, fotos, zona de atención.",
+        "Pide reseña a cada cliente atendido y responde todas.",
+        "Mantén nombre, dirección y teléfono idénticos en todos los directorios."
+      ],
+      "medir": "Llamadas, mensajes y solicitudes de ruta desde la ficha; número y calificación de reseñas.",
+      "limites": "La distancia no se puede cambiar; Google no publica pesos.",
+      "fuentes": [
+        {"titulo": "Tips to improve your local ranking on Google", "autores": "Ayuda de Perfil de Negocio de Google", "anio": 2026, "url": "https://support.google.com/business/answer/7091"}
+      ]
+    },
+    {
+      "id": "web-velocidad-movil",
+      "tema": "web",
+      "titulo": "Una décima de segundo en móvil mueve las conversiones",
+      "principio": "Un estudio encargado por Google a Deloitte y 55, con 37 sitios de marcas y más de 30 millones de sesiones, observó que mejorar 0.1 segundos cuatro métricas de velocidad móvil se asoció con 8.4 por ciento más conversiones en comercio, 10.1 por ciento en viajes y 21.6 por ciento más avance del primer paso del formulario al envío en sitios de captación de prospectos.",
+      "nivel": "dato-de-proveedor",
+      "aplicar": [
+        "Mide el sitio en un celular de gama media con datos móviles, no en WiFi.",
+        "Comprime imágenes y video del encabezado; carga lo pesado después del primer pantallazo.",
+        "En sitios con 3D o animación, ofrece una versión ligera para equipos lentos."
+      ],
+      "medir": "Tiempo de carga del contenido principal y tasa de envío del formulario o clic a WhatsApp.",
+      "limites": "Estudio observacional encargado por Google, con marcas grandes de Europa y Estados Unidos en 2019; es correlación.",
+      "fuentes": [
+        {"titulo": "Milliseconds make millions", "autores": "Deloitte y 55, por encargo de Google", "anio": 2020, "url": "https://web.dev/case-studies/milliseconds-make-millions"}
+      ]
+    },
+    {
+      "id": "ventas-responder-en-una-hora",
+      "tema": "ventas",
+      "titulo": "Responder en la primera hora multiplica la probabilidad de calificar al prospecto",
+      "principio": "Con 1.25 millones de prospectos de 42 empresas, las que intentaron contactar en la primera hora tuvieron casi siete veces más probabilidad de lograr una conversación útil con quien decide que las que tardaron una hora más, y más de sesenta veces más que las que tardaron un día o más.",
+      "nivel": "analisis-masivo",
+      "aplicar": [
+        "Pon una regla: todo mensaje nuevo se contesta en menos de una hora en horario de atención.",
+        "Usa respuesta automática solo para avisar y hacer la primera pregunta; después contesta una persona.",
+        "Fuera de horario, promete una hora concreta de respuesta y cúmplela."
+      ],
+      "medir": "Minutos entre el mensaje del prospecto y la primera respuesta humana.",
+      "limites": "Datos de Estados Unidos de 2011, con llamadas y formularios web; no es un experimento.",
+      "fuentes": [
+        {"titulo": "The Short Life of Online Sales Leads", "autores": "Oldroyd, McElheran y Elkington, Harvard Business Review", "anio": 2011, "url": "https://hbr.org/2011/03/the-short-life-of-online-sales-leads"}
+      ]
+    },
+    {
+      "id": "ventas-la-mayoria-tarda",
+      "tema": "ventas",
+      "titulo": "La mayoría de los negocios responde tarde o no responde",
+      "principio": "En la auditoría de 2,241 empresas del mismo trabajo, 37 por ciento respondió en una hora, 16 por ciento entre una y 24 horas, 24 por ciento tardó más de un día y 23 por ciento nunca respondió. El promedio entre quienes sí respondieron fue de 42 horas.",
+      "nivel": "analisis-masivo",
+      "aplicar": [
+        "La velocidad de respuesta es una ventaja barata frente a la competencia.",
+        "Antes de pagar más anuncios, revisa cuántos mensajes se quedaron sin contestar."
+      ],
+      "medir": "Porcentaje de prospectos respondidos en menos de una hora y porcentaje sin respuesta.",
+      "limites": "Empresas de Estados Unidos en 2011; no hay un dato equivalente verificado para México.",
+      "fuentes": [
+        {"titulo": "The Short Life of Online Sales Leads", "autores": "Oldroyd, McElheran y Elkington, Harvard Business Review", "anio": 2011, "url": "https://scholarsarchive.byu.edu/facpub/9711"}
+      ]
+    },
+    {
+      "id": "mexico-alcance-redes",
+      "tema": "mexico",
+      "titulo": "Casi todo México conectado está en redes",
+      "principio": "DataReportal contó 99.0 millones de identidades de usuario en redes sociales en México en octubre de 2025, y 112 millones en octubre de 2026, equivalentes a 83.9 por ciento de la población.",
+      "nivel": "encuesta",
+      "aplicar": [
+        "Para negocios locales el reto no es que el cliente esté en redes, sino aparecer frente a él.",
+        "Segmenta por zona y situación de compra en lugar de buscar audiencias enormes."
+      ],
+      "medir": "Alcance en la zona de servicio, no alcance nacional.",
+      "limites": "Son identidades de usuario, no personas únicas; hay cuentas duplicadas y cambios de método entre años.",
+      "fuentes": [
+        {"titulo": "Digital 2026: Mexico", "autores": "DataReportal", "anio": 2025, "url": "https://datareportal.com/reports/digital-2026-mexico"},
+        {"titulo": "Digital 2027: Mexico", "autores": "DataReportal", "anio": 2026, "url": "https://datareportal.com/reports/digital-2027-mexico"}
+      ]
+    },
+    {
+      "id": "mexico-plataformas-uso",
+      "tema": "mexico",
+      "titulo": "Facebook y WhatsApp siguen arriba; TikTok ya alcanzó a Instagram",
+      "principio": "Según la encuesta de GWI del segundo trimestre de 2025 que reporta DataReportal, entre internautas en México usan Facebook 92.4 por ciento, WhatsApp 91.4, Instagram 79.9, TikTok 79.6, Messenger 73.0 y YouTube 71.6. Como red favorita, WhatsApp tiene 27.6 por ciento, Facebook 26.5 y TikTok 21.6.",
+      "nivel": "encuesta",
+      "aplicar": [
+        "Cierra por WhatsApp: es donde la gente ya conversa.",
+        "No abandones Facebook por moda, sobre todo con público mayor de 35.",
+        "El mismo video vertical sirve para TikTok, Reels y Shorts."
+      ],
+      "medir": "De qué plataforma llega cada prospecto; pregúntalo siempre.",
+      "limites": "Encuesta a internautas, con el sesgo de quien contesta encuestas en línea; cambia cada trimestre.",
+      "fuentes": [
+        {"titulo": "Uso de redes sociales en México", "autores": "Marketing4eCommerce, con datos de DataReportal y GWI", "anio": 2026, "url": "https://marketing4ecommerce.mx/uso-de-redes-sociales-en-mexico/"},
+        {"titulo": "Digital 2026: Mexico", "autores": "DataReportal", "anio": 2025, "url": "https://datareportal.com/reports/digital-2026-mexico"}
+      ]
+    },
+    {
+      "id": "medir-conducta-temprana",
+      "tema": "medicion",
+      "titulo": "Pronóstico con conducta temprana",
+      "principio": "Como la opinión declarada no anticipa a la multitud y las plataformas ordenan por tasas, Verdugo compara variantes con una conducta contada en poco alcance, por ejemplo envíos entre alcance, y calcula la probabilidad de que cada variante tenga la tasa más alta junto con su margen de incertidumbre.",
+      "nivel": "metodo-propio",
+      "aplicar": [
+        "Publica o pauta dos o tres variantes con poco alcance y en condiciones parecidas.",
+        "Anota por variante el alcance y la conducta que importa.",
+        "Sube presupuesto solo a la variante con ventaja clara; si no hay ventaja, prueba variantes más distintas."
+      ],
+      "medir": "Probabilidad de ser la mejor y rango creíble de cada tasa.",
+      "limites": "Es estadística sobre los datos que captures: no corrige públicos distintos, horarios distintos ni conteos mal tomados, y no convierte envíos en ventas.",
+      "fuentes": [],
+      "apoyo": ["neuro-opinion-no-escala", "plataforma-tasas-no-conteos"]
+    },
+    {
+      "id": "medir-tamano-muestra",
+      "tema": "medicion",
+      "titulo": "Cuánta gente hace falta para ver una diferencia",
+      "principio": "Entre más baja la tasa base y más chica la mejora que buscas, más alcance necesitas por variante para distinguirla del azar. Verdugo lo calcula con la fórmula clásica de comparación de dos proporciones.",
+      "nivel": "metodo-propio",
+      "aplicar": [
+        "Calcula el alcance necesario antes de la prueba y decide si es realista.",
+        "Con poco alcance, prueba diferencias grandes: otro arranque, otra oferta, otro formato."
+      ],
+      "medir": "Alcance por variante frente al alcance necesario.",
+      "limites": "Supone públicos comparables y un solo indicador; es una guía de orden de magnitud.",
+      "fuentes": [],
+      "apoyo": ["medir-conducta-temprana"]
+    }
+  ]
+}

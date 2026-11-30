@@ -2,7 +2,7 @@
 
 Núcleo comercial y de análisis para Nexus Bot Studio. Una sola entrada CLI/MCP,
 un motor de ejecución, flujos con dependencias, permisos locales, auditoría,
-idempotencia y estado SQLite. Versión de ingeniería **0.26.0**.
+idempotencia y estado SQLite. Versión de ingeniería **0.27.0**.
 
 **La integración operativa de los 300 proyectos NO está terminada.** Registrar
 fuentes, implementar operaciones, probarlas y desplegarlas son etapas distintas.
@@ -15,6 +15,26 @@ y declaración de ventas con pago. Todo usa el mismo motor y SQLite.
 La entrega local añade un paquete con el panel compilado, respaldo de configuración
 y datos, recuperación comprobada a un directorio nuevo y revisión de la instalación.
 [Instalación, operación diaria y actualizaciones](docs/ENTREGA_LOCAL.md).
+
+## Cerebro de marketing (v0.27)
+
+`verdugo/cerebro` convierte investigación publicada sobre neuroforecasting,
+viralidad, efectividad publicitaria y reglas de las plataformas en 40 fichas
+con fuente y límite declarado, y en cuatro operaciones de solo lectura: buscar
+fichas, revisar una pieza, pronosticar con conducta temprana y armar un plan.
+Es código original con biblioteca estándar: no suma piezas al catálogo, no
+integra el catálogo archivado `cerebro-150`, no usa red y no escribe estado.
+
+```sh
+python -m verdugo cerebro estado
+python -m verdugo cerebro revisar '{"canal":"video-corto","texto":"..."}'
+python -m verdugo cerebro pronostico '{"variantes":[{"nombre":"A","exitos":12,"total":400},{"nombre":"B","exitos":27,"total":410}]}'
+python -m verdugo cerebro panel --out cerebro.html
+```
+
+No mide actividad cerebral, no predice viralidad ni ventas y no publica ni
+envía nada. Ningún resultado comercial se ha observado con él. Manual:
+[`docs/CEREBRO.md`](docs/CEREBRO.md).
 
 ## Lote A: motor y anuncios
 
@@ -47,7 +67,7 @@ Por decisión del dueño (15 nov 2026), Verdugo Digital se queda en **300 piezas
 | Operaciones locales implementadas | 159; aceptación de ejecución real exigida por commit |
 | Flujos compuestos de aceptación | Flujo de 87 operaciones nuevas + métricas locales; persistencia y reanudación tras reiniciar Engine |
 | Pruebas unitarias y de contrato | 790 núcleo + 14 API panel + 18 Vitest; tres recorridos de navegador en job panel; comprobar CI por commit |
-| Herramientas MCP | 28 (incluye `verdugo_client_status` y `verdugo_closed_loop_status`, solo lectura); product-status/product-run reutilizan el mismo motor |
+| Herramientas MCP | 32 (incluye `verdugo_client_status`, `verdugo_closed_loop_status` y las cuatro `verdugo_cerebro_*`, solo lectura); product-status/product-run reutilizan el mismo motor |
 | Servicios productivos certificados | 0 |
 
 Los tres workflows de aceptación son **Verdugo verification**, **Verdugo runtime
