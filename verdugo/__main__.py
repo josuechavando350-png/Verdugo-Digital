@@ -10,6 +10,7 @@ from .catalog import catalog, graph
 from .common import VerdugoError, encode, identifier
 from .engine import Engine
 from . import workflow, jobs, reconciliation, readback, surface, recovery, commercial, pilot, backups, office, source_evidence, license_policy, connections, subscriptions, ads, maintenance
+from . import cerebro
 from .ingress import make_server
 from .bridge import contact_bridge
 from .diagnostics import doctor
@@ -189,6 +190,9 @@ def main(argv=None):
     p.add_argument('--execute', action='store_true')
     p = sub.add_parser('client-resume'); p.add_argument('--execute', action='store_true')
     sub.add_parser('client-status'); sub.add_parser('client-list')
+    p = sub.add_parser('cerebro', help='Cerebro: fichas, revisión, juez, escritor, pronóstico, plan, aprendizaje y memoria por cliente; sin red')
+    p.add_argument('accion', choices=cerebro.ACCIONES); p.add_argument('input', nargs='?', help='Texto de búsqueda, id de ficha, JSON o @ruta.json')
+    p.add_argument('--tema'); p.add_argument('--out'); p.add_argument('--execute', action='store_true')
     args = parser.parse_args(argv)
     engine = None
     try:
@@ -206,6 +210,8 @@ def main(argv=None):
             return 0 if availability['state'] == 'available' else 1
         if args.cmd == 'source-inspect': print(encode(source_evidence.report(args.project_id))); return 0
         if args.cmd == 'graph': print(encode(graph(SPECS))); return 0
+        if args.cmd == 'cerebro' and args.accion not in cerebro.CON_ESTADO:
+            print(encode(cerebro.cli(args.accion, args.input, args.tema, args.out, read_json))); return 0
         if args.cmd == 'verify-backup': print(encode(backups.verify(args.file))); return 0
         if args.cmd == 'verify-product-backup':
             print(encode(maintenance.verify_set(args.directory))); return 0
@@ -248,6 +254,7 @@ def main(argv=None):
         elif args.cmd == 'product-run': result = product.observe(engine, read_json(args.input), args.execute)
         elif args.cmd == 'events': result = engine.events(args.after)
         elif args.cmd == 'ads-import': result = ads.import_file(engine, args.input, args.platform, args.execute, args.dataset, args.currency)
+        elif args.cmd == 'cerebro': result = cerebro.con_estado(engine, args.accion, args.input, args.execute, args.out, read_json)
         elif args.cmd == 'ads-report': result = ads.report(engine, {k:getattr(args,k) for k in ('start_date','end_date','compare_start','compare_end','month','currency','dataset','platform','budget_month') if getattr(args,k) is not None})
         elif args.cmd == 'client-register': result = subscriptions.register(engine, args.label, args.grace_days, args.execute)
         elif args.cmd == 'client-pay': result = subscriptions.pay(engine, args.until, args.months, args.execute)

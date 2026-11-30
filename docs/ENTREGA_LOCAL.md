@@ -1,4 +1,4 @@
-# Entrega local de Verdugo Digital · 0.26.0
+# Entrega local de Verdugo Digital · 0.27.0
 
 Producto para un operador en Linux o Codespaces privado. Incluye clientes,
 interruptores por pago declarado, importación y análisis de anuncios, prospectos,
@@ -22,14 +22,14 @@ Desde la carpeta que contiene los archivos descargados:
 
 ```sh
 sha256sum -c SHA256SUMS
-tar -xzf verdugo-digital-0.26.0.tar.gz
-cd verdugo-digital-0.26.0
+tar -xzf verdugo-digital-0.27.0.tar.gz
+cd verdugo-digital-0.27.0
 python3 -m verdugo.release
 bash scripts/activar.sh --panel --instalar
 ```
 
 La configuración y la base se guardan fuera del paquete, en `~/.verdugo`.
-El entorno del panel de este paquete se llama `panel-venv-0.26.0`: una actualización
+El entorno del panel de este paquete se llama `panel-venv-0.27.0`: una actualización
 no reemplaza las dependencias de la versión anterior. La primera instalación deja
 los servicios apagados. Para volver a abrirlo: `bash scripts/activar.sh --panel`.
 Para lectura: añade `--viewer` (otro token y puerto). Consulta el token en el archivo

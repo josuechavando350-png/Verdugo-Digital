@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Maintenance } from '../src/components/Maintenance';
 import { Api } from '../src/lib/api';
-const installation={version:'0.26.0',state:'attention_required',checks:[{id:'recent_backup',ok:false,label:'Respaldo íntegro de las últimas 24 horas'}],last_backup_at:null};
+const installation={version:'0.27.0',state:'attention_required',checks:[{id:'recent_backup',ok:false,label:'Respaldo íntegro de las últimas 24 horas'}],last_backup_at:null};
 function mount(api:Api,role:'operator'|'viewer'){
  return render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><Maintenance api={api} role={role}/></QueryClientProvider>);
 }

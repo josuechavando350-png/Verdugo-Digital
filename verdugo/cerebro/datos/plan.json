@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "objetivos": {
+    "ambos": {
+      "nombre": "Clientes ahora y marca a futuro",
+      "marca": 60,
+      "activacion": 40,
+      "origen": "evidencia",
+      "nota": "Punto de partida del promedio documentado. Ajústalo con tus propios datos."
+    },
+    "clientes-ya": {
+      "nombre": "Clientes lo antes posible",
+      "marca": 40,
+      "activacion": 60,
+      "origen": "criterio",
+      "nota": "Criterio de Verdugo para un negocio que necesita caja pronto; invierte el promedio documentado. Regresa a 60 y 40 cuando haya flujo, porque la activación sola no crea demanda futura."
+    },
+    "marca": {
+      "nombre": "Construir marca",
+      "marca": 70,
+      "activacion": 30,
+      "origen": "criterio",
+      "nota": "Criterio de Verdugo cuando ya hay flujo de clientes y se busca crecer a largo plazo."
+    }
+  },
+  "reparto_fichas": ["marca-largo-y-corto", "marca-penetracion"],
+  "propositos": {
+    "marca": "Construye recuerdo",
+    "activacion": "Pide la acción"
+  },
+  "canales": {
+    "instagram": {
+      "nombre": "Instagram",
+      "tipo": "contenido",
+      "evento": "envíos",
+      "base": "alcance",
+      "otras": ["tiempo medio de reproducción", "me gusta entre alcance", "guardados"],
+      "fichas": ["plataforma-instagram-senales", "plataforma-tasas-no-conteos"]
+    },
+    "tiktok": {
+      "nombre": "TikTok",
+      "tipo": "contenido",
+      "evento": "reproducciones completas",
+      "base": "reproducciones",
+      "otras": ["tiempo medio de reproducción", "compartidos"],
+      "fichas": ["plataforma-tiktok-senales", "creativo-tiktok-arranque"]
+    },
+    "youtube": {
+      "nombre": "YouTube",
+      "tipo": "contenido",
+      "evento": "clics en la miniatura",
+      "base": "impresiones",
+      "otras": ["duración media", "porcentaje visto"],
+      "fichas": ["plataforma-youtube-satisfaccion"]
+    },
+    "facebook": {
+      "nombre": "Facebook",
+      "tipo": "contenido",
+      "evento": "compartidos",
+      "base": "alcance",
+      "otras": ["reacciones entre alcance", "mensajes recibidos"],
+      "fichas": ["mexico-plataformas-uso", "viral-alta-activacion"]
+    },
+    "google-busqueda": {
+      "nombre": "Google Ads, búsqueda",
+      "tipo": "captacion",
+      "evento": "conversiones",
+      "base": "clics",
+      "otras": ["costo por conversión", "términos de búsqueda reales"],
+      "fichas": ["busqueda-rsa-variedad", "busqueda-rsa-calidad"]
+    },
+    "google-maps": {
+      "nombre": "Ficha de Google",
+      "tipo": "captacion",
+      "evento": "llamadas y mensajes",
+      "base": "vistas de la ficha",
+      "otras": ["solicitudes de ruta", "reseñas nuevas"],
+      "fichas": ["busqueda-local-tres-factores"]
+    },
+    "sitio": {
+      "nombre": "Sitio web",
+      "tipo": "captacion",
+      "evento": "clics a WhatsApp o formularios",
+      "base": "visitas",
+      "otras": ["tiempo de carga en móvil"],
+      "fichas": ["web-velocidad-movil"]
+    },
+    "whatsapp": {
+      "nombre": "WhatsApp",
+      "tipo": "cierre",
+      "evento": "respuestas",
+      "base": "conversaciones iniciadas",
+      "otras": ["minutos hasta la primera respuesta", "citas agendadas"],
+      "fichas": ["ventas-responder-en-una-hora", "mexico-plataformas-uso"]
+    }
+  },
+  "bases": [
+    {"id": "base-activos", "canales": "todos", "accion": "Define de dos a cuatro activos distintivos y úsalos en todas las piezas.", "ficha": "marca-activos-distintivos"},
+    {"id": "base-respuesta", "canales": "todos", "accion": "Regla de respuesta: todo mensaje nuevo se contesta en menos de una hora en horario de atención.", "ficha": "ventas-responder-en-una-hora"},
+    {"id": "base-origen", "canales": "todos", "accion": "Pregunta y anota de dónde llegó cada prospecto.", "ficha": "mexico-plataformas-uso"},
+    {"id": "base-emision", "canales": ["instagram", "tiktok", "youtube", "facebook"], "accion": "Arma tu emisión propia: lista de clientes en WhatsApp y dos o tres cuentas aliadas que compartan tus piezas.", "ficha": "viral-raro-pero-real"},
+    {"id": "base-ficha-google", "canales": ["google-maps"], "accion": "Completa la ficha de Google y pide reseña a cada cliente atendido; responde todas.", "ficha": "busqueda-local-tres-factores"},
+    {"id": "base-anuncios", "canales": ["google-busqueda"], "accion": "Cada grupo de anuncios con al menos dos anuncios adaptables y de 8 a 10 títulos únicos.", "ficha": "busqueda-rsa-variedad"},
+    {"id": "base-velocidad", "canales": ["sitio"], "accion": "Mide la carga del sitio en un celular de gama media con datos móviles y corrige lo pesado.", "ficha": "web-velocidad-movil"},
+    {"id": "base-whatsapp", "canales": ["whatsapp"], "accion": "Botón de WhatsApp visible en perfil, ficha y sitio, con el primer mensaje ya escrito.", "ficha": "marca-disponibilidad"}
+  ],
+  "pilares": [
+    {"id": "utilidad", "titulo": "Utilidad práctica", "peso": 4, "descripcion": "Respuestas a lo que el cliente pregunta siempre: costos, pasos, errores comunes.", "fichas": ["viral-utilidad-practica"]},
+    {"id": "historia", "titulo": "Casos con personas", "peso": 3, "descripcion": "Un caso con persona, lugar, problema y desenlace, sin datos privados del cliente.", "fichas": ["creativo-hemisferio-derecho"]},
+    {"id": "prueba", "titulo": "Prueba", "peso": 2, "descripcion": "Demostración, antes y después, reseña leída a cámara, proceso por dentro.", "fichas": ["creativo-emocion-positiva", "marca-disponibilidad"]},
+    {"id": "postura", "titulo": "Postura", "peso": 1, "descripcion": "Una opinión clara sobre un error o abuso del sector, con la salida.", "fichas": ["viral-alta-activacion"]}
+  ],
+  "experimento": {
+    "titulo": "Dos arranques para la primera pieza de la semana",
+    "descripcion": "Misma pieza, dos inicios distintos. Publica en condiciones parecidas y compara {evento} entre {base} con el pronóstico.",
+    "fichas": ["neuro-arranque-video", "medir-conducta-temprana"]
+  },
+  "pauta": {
+    "prueba": 20,
+    "organico": "Sin pauta: todo el alcance depende de retención, envíos y emisión propia. Las pruebas tardan más en juntar datos.",
+    "nota": "Reserva una parte para probar variantes con poco alcance antes de subir presupuesto. El porcentaje de prueba es criterio de Verdugo."
+  },
+  "sin_contenido": "No elegiste canales de contenido; el plan se limita a captación y cierre.",
+  "advertencias": [
+    {"texto": "Este plan mejora probabilidades; no garantiza viralidad ni ventas.", "ficha": "viral-impredecible"},
+    {"texto": "Sostén la misma idea todo el periodo antes de cambiarla.", "ficha": "marca-compromiso-creativo"},
+    {"texto": "Verdugo no envía mensajes ni inicia campañas: el plan es una guía para quien opera.", "ficha": null}
+  ],
+  "pronostico": {
+    "umbral": 0.95,
+    "ventaja": 0.8,
+    "minimo": 100,
+    "mensajes": {
+      "ganadora": "{mejor} tiene {p} por ciento de probabilidad de tener la tasa más alta. Puedes darle más alcance.",
+      "ventaja": "{mejor} va adelante con {p} por ciento, pero todavía no es concluyente. Sigue midiendo.",
+      "sin-diferencia": "No hay diferencia clara. Sigue midiendo o prueba variantes más distintas.",
+      "faltan-datos": "Falta alcance: junta al menos {minimo} por variante antes de decidir."
+    },
+    "muestra": "Con tasa base de {p1} por ciento y buscando llegar a {p2} por ciento, necesitas cerca de {n} de alcance por variante.",
+    "nota": "Probabilidad calculada solo con los conteos capturados. No corrige públicos u horarios distintos y no convierte esa conducta en ventas."
+  }
+}

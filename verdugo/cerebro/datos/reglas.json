@@ -1,0 +1,360 @@
+{
+  "version": 1,
+  "palabras_por_segundo": 2.5,
+  "nota": "Lista de revisión apoyada en las fichas citadas y en reglas de la casa. Dice qué falta en el texto; no predice alcance, viralidad ni ventas.",
+  "canales": {
+    "video-corto": "Video corto (Reels, TikTok, Shorts)",
+    "anuncio-video": "Anuncio en video",
+    "publicacion": "Publicación o carrusel",
+    "landing": "Encabezado de página",
+    "mensaje": "Mensaje de prospección",
+    "busqueda": "Anuncio de búsqueda en Google"
+  },
+  "estados": {
+    "cumple": "Cumple",
+    "parcial": "A medias",
+    "falta": "Falta",
+    "alerta": "Alerta",
+    "sin-dato": "Sin dato",
+    "info": "Recordatorio"
+  },
+  "senales": {
+    "pregunta": "pregunta",
+    "numero": "dato con número",
+    "segunda_persona": "le habla a la persona",
+    "alta_activacion": "emoción que activa",
+    "beneficio": "beneficio claro"
+  },
+  "lexicos": {
+    "segunda_persona": ["tu", "tus", "te", "ti", "contigo", "usted", "ustedes", "tienes", "quieres", "necesitas", "puedes", "sabias", "sabes", "buscas", "pagas", "vendes", "vas", "debes", "imagina", "mira", "fijate"],
+    "alta_activacion": ["increib*", "impresionant*", "asombr*", "sorprend*", "sorpres*", "nunca", "jamas", "nadie", "secret*", "error*", "riesg*", "perder", "pierd*", "perdi*", "multa*", "urgent*", "urgencia*", "cuidado", "peligr*", "injust*", "indign*", "abus*", "fraude*", "estaf*", "miedo", "alerta", "por fin", "logr*", "ganar", "gana", "ganas", "ganamos", "gano", "record", "orgull*", "emocion*", "feliz", "felic*", "celebr*", "risa*", "divert*", "brutal", "enorme*", "gratis", "ahorr*", "salv*", "rescat*", "demand*", "embarg*", "clausur*", "inesperad*", "revel*", "la verdad", "nadie te dice"],
+    "baja_activacion": ["trist*", "lament*", "deprim*", "resign*", "aburr*", "desanim*", "melancol*", "cansad*", "agotad*"],
+    "beneficio": ["ahorr*", "evita*", "proteg*", "recuper*", "resuelv*", "resolver", "aument*", "duplic*", "reduc*", "sin pagar", "en menos de", "rapido", "rapida", "facil", "gratis", "consigue*", "logra*", "obten*", "deja de", "olvidate"],
+    "relleno": ["hola", "buenos dias", "buenas tardes", "buenas noches", "bienvenid*", "mi nombre es", "me llamo", "soy", "somos", "en este video", "en el video de hoy", "hoy les", "hoy te voy", "hoy vamos", "el dia de hoy", "que tal", "como estan", "antes de empezar", "les saluda", "te saluda"],
+    "utilidad": ["como", "paso", "pasos", "guia", "tip", "tips", "consejo*", "checklist", "lista", "truco*", "evita*", "aprende*", "error", "errores", "formas", "maneras", "claves", "plantilla*", "ejemplo*", "te explico", "asi puedes", "lo que debes", "requisito*", "cuanto cuesta", "que hacer", "antes de"],
+    "historia": ["cuando", "un dia", "ayer", "hace", "llego", "llegaron", "nos dijo", "me dijo", "dijo", "pregunto", "cliente", "clienta", "clientes", "pacient*", "familia", "senor", "senora", "don", "dona", "equipo", "vecin*", "historia", "caso", "despues", "hasta que", "entonces", "de pronto", "resulta que", "le paso", "nos paso", "me paso"],
+    "accion": ["escribenos", "escribeme", "escribe", "manda*", "envia*", "agenda*", "llama*", "cotiza*", "visita*", "reserva*", "pide*", "solicita*", "haz clic", "da clic", "toca", "whatsapp", "mensaje", "link", "enlace", "guarda*", "comparte*", "sigue*", "suscribete", "comenta*", "descarga*", "registrate", "compra*", "aparta*", "contactanos", "conoce*", "pregunta por", "ven a"],
+    "envio": ["enviaselo", "envialo", "mandaselo", "mandalo", "compartelo", "comparte", "etiqueta", "pasalo", "pasaselo", "reenvia*", "guardalo", "guarda este", "guarda esta", "mandale", "enviale"],
+    "generico": ["lider", "lideres", "calidad", "excelencia", "soluciones integrales", "innovador*", "de primera", "el mejor", "la mejor", "los mejores", "las mejores", "compromiso", "profesionalismo", "vanguardia", "a tu medida", "experiencia unica", "precios competitivos", "amplia experiencia", "servicio integral", "de confianza"],
+    "promesa": ["garantizad*", "garantizamos", "garantizo", "=100%", "100 por ciento", "sin riesgo", "sin ningun riesgo", "resultados asegurados", "asegurad*", "infalible*", "milagro*", "numero 1", "numero uno", "=#1", "viral garantizado", "dinero facil", "te haras rico", "siempre ganamos", "nunca perdemos", "cura definitiva", "resultados inmediatos"]
+  },
+  "reglas": [
+    {
+      "id": "arranque-directo",
+      "titulo": "Arranque",
+      "canales": ["video-corto", "anuncio-video", "publicacion", "landing"],
+      "tipo": "inicio",
+      "ventana": 15,
+      "relleno": "relleno",
+      "senales": ["pregunta", "numero", "segunda_persona", "alta_activacion", "beneficio"],
+      "origen": "evidencia",
+      "fichas": ["neuro-arranque-video", "creativo-tiktok-arranque", "creativo-abcd-atencion"],
+      "mensajes": {
+        "cumple": "Entra directo y da motivo para quedarse desde las primeras palabras.",
+        "parcial": "Tiene una sola señal de interés o empieza con relleno. Abre con la promesa, el dato o la pregunta.",
+        "falta": "No da motivo para quedarse. Quita saludos y presentaciones; di de qué trata y para quién."
+      }
+    },
+    {
+      "id": "emocion-activa",
+      "titulo": "Emoción que activa",
+      "canales": ["video-corto", "anuncio-video", "publicacion"],
+      "tipo": "lexico",
+      "lexico": "alta_activacion",
+      "contra": "baja_activacion",
+      "cumple": 2,
+      "parcial": 1,
+      "origen": "evidencia",
+      "fichas": ["viral-alta-activacion", "viral-positivo-gana", "neuro-senal-afectiva-escala"],
+      "mensajes": {
+        "cumple": "Hay carga emocional que activa: asombro, alerta o logro.",
+        "parcial": "La emoción es débil o pesa más el desánimo. Sube el asombro o muestra la salida.",
+        "falta": "Se lee plano. Agrega un dato que sorprenda, lo que está en juego o el logro del cliente."
+      }
+    },
+    {
+      "id": "utilidad-practica",
+      "titulo": "Utilidad práctica",
+      "canales": ["video-corto", "publicacion"],
+      "tipo": "lexico",
+      "lexico": "utilidad",
+      "cumple": 2,
+      "parcial": 1,
+      "origen": "evidencia",
+      "fichas": ["viral-utilidad-practica"],
+      "mensajes": {
+        "cumple": "Entrega algo que se puede usar o guardar.",
+        "parcial": "Apunta a algo útil pero no lo aterriza en pasos, costos o errores concretos.",
+        "falta": "No deja nada aplicable. Convierte la idea en pasos, lista o respuesta a una duda frecuente."
+      }
+    },
+    {
+      "id": "historia-personas",
+      "titulo": "Personas e historia",
+      "canales": ["video-corto", "anuncio-video", "publicacion", "landing"],
+      "tipo": "lexico",
+      "lexico": "historia",
+      "cumple": 3,
+      "parcial": 1,
+      "origen": "evidencia",
+      "fichas": ["creativo-hemisferio-derecho", "creativo-abcd-conexion"],
+      "mensajes": {
+        "cumple": "Hay personas y secuencia: se siente como un caso, no como un folleto.",
+        "parcial": "Menciona personas o momentos pero no cuenta qué pasó.",
+        "falta": "Solo hay afirmaciones. Pon a una persona, un lugar y un antes y después."
+      }
+    },
+    {
+      "id": "marca-presente",
+      "titulo": "Marca",
+      "canales": ["video-corto", "anuncio-video", "publicacion", "landing", "mensaje"],
+      "tipo": "marca",
+      "fraccion": 0.34,
+      "origen": "evidencia",
+      "fichas": ["creativo-abcd-marca", "marca-activos-distintivos"],
+      "mensajes": {
+        "cumple": "La marca aparece en el primer tercio.",
+        "parcial": "La marca aparece, pero tarde. Nómbrala o muéstrala antes.",
+        "falta": "La marca no aparece en el texto.",
+        "sin-dato": "Escribe el nombre de la marca para revisar este punto."
+      }
+    },
+    {
+      "id": "accion-clara",
+      "titulo": "Acción al cierre",
+      "canales": ["video-corto", "anuncio-video", "publicacion", "landing", "mensaje"],
+      "tipo": "final",
+      "lexico": "accion",
+      "ventana": 25,
+      "max": 4,
+      "origen": "evidencia",
+      "fichas": ["creativo-abcd-direccion"],
+      "mensajes": {
+        "cumple": "Cierra pidiendo una acción clara.",
+        "parcial": "La acción está lejos del cierre o se piden demasiadas cosas. Deja una sola al final.",
+        "falta": "No pide nada. Termina con una sola instrucción, por ejemplo escribir por WhatsApp."
+      }
+    },
+    {
+      "id": "motivo-para-enviar",
+      "titulo": "Motivo para enviarlo",
+      "canales": ["video-corto", "publicacion"],
+      "tipo": "lexico",
+      "lexico": "envio",
+      "cumple": 1,
+      "parcial": 1,
+      "origen": "evidencia",
+      "fichas": ["plataforma-instagram-senales", "plataforma-tasas-no-conteos"],
+      "mensajes": {
+        "cumple": "Le dice a la gente a quién mandárselo o que lo guarde.",
+        "parcial": "Le dice a la gente a quién mandárselo o que lo guarde.",
+        "falta": "No invita a enviarlo. Piensa quién lo necesita y dilo: mándaselo a quien está por pasar por esto."
+      }
+    },
+    {
+      "id": "concreto",
+      "titulo": "Datos concretos",
+      "canales": ["video-corto", "anuncio-video", "publicacion", "landing", "mensaje"],
+      "tipo": "concreto",
+      "genericos": "generico",
+      "origen": "casa",
+      "fichas": ["busqueda-rsa-calidad"],
+      "mensajes": {
+        "cumple": "Usa datos concretos y evita frases de cajón.",
+        "parcial": "Falta un dato con número o sobran frases de cajón.",
+        "falta": "Es genérico: sin números y con frases que cualquier competidor podría firmar."
+      }
+    },
+    {
+      "id": "sin-promesas",
+      "titulo": "Promesas sin respaldo",
+      "canales": ["video-corto", "anuncio-video", "publicacion", "landing", "mensaje", "busqueda"],
+      "tipo": "prohibido",
+      "lexico": "promesa",
+      "origen": "casa",
+      "fichas": ["viral-impredecible"],
+      "mensajes": {
+        "cumple": "No promete lo que no se puede probar.",
+        "alerta": "Promete resultados que no se pueden garantizar. Quítalo o sustitúyelo por una prueba verificable."
+      }
+    },
+    {
+      "id": "frases-cortas",
+      "titulo": "Frases cortas",
+      "canales": ["video-corto", "anuncio-video", "publicacion", "landing", "mensaje"],
+      "tipo": "oraciones",
+      "cumple": 16,
+      "parcial": 22,
+      "origen": "casa",
+      "fichas": [],
+      "mensajes": {
+        "cumple": "Las frases se dicen de un jalón.",
+        "parcial": "Hay frases largas. Parte las que pasen de 16 palabras.",
+        "falta": "Las frases son demasiado largas para decirse o leerse en pantalla."
+      }
+    },
+    {
+      "id": "duracion-anuncio",
+      "titulo": "Duración",
+      "canales": ["anuncio-video"],
+      "tipo": "duracion",
+      "min": 21,
+      "max": 34,
+      "margen": 8,
+      "origen": "evidencia",
+      "fichas": ["creativo-tiktok-nativo"],
+      "mensajes": {
+        "cumple": "La duración estimada cae en el rango que mejor rinde en anuncios.",
+        "parcial": "La duración estimada queda cerca del rango de 21 a 34 segundos.",
+        "falta": "La duración estimada queda lejos del rango de 21 a 34 segundos."
+      }
+    },
+    {
+      "id": "mensaje-personal",
+      "titulo": "Entrada personal",
+      "canales": ["mensaje"],
+      "tipo": "inicio",
+      "ventana": 25,
+      "relleno": null,
+      "senales": ["pregunta", "numero", "segunda_persona"],
+      "origen": "casa",
+      "fichas": [],
+      "mensajes": {
+        "cumple": "Le habla a la persona y trae un dato o una pregunta desde el inicio.",
+        "parcial": "Suena a mensaje masivo. Menciona algo específico de su negocio o haz una pregunta.",
+        "falta": "No le habla a nadie en particular. Empieza por algo que solo aplique a esa persona."
+      }
+    },
+    {
+      "id": "mensaje-breve",
+      "titulo": "Largo del mensaje",
+      "canales": ["mensaje"],
+      "tipo": "longitud",
+      "cumple": 90,
+      "parcial": 130,
+      "origen": "casa",
+      "fichas": [],
+      "mensajes": {
+        "cumple": "Se lee completo en una pantalla.",
+        "parcial": "Está largo para un primer contacto. Recorta hacia 90 palabras.",
+        "falta": "Es demasiado largo para un primer contacto."
+      }
+    },
+    {
+      "id": "recordatorio-velocidad",
+      "titulo": "Velocidad del sitio",
+      "canales": ["landing"],
+      "tipo": "recordatorio",
+      "origen": "evidencia",
+      "fichas": ["web-velocidad-movil"],
+      "mensajes": {
+        "info": "El texto no arregla una página lenta. Mide la carga en un celular de gama media con datos móviles."
+      }
+    },
+    {
+      "id": "recordatorio-respuesta",
+      "titulo": "Tiempo de respuesta",
+      "canales": ["anuncio-video", "landing", "busqueda"],
+      "tipo": "recordatorio",
+      "origen": "evidencia",
+      "fichas": ["ventas-responder-en-una-hora", "ventas-la-mayoria-tarda"],
+      "mensajes": {
+        "info": "Antes de pautar, asegura que cada mensaje nuevo se conteste en menos de una hora."
+      }
+    },
+    {
+      "id": "rsa-titulos",
+      "titulo": "Cantidad de títulos",
+      "canales": ["busqueda"],
+      "tipo": "rsa_cantidad",
+      "campo": "titulos",
+      "minimo": 3,
+      "recomendado": 8,
+      "maximo": 15,
+      "origen": "evidencia",
+      "fichas": ["busqueda-rsa-variedad"],
+      "mensajes": {
+        "cumple": "Hay suficientes títulos para que Google arme combinaciones.",
+        "parcial": "Alcanza el mínimo pero faltan títulos. Llega al menos a 8.",
+        "falta": "No alcanza el mínimo de 3 títulos.",
+        "alerta": "Pasa del máximo de 15 títulos."
+      }
+    },
+    {
+      "id": "rsa-descripciones",
+      "titulo": "Cantidad de descripciones",
+      "canales": ["busqueda"],
+      "tipo": "rsa_cantidad",
+      "campo": "descripciones",
+      "minimo": 2,
+      "recomendado": 3,
+      "maximo": 4,
+      "origen": "evidencia",
+      "fichas": ["busqueda-rsa-variedad"],
+      "mensajes": {
+        "cumple": "Hay suficientes descripciones.",
+        "parcial": "Alcanza el mínimo. Agrega una o dos descripciones más.",
+        "falta": "No alcanza el mínimo de 2 descripciones.",
+        "alerta": "Pasa del máximo de 4 descripciones."
+      }
+    },
+    {
+      "id": "rsa-largo",
+      "titulo": "Límite de caracteres",
+      "canales": ["busqueda"],
+      "tipo": "rsa_largo",
+      "titulos": 30,
+      "descripciones": 90,
+      "origen": "evidencia",
+      "fichas": ["busqueda-rsa-variedad"],
+      "mensajes": {
+        "cumple": "Todo cabe en los límites de 30 y 90 caracteres.",
+        "falta": "Hay textos que pasan del límite y Google los rechazará.",
+        "sin-dato": "Escribe títulos y descripciones para revisar este punto."
+      }
+    },
+    {
+      "id": "rsa-variedad",
+      "titulo": "Variedad de títulos",
+      "canales": ["busqueda"],
+      "tipo": "rsa_variedad",
+      "origen": "evidencia",
+      "fichas": ["busqueda-rsa-variedad"],
+      "mensajes": {
+        "cumple": "Los títulos son distintos entre sí.",
+        "parcial": "Más de la mitad de los títulos empieza igual. Varía servicio, beneficio, prueba, zona y acción.",
+        "falta": "Hay títulos repetidos.",
+        "sin-dato": "Escribe los títulos para revisar este punto."
+      }
+    },
+    {
+      "id": "rsa-especifico",
+      "titulo": "Títulos específicos",
+      "canales": ["busqueda"],
+      "tipo": "rsa_especifico",
+      "accion": "accion",
+      "genericos": "generico",
+      "origen": "evidencia",
+      "fichas": ["busqueda-rsa-calidad"],
+      "mensajes": {
+        "cumple": "Hay número, acción específica y nada de frases de cajón.",
+        "parcial": "Falta uno de tres: un título con número, una acción específica o quitar frases de cajón.",
+        "falta": "Los textos son genéricos: sin números, sin acción clara o con frases de cajón."
+      }
+    },
+    {
+      "id": "rsa-marca",
+      "titulo": "Marca en títulos",
+      "canales": ["busqueda"],
+      "tipo": "rsa_marca",
+      "origen": "evidencia",
+      "fichas": ["busqueda-rsa-calidad"],
+      "mensajes": {
+        "cumple": "La marca aparece en al menos un título.",
+        "parcial": "La marca solo aparece en descripciones. Ponla en un título.",
+        "falta": "La marca no aparece en el anuncio.",
+        "sin-dato": "Escribe el nombre de la marca para revisar este punto."
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 Núcleo comercial y de análisis para Nexus Bot Studio. Una sola entrada CLI/MCP,
 un motor de ejecución, flujos con dependencias, permisos locales, auditoría,
-idempotencia y estado SQLite. Versión de ingeniería **0.26.0**.
+idempotencia y estado SQLite. Versión de ingeniería **0.27.0**.
 
 **La integración operativa de los 300 proyectos NO está terminada.** Registrar
 fuentes, implementar operaciones, probarlas y desplegarlas son etapas distintas.
@@ -15,6 +15,32 @@ y declaración de ventas con pago. Todo usa el mismo motor y SQLite.
 La entrega local añade un paquete con el panel compilado, respaldo de configuración
 y datos, recuperación comprobada a un directorio nuevo y revisión de la instalación.
 [Instalación, operación diaria y actualizaciones](docs/ENTREGA_LOCAL.md).
+
+## Cerebro de marketing (v0.27)
+
+`verdugo/cerebro` convierte investigación publicada sobre neuroforecasting,
+viralidad, efectividad publicitaria y reglas de las plataformas en 40 fichas
+con fuente y límite declarado. Encima corre un juez: Claude o ChatGPT
+califican la pieza citando el texto y el código rechaza toda cita que no
+exista. Un escritor en bucle reescribe hasta pasar reglas duras: sin promesas,
+sin cifras inventadas, con la marca y dentro de límites. También guarda una
+memoria por cliente (perfil, pruebas y rastro), aprende qué atributos ganan en
+sus pruebas cerradas, compara campañas importadas de Google Ads y trae un banco
+de evaluación para medirse contra calificaciones humanas. Es código original
+con biblioteca estándar: no suma piezas al catálogo, no integra el catálogo
+archivado `cerebro-150` y no usa red.
+
+```sh
+python -m verdugo cerebro estado
+python -m verdugo cerebro juez '{"pieza":{"canal":"video-corto","texto":"..."}}'
+python -m verdugo cerebro escritor '{"pieza":{...},"borrador":{"texto":"..."}}'
+python -m verdugo cerebro registrar '{"tipo":"perfil","perfil":{"marca":"..."}}' --execute
+python -m verdugo cerebro panel --out cerebro.html
+```
+
+No mide actividad cerebral, no predice viralidad ni ventas y no publica ni
+envía nada. Ningún resultado comercial se ha observado con él. Manual:
+[`docs/CEREBRO.md`](docs/CEREBRO.md).
 
 ## Lote A: motor y anuncios
 
@@ -47,7 +73,7 @@ Por decisión del dueño (15 nov 2026), Verdugo Digital se queda en **300 piezas
 | Operaciones locales implementadas | 159; aceptación de ejecución real exigida por commit |
 | Flujos compuestos de aceptación | Flujo de 87 operaciones nuevas + métricas locales; persistencia y reanudación tras reiniciar Engine |
 | Pruebas unitarias y de contrato | 790 núcleo + 14 API panel + 18 Vitest; tres recorridos de navegador en job panel; comprobar CI por commit |
-| Herramientas MCP | 28 (incluye `verdugo_client_status` y `verdugo_closed_loop_status`, solo lectura); product-status/product-run reutilizan el mismo motor |
+| Herramientas MCP | 37 (incluye `verdugo_client_status`, `verdugo_closed_loop_status` y nueve `verdugo_cerebro_*`: ocho de lectura y una de registro local con `execute`); product-status/product-run reutilizan el mismo motor |
 | Servicios productivos certificados | 0 |
 
 Los tres workflows de aceptación son **Verdugo verification**, **Verdugo runtime
