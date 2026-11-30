@@ -163,7 +163,7 @@ def candidatos(resultados, excluir=()):
     """Agrupa resultados por dominio registrable y descarta directorios y el propio cliente."""
     excluir = {dominio_base(urlsplit(normalizar_url(e)).hostname) for e in excluir if e}
     tabla = {}
-    for posicion, fila in resultados:
+    for posicion, fila, *_ in resultados:
         href = (fila.get('href') or fila.get('url') or '').strip()
         try:
             url = normalizar_url(href)
@@ -191,12 +191,32 @@ def buscar(giro, zona, excluir=(), buscador=None, por_consulta=20):
         except Exception as exc:  # la biblioteca de búsqueda puede fallar por límites del buscador
             errores.append({'consulta': consulta, 'error': type(exc).__name__})
             continue
-        resultados.extend((posicion, fila) for posicion, fila in enumerate(filas[:por_consulta], 1)
+        resultados.extend((posicion, fila, consulta) for posicion, fila in enumerate(filas[:por_consulta], 1)
                           if isinstance(fila, dict))
     if not resultados and errores:
         raise VerdugoError('La búsqueda no devolvió resultados (%d consultas fallaron). '
                            'Usa --dominios con tu propia lista.' % len(errores))
-    return {'consultas': consultas(giro, zona), 'candidatos': candidatos(resultados, excluir), 'errores': errores}
+    return {'consultas': consultas(giro, zona), 'candidatos': candidatos(resultados, excluir), 'errores': errores,
+            'visibilidad': visibilidad(resultados)}
+
+
+def visibilidad(resultados):
+    """En cuántas búsquedas sale cada dominio y su mejor lugar, incluidos el cliente y los directorios.
+
+    Es lo que devolvieron los buscadores que consulta ddgs con región México: sirve para comparar
+    presencia entre sitios, no es la posición exacta en Google ni mide tráfico.
+    """
+    tabla = {}
+    for posicion, fila, consulta in resultados:
+        try:
+            dominio = dominio_base(urlsplit(normalizar_url((fila.get('href') or fila.get('url') or '').strip())).hostname)
+        except VerdugoError:
+            continue
+        dato = tabla.setdefault(dominio, {'consultas': {}, 'directorio': es_directorio(dominio)})
+        dato['consultas'][consulta] = min(posicion, dato['consultas'].get(consulta, posicion))
+    return {d: {'apariciones': len(v['consultas']), 'mejor_posicion': min(v['consultas'].values()),
+                'consultas': sorted(v['consultas'], key=v['consultas'].get), 'directorio': v['directorio']}
+            for d, v in tabla.items()}
 
 
 def leer_lista(ruta):

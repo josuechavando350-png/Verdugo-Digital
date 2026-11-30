@@ -124,7 +124,20 @@ def modo_nicho(navegador, giro, zona, cliente=None, top=5, paginas=6, buscador=N
     if cliente:
         perfil_cliente = _sitio(navegador, etiqueta(cliente), cliente, paginas, 'cliente', lighthouse, crudo)
     perfiles = [_sitio(navegador, c['dominio'], c['url'], paginas, 'competidor', lighthouse, crudo) for c in elegidos]
+    vis = busqueda.get('visibilidad') or {}
+    visibles = None
+    if busqueda['fuente'] == 'ddgs':
+        sitios = ([(dominio_base(urlsplit(cliente).hostname), 'cliente')] if cliente else []) + \
+            [(c['dominio'], 'competidor') for c in elegidos]
+        visibles = {'busquedas': len(busqueda['consultas']) - len(busqueda['errores']),
+                    'sitios': [dict(vis.get(d, {'apariciones': 0, 'mejor_posicion': None, 'consultas': []}),
+                                    sitio=d, rol=rol) for d, rol in sitios],
+                    'directorios_arriba': sorted({d for d, v in vis.items() if v['directorio'] and v['mejor_posicion'] <= 3})}
+        for fila in visibles['sitios']:
+            fila.pop('directorio', None)
+            fila['consultas'] = fila['consultas'][:6]
     info = {'giro': giro, 'zona': zona, 'titulo': '%s en %s' % (giro, zona), 'fuente': busqueda['fuente'],
+            'visibilidad': visibles,
             'consultas': busqueda['consultas'], 'candidatos': busqueda['candidatos'][:30],
             'errores_busqueda': busqueda['errores'], 'descartados': descartados,
             'nota': 'Se revisó la portada de %d candidatos, se descartaron %d (directorios, listas o sin '

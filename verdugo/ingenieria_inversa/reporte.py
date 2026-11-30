@@ -238,6 +238,27 @@ def html(datos):
         _e(f['revision']), _e(f['area']), ''.join('<td class="%s">%s</td>' % (
             {True: 'ok', False: 'no', None: 'na'}[f['sitios'][s]], ICONO[f['sitios'][s]]) for s in m['sitios']))
         for f in m['filas'])
+    vis = (datos.get('nicho') or {}).get('visibilidad')
+    if vis and vis.get('sitios'):
+        total = vis['busquedas']
+        cli = next((f for f in vis['sitios'] if f['rol'] == 'cliente'), None)
+        lead = 'En cuántas de las %d búsquedas del nicho aparece cada sitio y su mejor lugar.' % total
+        if cli is not None:
+            lead += (' Tu cliente no apareció en ninguna.' if not cli['apariciones'] else
+                     ' Tu cliente apareció en %d.' % cli['apariciones'])
+        filas_vis = ''.join('<tr><td>%s%s</td><td>%d de %d</td><td>%s</td><td class="ev">%s</td></tr>' % (
+            _e(f['sitio']), ' <b>(cliente)</b>' if f['rol'] == 'cliente' else '', f['apariciones'], total,
+            '#%d' % f['mejor_posicion'] if f['mejor_posicion'] else '—', _e(' · '.join(f['consultas'][:3]) or '—'))
+            for f in sorted(vis['sitios'], key=lambda f: (f['rol'] != 'cliente', -f['apariciones'],
+                                                          f['mejor_posicion'] or 99)))
+        arriba = vis.get('directorios_arriba') or []
+        partes.append('<section><h2>Visibilidad en buscadores</h2><p class="lead">%s</p><div class="scroll"><table>'
+                      '<tr><th>Sitio</th><th>Aparece en</th><th>Mejor lugar</th><th>Búsquedas</th></tr>%s</table></div>'
+                      '%s<p class="ev">Resultados de los buscadores que consulta ddgs con región México. Sirve para '
+                      'comparar presencia; no es la posición exacta en Google ni mide tráfico.</p></section>' % (
+                          _e(lead), filas_vis,
+                          '<p class="ev">Directorios en los primeros 3 lugares de alguna búsqueda: %s. Estar dado de '
+                          'alta en ellos también cuenta.</p>' % _e(', '.join(arriba[:8])) if arriba else ''))
     partes.append('<section><h2>Matriz completa</h2><p class="lead">✓ lo hace · ✗ no se encontró · ? no se puede saber '
                   'desde el HTML.</p><div class="scroll"><table><tr><th>Revisión</th>%s</tr>%s</table></div></section>'
                   % (cab, filas))
@@ -295,6 +316,12 @@ def markdown(datos):
         lineas += ['', '## Qué cambió desde el %s' % datos['historial']['anterior'], '']
         for c in datos['historial']['cambios']:
             lineas.append('- %s: %s → %s' % (c['sitio'], c['puntuacion_antes'], c['puntuacion_ahora']))
+    vis = (datos.get('nicho') or {}).get('visibilidad')
+    if vis and vis.get('sitios'):
+        lineas += ['', '## Visibilidad en buscadores (%d búsquedas)' % vis['busquedas'], '']
+        lineas += ['- %s%s: %d búsquedas, mejor lugar %s' % (
+            f['sitio'], ' (cliente)' if f['rol'] == 'cliente' else '', f['apariciones'],
+            '#%d' % f['mejor_posicion'] if f['mejor_posicion'] else '—') for f in vis['sitios']]
     lineas += ['', '## Límites', ''] + ['- ' + x for x in LIMITES]
     return '\n'.join(lineas) + '\n'
 

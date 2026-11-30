@@ -61,6 +61,16 @@ SERVICIO_RUTA = re.compile(r'/(servicios?|areas?(-de-practica)?|practica|especia
 PRESUPUESTO = re.compile(r'selecciona|elige una|opci[oó]n|tu presupuesto|cu[aá]nto (tienes|planeas|deseas) '
                          r'(para|invertir)|inversi[oó]n (estimada|aproximada)', re.I)
 EXTREMO = re.compile(r'(?:menos|m[aá]s) de\s*$', re.I)
+# Un monto es precio solo si el texto de alrededor habla de cobrar; si habla de multas, UMA o cuotas
+# del gobierno, es un monto mencionado (por ejemplo en un artículo), no lo que cobra el negocio.
+CONTEXTO_PRECIO = re.compile(r'desde|cuesta|costo|precio|honorario|tarifa|paquete|planes?\b|consulta|asesor[ií]a|'
+                             r'sesi[oó]n|pago|incluye|\biva\b|por (m²|m2|metro|hora|espacio|habitaci[oó]n|mes)|'
+                             r'/m²|/m2|/mes|al mes|cotiza|anticipo|inversi[oó]n|servicio|proyecto|visita|planos|'
+                             r'mensualidad|meses sin intereses|cobr|rango|zona \d|adicional|m²|\bm2\b|b[aá]sic|'
+                             r'est[aá]ndar|ampliad|complet|premium|\+\s*\$|reporte|dise[nñ]o', re.I)
+CONTEXTO_MONTO = re.compile(r'\buma\b|multa|sanci[oó]n|\bpenas?\b|prisi[oó]n|\ba[nñ]os?\b|\bdof\b|inegi|'
+                            r'salario m[ií]nimo|cuotas?\s+(20\d\d|del|de derechos)|gravamen|saldo|ingresos|'
+                            r'fraude|reparaci[oó]n del da[nñ]o|fianza|caución|robo|defraud', re.I)
 PROYECTO_DETALLE = re.compile(r'/(proyectos?|projects?|portafolio|portfolio|obras?|galer[ií]a|gallery|blog|'
                               r'art[ií]culos|noticias|press|prensa|casos?(?:-de-exito)?)/[^/?#]+/[^/?#]+', re.I)
 VER_PROYECTO = re.compile(r'\b(ver|view|see)\s+(el\s+)?(proyecto|project|caso|art[ií]culo|nota)\b', re.I)
@@ -74,12 +84,52 @@ NO_SERVICIO_EXTRA = re.compile(r'^(especialidades|especializaciones|especialista
                                r'navegaci[oó]n|volver|saltar|ir al|skip|sitio$|social$|spanish|pr[oó]ximamente|'
                                r'nuestros n[uú]meros|palabras de|todo lo que|nuestro trabajo|insp[ií]rate|'
                                r'[aá]reas$|el despacho$|el estudio$|la firma$|socios|publicaciones|'
-                               r'lic\.|licenciad[oa]|arq\.|mtr[oa]\.?\s|dr[a]?\.\s)', re.I)
+                               r'lic\.|licenciad[oa]|arq\.|mtr[oa]\.?\s|dr[a]?\.\s|direcci[oó]n$|address|'
+                               r'office|contact|llamada$|messenger|formulario|experiencia|empresa$|servicios y|'
+                               r'a[nñ]os de|[ií]ndice$|de d[oó]nde|para (entender|saber|elegir)|urgente$|'
+                               r'\w+(ar|er|ir)$)', re.I)
+NOMBRES = frozenset('''
+alejandra alejandro alexa alexis alfonso alicia alma ana andrea andres angel angela antonio arturo beatriz
+carla carlos carmen carolina cecilia cesar claudia cristina daniel daniela david diana diego eduardo elena
+elizabeth enrique ernesto esteban eva fabiola federico felipe fernanda fernando francisco gabriel gabriela
+gerardo guadalupe guillermo gustavo hector hugo ignacio irma isabel ivan javier jesus jimena joaquin jorge
+jose josefina juan julia julio karen karla laura leonardo leticia lorena lucia luis luisa manuel marco
+marcos margarita maria mariana mario marisol marta martha mauricio miguel monica natalia norma oscar
+pablo patricia paola paulina pedro rafael ramon ramses raul ricardo roberto rocio rodrigo rosa ruben
+salvador samuel santiago sara sergio silvia sofia sonia susana teresa tomas valeria veronica victor
+ximena yolanda
+'''.split())
+APELLIDOS = frozenset('''
+aguilar alvarez castillo castro chavez cruz diaz dominguez estrada fernandez flores garcia gomez gonzalez
+gutierrez hernandez herrera jimenez lopez martinez mendoza morales moreno navarro ortiz perez ramirez
+ramos reyes rios rivera rodriguez rojas romero ruiz salazar sanchez santos solano torres vargas vazquez
+villarreal
+'''.split())
+TITULO_PERSONA = re.compile(r'^(lic|licenciad[oa]|arq|arquitect[oa]|ing|ingenier[oa]|mtr[oa]|maestr[oa]|dr|dra|'
+                            r'doctor[a]?|c\.?p)\.?\s+', re.I)
+PROYECTO_NOMBRE = re.compile(r'^(casa|obra|depto|departamento|residencia|edificio|torre|loft|penthouse|ph)\b'
+                             r'(?!\s+(de|en|para|habitaci))', re.I)
+CONCEPTO = re.compile(r'^(el|la|los|las)\s+\w+$', re.I)
+
+
+def _monto(precio):
+    return re.sub(r'[^\d]', '', precio.split('.')[0] if re.search(r'\.\d{2}\b', precio) else precio)
+
+
+def _es_persona(texto):
+    sin_titulo = TITULO_PERSONA.sub('', texto)
+    palabras = [_clave(p) for p in sin_titulo.split()]
+    if not 2 <= len(palabras) <= 5 or any(not p[:1].isupper() for p in sin_titulo.split()):
+        return bool(TITULO_PERSONA.match(texto))
+    return palabras[0] in NOMBRES or palabras[-1] in APELLIDOS or (len(palabras) >= 3 and palabras[-2] in APELLIDOS)
+
+
 # Frases de venta dirigidas al lector: no son el nombre de un servicio.
 FRASE_AL_LECTOR = re.compile(r'\b(tu|tus|su|sus|te|nos|nuestr[oa]s?|usted|ustedes|somos|hacemos|esperamos|'
                              r'creamos|dise[nñ]amos|inicie|inicia|transformad[oa])\b', re.I)
 NO_SERVICIO_CONTIENE = re.compile(r'\ben los medios\b|\bprensa\b|\bmxn\b|%|\$|,.*\s.*\s.*\s|'
-                                  r'\bseleccion[ea]\b|\bconfirmar\b|\bpagar\b|\bpinterest\b', re.I)
+                                  r'\bseleccion[ea]\b|\bconfirmar\b|\bpagar\b|\bpinterest\b|\bcontacto\b|'
+                                  r'\bmessenger\b|^logros$', re.I)
 PAGINA_EDITORIAL = re.compile(r'/(blog|art[ií]culos?|noticias|press|prensa|news)(/|$)|'
                               r'privacidad|aviso|t[eé]rminos|terms|cookies|legal-notice', re.I)
 
@@ -135,8 +185,10 @@ def _servicio_valido(texto, maximo_palabras):
     return (1 <= palabras <= maximo_palabras and 3 <= len(texto) <= 70 and not GENERICOS.match(texto)
             and not NO_SERVICIO.match(texto) and not NO_SERVICIO_EXTRA.match(texto)
             and not NO_SERVICIO_CONTIENE.search(texto) and not FRASE_AL_LECTOR.search(texto)
+            and not PROYECTO_NOMBRE.match(texto) and not CONCEPTO.match(texto) and not _es_persona(texto)
             and not CTA_INICIO.match(texto) and not texto.endswith(('?', '.', ':', '!'))
-            and not re.search(r'@|https?://|\d{4,}|[{}]|^\d', texto))
+            and not re.search(r'@|https?://|\d{4,}|[{}]|^\d', texto)
+            and bool(re.search(r'[^\W\d_]{3}', texto)))
 
 
 def _precios_de(texto):
@@ -160,7 +212,17 @@ def _precios_de(texto):
         selector = len(grupo) >= 3 and (PRESUPUESTO.search(antes) or re.search(r'(menos|m[aá]s) de', antes + tramo, re.I))
         for m in grupo:
             cerca = texto[max(0, m.start() - 40):m.start()]
-            yield m, bool(selector or PRESUPUESTO.search(cerca) or EXTREMO.search(cerca))
+            if selector or PRESUPUESTO.search(cerca) or EXTREMO.search(cerca):
+                yield m, 'presupuesto'
+                continue
+            # Solo la misma oración: una multa en la frase anterior no vuelve monto a un precio.
+            antes = re.split(r'[.!?·|]\s', texto[max(0, m.start() - 70):m.start()])[-1]
+            despues = re.split(r'[.!?·|]\s', texto[m.end():m.end() + 35])[0]
+            alrededor = antes + m.group() + despues
+            if CONTEXTO_MONTO.search(alrededor) or not CONTEXTO_PRECIO.search(alrededor):
+                yield m, 'monto'
+            else:
+                yield m, 'precio'
 
 
 def _servicios_finales(servicios, proyectos, por_enlace=(), marca=''):
@@ -201,6 +263,7 @@ def _anio_actual():
 def extraer(documentos):
     """`documentos` es la lista de páginas leídas (la portada primero)."""
     telefonos, whatsapp, correos, precios, presupuestos, ctas, servicios = {}, {}, {}, [], [], [], {}
+    montos = []
     proyectos, por_enlace = set(), set()
     marca = _clave(re.sub(r'^www\.', '', urlsplit(documentos[0]['url']).hostname or '').split('.')[0]).replace(' ', '') \
         if documentos else ''
@@ -242,8 +305,8 @@ def extraer(documentos):
                 telefonos.setdefault(numero, 'texto «%s»' % _fragmento(texto, m, 20))
         for m in CORREO.finditer(texto):
             correos.setdefault(m.group().lower(), 'texto')
-        for m, es_opcion in _precios_de(texto):
-            destino_precio = presupuestos if es_opcion else precios
+        for m, tipo in _precios_de(texto):
+            destino_precio = {'presupuesto': presupuestos, 'monto': montos}.get(tipo, precios)
             if len(destino_precio) < 25:
                 destino_precio.append({'precio': limpiar(m.group(), 40), 'contexto': _fragmento(texto, m, 60),
                                        'pagina': doc['url']})
@@ -287,6 +350,7 @@ def extraer(documentos):
         'correos': [{'correo': c, 'evidencia': e} for c, e in list(correos.items())[:5]],
         'precios': precios,
         'rangos_presupuesto': presupuestos[:6],
+        'montos_mencionados': [x for x in montos if _monto(x['precio']) not in {_monto(y['precio']) for y in precios}][:6],
         'servicios': _servicios_finales(servicios, proyectos, por_enlace, marca),
         'ctas': unicos(ctas, 12),
         'oferta_entrada': unicos((m.group().strip() for m in OFERTA_ENTRADA.finditer(todo)), 6),

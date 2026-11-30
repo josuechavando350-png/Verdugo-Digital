@@ -108,6 +108,11 @@ los candidatos, en orden, hasta juntar el doble del top (máximo 40 portadas), s
 puntuación digital y a esos se les hace la radiografía completa. Si una portada redirige a otro
 dominio (por ejemplo de `.com` a `.mx`), se revisa ese dominio como candidato nuevo.
 
+El reporte del Modo Nicho trae también la **visibilidad en buscadores**: en cuántas de las búsquedas
+aparece cada competidor y el cliente, y su mejor lugar. Viene de los buscadores que consulta `ddgs`
+con región México, así que sirve para comparar presencia entre sitios, no es la posición exacta en
+Google ni mide tráfico. También marca los directorios que salen en los primeros tres lugares.
+
 Los directorios, redes sociales, portales y sitios de gobierno se descartan dos veces: por dominio
 conocido y por contenido de la portada. Por contenido cuentan el título de lista («Top 10…»,
 «Encuentra los mejores…»), el texto de plataforma («¿Eres abogado? Haz crecer tu despacho»), una
@@ -169,7 +174,9 @@ de cada licencia sigue pendiente (`license_review: pending`).
   sintético: enlaces cortos de WhatsApp, contadores animados en «+0 años», el año del copyright
   confundido con «desde», nombres de proyectos confundidos con servicios y selectores de
   presupuesto de formularios confundidos con precios, teléfonos de plantilla («55 1234 5678»), el
-  nombre del propio negocio y frases de venta tomadas como servicios. Sigue siendo heurística:
+  nombre del propio negocio, frases de venta, nombres de personas y de proyectos tomados como
+  servicios, y montos de un artículo (UMA, multas, cuotas del gobierno) tomados como precios: un
+  monto solo cuenta como precio si la misma oración habla de cobrar. Sigue siendo heurística:
   revisa la evidencia.
 - Cuando Lighthouse no puede medir, el reporte dice la causa (por ejemplo `NO_FCP` o un rechazo
   HTTP 403 de protección contra bots) en vez de un código de salida.

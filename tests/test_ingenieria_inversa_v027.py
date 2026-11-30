@@ -402,6 +402,27 @@ class CalibracionTests(unittest.TestCase):
                          {p['etiqueta'] for p in datos['competidores']})
         self.assertIn('redirige a beta-abogados.example', datos['nicho']['descartados'][0]['razon'])
 
+    def test_visibilidad_en_buscadores_incluye_al_cliente(self):
+        def buscador(consulta, maximo):
+            filas = [{'href': 'https://www.doctoralia.com.mx/x'}, {'href': 'https://alfa-defensa.example/'},
+                     {'href': 'https://beta-abogados.example/'}]
+            if 'Polanco' in consulta:
+                filas.append({'href': 'https://cliente.example/servicios'})
+            return filas
+        nav, _, _ = navegador()
+        datos = radar.modo_nicho(nav, 'abogados', 'CDMX', 'cliente.example', top=2, paginas=1, buscador=buscador)
+        vis = datos['nicho']['visibilidad']
+        self.assertEqual(len(nicho.consultas('abogados', 'CDMX')), vis['busquedas'])
+        cli = next(f for f in vis['sitios'] if f['rol'] == 'cliente')
+        self.assertEqual((1, 4, ['abogados Polanco CDMX']), (cli['apariciones'], cli['mejor_posicion'], cli['consultas']))
+        alfa = next(f for f in vis['sitios'] if f['sitio'] == 'alfa-defensa.example')
+        self.assertEqual((vis['busquedas'], 2), (alfa['apariciones'], alfa['mejor_posicion']))
+        self.assertEqual(['doctoralia.com.mx'], vis['directorios_arriba'])
+        pagina = reporte.html(reporte.publico(datos))
+        self.assertIn('Visibilidad en buscadores', pagina)
+        self.assertIn('Tu cliente apareció en 1.', pagina)
+        self.assertIn('Visibilidad en buscadores', reporte.markdown(reporte.publico(datos)))
+
     def test_busqueda_cambia_de_motor_si_uno_falla(self):
         motores, pausas = [], []
 
@@ -479,6 +500,14 @@ class CalibracionTests(unittest.TestCase):
                                                  '<h2>Diseño de cocinas</h2>', 'https://www.estudiolumen.example/')])
         self.assertEqual([], plantilla['telefonos'])
         self.assertEqual(['Diseño de cocinas'], plantilla['servicios'])
+        ruido = oferta.extraer([lectura.leer(
+            '<h2>Juan Carlos Solano Fabela</h2><h2>Lic. Ana Torres</h2><h2>CASA – T</h2><h2>La materia</h2>'
+            '<h2>Revelar</h2><h2>Defensa penal</h2><h2>Juicio de amparo</h2>'
+            '<p>La UMA vigente es de $117.31 MXN diarios. Fraude: 3 meses a 2 años hasta $2,531,920.</p>'
+            '<p>Asesoría inicial desde $2,000 MXN.</p>', 'https://despacho.example/')])
+        self.assertEqual(['Defensa penal', 'Juicio de amparo'], ruido['servicios'])
+        self.assertEqual(['$2,000 MXN'], [x['precio'] for x in ruido['precios']])
+        self.assertEqual(['$117.31 MXN', '$2,531,920'], [x['precio'] for x in ruido['montos_mencionados']])
         self.assertTrue(any(h['id'] == 'whatsapp' for h in huellas.detectar(
             '<a href="https://w.app/ENIye1">Whatsapp</a>', {})))
 
