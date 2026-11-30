@@ -432,7 +432,402 @@
     return hallada;
   }
 
-  const api = { usar: usar, revisar: revisar, comparar: comparar, muestra: muestra, planear: planear, buscar: buscar, ficha: ficha, porcentaje: porcentaje };
+  /* Juez con citas verificadas (gemelo de juez.py) */
+  const SEMANTICOS = ['cumple', 'parcial', 'falta'];
+  function lineasLimpias(v) {
+    if (v === undefined || v === null) return [];
+    v = typeof v === 'string' ? v.split('\n') : v;
+    return v.map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  function normal(pieza) {
+    const base = revisar(pieza), salida = Object.assign({}, pieza);
+    if (pieza.canal === 'busqueda') { salida._titulos = lineasLimpias(pieza.titulos); salida._descripciones = lineasLimpias(pieza.descripciones); }
+    return [base, salida];
+  }
+  function textoPieza(p) { return p.canal === 'busqueda' ? p._titulos.concat(p._descripciones).join('\n') : p.texto; }
+  function bloquePieza(p) {
+    const lineas = ['Tipo de pieza: ' + D.reglas.canales[p.canal]];
+    if (p.marca) lineas.push('Marca: ' + p.marca);
+    lineas.push('<<<PIEZA');
+    if (p.canal === 'busqueda') {
+      lineas.push('TÍTULOS:'); p._titulos.forEach(function (t) { lineas.push('- ' + t); });
+      lineas.push('DESCRIPCIONES:'); p._descripciones.forEach(function (d) { lineas.push('- ' + d); });
+    } else lineas.push(p.texto.trim());
+    lineas.push('PIEZA>>>');
+    return lineas.join('\n');
+  }
+  function rubrica(pieza) {
+    const r0 = normal(pieza), base = r0[0], p = r0[1], j = D.juez;
+    const reglas = base.revisiones.filter(function (r) { return tiene(j.preguntas, r.id) && r.estado !== 'sin-dato'; })
+      .map(function (r) { return { id: r.id, titulo: r.titulo, pregunta: j.preguntas[r.id] }; });
+    const atributos = {};
+    if (p.canal !== 'busqueda') Object.keys(j.atributos).forEach(function (d) { if (j.atributos[d].auto) atributos[d] = Object.keys(j.atributos[d].valores); });
+    const ejemplo = '{"id": "<id de la regla>", "estado": "cumple|parcial|falta", "citas": ["frase exacta de la pieza"], "razon": "una frase"}';
+    let formato = '{"reglas": [' + ejemplo + '], "promesas": [{"cita": "frase exacta", "razon": "una frase"}]';
+    const dims = Object.keys(atributos);
+    if (dims.length) formato += ', "atributos": {' + dims.map(function (d) { return '"' + d + '": "' + atributos[d].join('|') + '"'; }).join(', ') + '}';
+    formato += '}';
+    let partes = j.instrucciones_juez.slice().concat(['', 'REGLAS:']);
+    partes = partes.concat(reglas.map(function (r) { return '- ' + r.id + ': ' + r.pregunta; }));
+    partes = partes.concat(['', 'PROMESAS: ' + j.promesas]);
+    if (dims.length) {
+      partes = partes.concat(['', 'ATRIBUTOS: clasifica la pieza con un valor de cada lista.']);
+      partes = partes.concat(dims.map(function (d) { return '- ' + d + ': ' + atributos[d].join(', '); }));
+    }
+    partes = partes.concat(['', bloquePieza(p), '', 'Responde solo con JSON válido, sin texto antes ni después, con esta forma:', formato]);
+    return { canal: p.canal, reglas: reglas, atributos: atributos, formato: formato, prompt: partes.join('\n'), nota: j.nota };
+  }
+  function citaValida(cita, toks) {
+    const c = D.juez.cita;
+    if (typeof cita !== 'string') return false;
+    const t = tokens(cita);
+    if (!t.length || t.length > c.max_palabras) return false;
+    if (t.length < c.min_palabras && !(t.length === 1 && t[0].length >= c.min_letras_una)) return false;
+    return buscarSecuencia(toks, t) >= 0;
+  }
+  function citasDe(valor, toks, maximo) {
+    if (!Array.isArray(valor)) return [];
+    const buenas = [];
+    valor.slice(0, maximo).forEach(function (cita) { if (citaValida(cita, toks) && buenas.indexOf(cita.trim()) < 0) buenas.push(cita.trim()); });
+    return buenas;
+  }
+  function verificar(pieza, veredicto) {
+    if (!veredicto || typeof veredicto !== 'object' || Array.isArray(veredicto)) fallo('veredicto debe ser un objeto JSON');
+    const r0 = normal(pieza), base = r0[0], p = r0[1], j = D.juez;
+    const reglasPorId = {};
+    D.reglas.reglas.forEach(function (r) { reglasPorId[r.id] = r; });
+    const toks = tokens(textoPieza(p)), maximo = j.cita.max_citas, maxRazon = j.cita.max_razon;
+    const entradas = {};
+    let ignoradas = 0;
+    (Array.isArray(veredicto.reglas) ? veredicto.reglas : []).slice(0, 60).forEach(function (item) {
+      if (!item || typeof item !== 'object' || typeof item.id !== 'string' || tiene(entradas, item.id) || !tiene(j.preguntas, item.id) || SEMANTICOS.indexOf(item.estado) < 0) { ignoradas += 1; return; }
+      entradas[item.id] = item;
+    });
+    const promesas = [];
+    let promesasMalas = 0;
+    (Array.isArray(veredicto.promesas) ? veredicto.promesas : []).slice(0, 10).forEach(function (x) {
+      const cita = x && typeof x === 'object' && !Array.isArray(x) ? x.cita : undefined;
+      if (citaValida(cita, toks)) { if (promesas.indexOf(cita.trim()) < 0) promesas.push(cita.trim()); } else promesasMalas += 1;
+    });
+    let aceptadas = 0, rechazadas = 0;
+    const desacuerdos = [];
+    const revisiones = base.revisiones.map(function (r) {
+      const item = Object.assign({}, r, { lexico: r.estado, fuente: 'codigo', citas: [] });
+      if (r.id === 'sin-promesas') {
+        if (promesas.length) {
+          item.estado = 'alerta'; item.citas = promesas.slice(0, maximo);
+          if (r.estado !== 'alerta') { item.mensaje = j.mensajes['promesa-modelo']; item.fuente = 'modelo'; }
+        }
+      } else if (tiene(j.preguntas, r.id) && r.estado !== 'sin-dato') {
+        const v = tiene(entradas, r.id) ? entradas[r.id] : null;
+        item.fuente = 'lexico';
+        if (v === null) item.rechazo = j.mensajes['sin-juicio'];
+        else {
+          const citas = citasDe(v.citas, toks, maximo);
+          if (typeof v.razon === 'string' && v.razon.trim()) item.razon = Array.from(v.razon.trim()).slice(0, maxRazon).join('');
+          if (v.estado === 'falta' || citas.length) {
+            item.estado = v.estado; item.citas = v.estado !== 'falta' ? citas : [];
+            item.mensaje = reglasPorId[r.id].mensajes[v.estado]; item.fuente = 'modelo'; aceptadas += 1;
+          } else { item.rechazo = j.mensajes['sin-cita']; rechazadas += 1; }
+        }
+      }
+      if (item.estado !== item.lexico) desacuerdos.push(r.id);
+      return item;
+    });
+    const resumen = {};
+    Object.keys(D.reglas.estados).forEach(function (e) { resumen[e] = 0; });
+    revisiones.forEach(function (x) { resumen[x.estado] += 1; });
+    resumen.aplicables = CONTABLES.reduce(function (a, e) { return a + resumen[e]; }, 0);
+    const prioridades = [];
+    ['alerta', 'falta', 'parcial'].forEach(function (e) { revisiones.forEach(function (x) { if (x.estado === e) prioridades.push(x.id); }); });
+    const atributos = {};
+    const crudos = veredicto.atributos;
+    if (crudos && typeof crudos === 'object' && !Array.isArray(crudos) && p.canal !== 'busqueda') {
+      Object.keys(j.atributos).forEach(function (d) {
+        if (j.atributos[d].auto && typeof crudos[d] === 'string' && tiene(j.atributos[d].valores, crudos[d])) atributos[d] = crudos[d];
+      });
+    }
+    return Object.assign({}, base, { modo: 'juez', revisiones: revisiones, resumen: resumen, prioridades: prioridades.slice(0, 3), atributos: atributos, nota: j.nota,
+      verificacion: { aceptadas: aceptadas, rechazadas: rechazadas, ignoradas: ignoradas, promesas: promesas.length, promesas_rechazadas: promesasMalas, desacuerdos: desacuerdos } });
+  }
+
+  /* Escritor en bucle (gemelo de escritor.py) */
+  const CAMPOS = { marca: 80, giro: 80, voz: 300, publico: 300 };
+  const LISTAS = { ofertas: [10, 200], datos: [20, 200], prohibidas: [30, 40] };
+  function validarPerfil(perfil) {
+    if (perfil === undefined || perfil === null) return {};
+    if (typeof perfil !== 'object' || Array.isArray(perfil)) fallo('perfil debe ser un objeto');
+    const salida = {};
+    Object.keys(perfil).forEach(function (k) {
+      const v = perfil[k];
+      if (tiene(CAMPOS, k)) {
+        if (typeof v !== 'string' || largo(v) > CAMPOS[k]) fallo(k + ' debe ser texto de hasta ' + CAMPOS[k] + ' caracteres');
+        if (v.trim()) salida[k] = v.trim();
+      } else if (tiene(LISTAS, k)) {
+        if (!Array.isArray(v) || v.length > LISTAS[k][0] || v.some(function (x) { return typeof x !== 'string' || largo(x) > LISTAS[k][1]; })) fallo(k + ' debe ser una lista de textos');
+        const limpio = v.map(function (x) { return x.trim(); }).filter(Boolean);
+        if (limpio.length) salida[k] = limpio;
+      } else fallo('Campo de perfil desconocido: ' + k);
+    });
+    return salida;
+  }
+  function fallasPrevias(f) {
+    if (f === undefined || f === null) return [];
+    if (!Array.isArray(f) || f.length > 12 || f.some(function (x) { return typeof x !== 'string' || largo(x) > 400; })) fallo('fallas debe ser una lista de hasta 12 textos');
+    return f.map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  function encargo(pieza, perfil, fallas) {
+    const r0 = normal(pieza), base = r0[0], p = r0[1], j = D.juez;
+    perfil = validarPerfil(perfil);
+    const previas = fallasPrevias(fallas);
+    const pendientes = [];
+    ['alerta', 'falta', 'parcial'].forEach(function (e) { base.revisiones.forEach(function (r) { if (r.estado === e) pendientes.push(r); }); });
+    const ids = [];
+    pendientes.forEach(function (r) { r.fichas.forEach(function (f) { if (ids.indexOf(f) < 0) ids.push(f); }); });
+    let partes = j.instrucciones_escritor.slice();
+    if (Object.keys(perfil).length) {
+      partes = partes.concat(['', 'PERFIL DEL NEGOCIO:']);
+      const nombres = { marca: 'Marca', giro: 'Giro', voz: 'Voz de marca', publico: 'Público', ofertas: 'Ofertas reales', datos: 'Datos comprobables', prohibidas: 'Palabras prohibidas' };
+      ['marca', 'giro', 'voz', 'publico', 'ofertas', 'datos', 'prohibidas'].forEach(function (k) {
+        if (tiene(perfil, k)) partes.push(nombres[k] + ': ' + (Array.isArray(perfil[k]) ? perfil[k].join('; ') : perfil[k]));
+      });
+    }
+    if (previas.length) partes = partes.concat(['', 'EL BORRADOR ANTERIOR FALLÓ POR ESTO, CORRÍGELO PRIMERO:']).concat(previas.map(function (f) { return '- ' + f; }));
+    if (pendientes.length) partes = partes.concat(['', 'QUÉ MEJORAR, EN ESTE ORDEN:']).concat(pendientes.map(function (r) { return '- ' + r.titulo + ': ' + r.mensaje; }));
+    if (ids.length) {
+      partes = partes.concat(['', 'PRINCIPIOS QUE DEBE RESPETAR:']);
+      ids.slice(0, 6).forEach(function (id) { const f = ficha(id); partes.push('- ' + f.titulo + '. ' + f.principio); });
+    }
+    let formato;
+    if (p.canal === 'busqueda') {
+      partes = partes.concat(['', 'LÍMITES: de 8 a 15 títulos de máximo 30 caracteres cada uno; de 2 a 4 descripciones de máximo 90 caracteres. Cada título con una idea distinta. La marca en al menos un título.']);
+      formato = '{"titulos": ["..."], "descripciones": ["..."], "cambios": ["qué cambiaste y por qué, en una frase"]}';
+    } else formato = '{"texto": "la pieza completa reescrita", "cambios": ["qué cambiaste y por qué, en una frase"]}';
+    partes = partes.concat(['', bloquePieza(p), '', 'Responde solo con JSON válido, sin texto antes ni después, con esta forma:', formato]);
+    return { canal: p.canal, prompt: partes.join('\n'), formato: formato, pendientes: pendientes.map(function (r) { return r.id; }), fichas: ids.slice(0, 6) };
+  }
+  function sinCorchetes(t) { return t.replace(/\[([^\]\n]{1,80})\]/gu, ' '); }
+  function numerosDe(t) { return tokens(sinCorchetes(t)).filter(esNumero); }
+  function validarBorrador(pieza, borrador, perfil) {
+    const r0 = normal(pieza), antes = r0[0], p = r0[1], j = D.juez.mensajes;
+    perfil = validarPerfil(perfil);
+    const marca = p.marca || perfil.marca || '';
+    const nueva = { canal: p.canal };
+    if (marca) nueva.marca = marca;
+    let forma = !!borrador && typeof borrador === 'object' && !Array.isArray(borrador);
+    if (forma && p.canal === 'busqueda') {
+      const t = borrador.titulos, d = borrador.descripciones;
+      forma = Array.isArray(t) && Array.isArray(d) && t.concat(d).every(function (x) { return typeof x === 'string'; }) && t.length <= 40 && d.length <= 40;
+      if (forma) { nueva.titulos = t; nueva.descripciones = d; }
+    } else if (forma) {
+      forma = typeof borrador.texto === 'string';
+      if (forma) nueva.texto = borrador.texto;
+    }
+    let despues = null;
+    if (forma) { try { despues = revisar(nueva); } catch (e) { despues = null; } }
+    const resumenAntes = { cumple: antes.resumen.cumple, aplicables: antes.resumen.aplicables };
+    if (despues === null) return { aprobado: false, fallas: [{ id: 'forma', mensaje: j['fallo-forma'] }], pendientes_dato: [], antes: resumenAntes, despues: null, revision: null };
+    const np = normal(nueva)[1];
+    const texto = p.canal === 'busqueda' ? np._titulos.concat(np._descripciones).join('\n') : nueva.texto;
+    const estados = {};
+    despues.revisiones.forEach(function (r) { estados[r.id] = r.estado; });
+    const fallas = [];
+    if (estados['sin-promesas'] === 'alerta') fallas.push({ id: 'promesa', mensaje: j['fallo-promesa'] });
+    if (p.canal === 'busqueda' && (estados['rsa-largo'] === 'falta' || estados['rsa-titulos'] === 'falta' || estados['rsa-titulos'] === 'alerta' || estados['rsa-descripciones'] === 'falta' || estados['rsa-descripciones'] === 'alerta')) fallas.push({ id: 'limite', mensaje: j['fallo-limite'] });
+    if (marca && (estados['marca-presente'] === 'falta' || estados['rsa-marca'] === 'falta')) fallas.push({ id: 'marca', mensaje: j['fallo-marca'] });
+    const toks = tokens(texto);
+    if (perfil.prohibidas) {
+      const patrones = perfil.prohibidas.filter(function (x) { return tokens(x).length; }).map(function (x) { return tokens(x).join(' '); });
+      const halladas = coincidencias(patrones, toks, '');
+      if (halladas.length) fallas.push({ id: 'prohibida', mensaje: j['fallo-prohibida'].replace('{lista}', halladas.slice(0, 6).join(', ')) });
+    }
+    let fuente = [textoPieza(p)].concat(['marca', 'giro', 'voz', 'publico'].map(function (k) { return perfil[k] || ''; }));
+    fuente = fuente.concat(perfil.ofertas || []).concat(perfil.datos || []);
+    const conocidos = numerosDe(fuente.join('\n')), nuevos = [];
+    numerosDe(texto).forEach(function (n) { if (conocidos.indexOf(n) < 0 && nuevos.indexOf(n) < 0) nuevos.push(n); });
+    if (nuevos.length) fallas.push({ id: 'numero', mensaje: j['fallo-numero'].replace('{lista}', nuevos.slice(0, 6).join(', ')) });
+    if (despues.resumen.cumple < antes.resumen.cumple) fallas.push({ id: 'empeora', mensaje: j['fallo-empeora'] });
+    const pendientes = [];
+    const re = /\[([^\]\n]{1,80})\]/gu;
+    let m;
+    while ((m = re.exec(texto)) !== null) { const v = m[1].trim(); if (v && pendientes.indexOf(v) < 0) pendientes.push(v); }
+    return { aprobado: !fallas.length, fallas: fallas, pendientes_dato: pendientes.slice(0, 10), antes: resumenAntes,
+      despues: { cumple: despues.resumen.cumple, aplicables: despues.resumen.aplicables }, revision: despues, mensaje: fallas.length ? null : j.aprobado };
+  }
+
+  /* Aprendizaje (gemelo de aprendizaje.py) */
+  function phi(x) {
+    const z = Math.abs(x) / Math.sqrt(2), t = 1 / (1 + 0.3275911 * z);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z);
+    return 0.5 * (1 + (x >= 0 ? y : -y));
+  }
+  function pctTexto(prob) { const e = Math.floor(prob * 100 + 0.5); return e >= 100 ? 'más de 99' : String(e); }
+  function validarPruebas(pruebas) {
+    const vocab = D.juez.atributos;
+    if (!Array.isArray(pruebas) || pruebas.length > 500) fallo('pruebas debe ser una lista de hasta 500');
+    const vistos = [];
+    pruebas.forEach(function (p) {
+      if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !p.id.length || largo(p.id) > 60 || vistos.indexOf(p.id) >= 0) fallo('Cada prueba necesita un id único de hasta 60 caracteres');
+      vistos.push(p.id);
+      if ((tiene(p, 'dataset') ? p.dataset : 'real') !== 'real' && p.dataset !== 'demo') fallo('dataset debe ser real o demo');
+      if (tiene(p, 'cliente') && (typeof p.cliente !== 'string' || largo(p.cliente) > 80)) fallo('cliente debe ser texto de hasta 80 caracteres');
+      const vs = p.variantes;
+      if (!Array.isArray(vs) || vs.length < 2 || vs.length > 6) fallo('Cada prueba compara de 2 a 6 variantes');
+      const nombres = [];
+      vs.forEach(function (v) {
+        if (!v || typeof v !== 'object' || typeof v.nombre !== 'string' || !v.nombre.trim() || largo(v.nombre) > 40 || nombres.indexOf(v.nombre) >= 0) fallo('Cada variante necesita un nombre único de hasta 40 caracteres');
+        nombres.push(v.nombre);
+        if (!Number.isInteger(v.total) || !Number.isInteger(v.exitos) || !(0 <= v.exitos && v.exitos <= v.total && v.total <= 1e9)) fallo('exitos y total deben ser enteros con 0 <= exitos <= total');
+        const at = tiene(v, 'atributos') ? v.atributos : {};
+        if (!at || typeof at !== 'object' || Array.isArray(at)) fallo('atributos debe ser un objeto');
+        Object.keys(at).forEach(function (d) { if (!tiene(vocab, d) || !tiene(vocab[d].valores, at[d])) fallo('Atributo desconocido: ' + d); });
+      });
+    });
+    return pruebas;
+  }
+  function atributo(v, d) { return v.atributos && tiene(v.atributos, d) ? v.atributos[d] : null; }
+  function datosDe(pruebas, d, incluirDemo) {
+    const salida = [];
+    pruebas.forEach(function (p) {
+      if ((p.dataset || 'real') === 'demo' && !incluirDemo) return;
+      const vs = p.variantes.filter(function (v) { return v.total > 0; });
+      if (vs.length < 2) return;
+      const ys = vs.map(function (v) { return Math.log((v.exitos + 0.5) / (v.total - v.exitos + 0.5)); });
+      const vv = vs.map(function (v) { return 1 / (v.exitos + 0.5) + 1 / (v.total - v.exitos + 0.5); });
+      const k = vs.length, media = ys.reduce(function (a, b) { return a + b; }, 0) / ys.length, suma = vv.reduce(function (a, b) { return a + b; }, 0);
+      const valores = [];
+      vs.forEach(function (v) { const a = atributo(v, d); if (a !== null && valores.indexOf(a) < 0) valores.push(a); });
+      if (valores.length < 2) return;
+      vs.forEach(function (v, i) {
+        const a = atributo(v, d);
+        if (a !== null) salida.push([p.id, tiene(p, 'cliente') ? p.cliente : null, a, ys[i] - media, vv[i] - 2 * vv[i] / k + suma / (k * k)]);
+      });
+    });
+    return salida;
+  }
+  function posterior(filas, mediaPrevia, varPrevia) {
+    let precision = 1 / varPrevia, suma = mediaPrevia / varPrevia;
+    filas.forEach(function (f) { precision += 1 / f[4]; });
+    filas.forEach(function (f) { suma += f[3] / f[4]; });
+    return [suma / precision, Math.sqrt(1 / precision)];
+  }
+  function resumenEfecto(media, sd, filas) {
+    const ps = [];
+    filas.forEach(function (f) { if (ps.indexOf(f[0]) < 0) ps.push(f[0]); });
+    return { efecto: redondear(media, 4), sd: redondear(sd, 4), lift: redondear((Math.exp(media) - 1) * 100, 1), prob_arriba: redondear(phi(media / sd), 4), pruebas: ps.length, variantes: filas.length };
+  }
+  function aprender(solicitud) {
+    if (!solicitud || typeof solicitud !== 'object') fallo('La solicitud debe ser un objeto');
+    const pruebas = validarPruebas(solicitud.pruebas);
+    const cliente = tiene(solicitud, 'cliente') ? solicitud.cliente : null;
+    if (cliente !== null && (typeof cliente !== 'string' || largo(cliente) > 80)) fallo('cliente debe ser texto de hasta 80 caracteres');
+    const incluirDemo = tiene(solicitud, 'incluir_demo') ? solicitud.incluir_demo : false;
+    if (typeof incluirDemo !== 'boolean') fallo('incluir_demo debe ser booleano');
+    const j = D.juez, cfg = j.aprendizaje, vocab = j.atributos, textos = j.mensajes;
+    const dimensiones = {}, recomendaciones = [];
+    Object.keys(vocab).forEach(function (d) {
+      const info = vocab[d], filas = datosDe(pruebas, d, incluirDemo), valores = [];
+      Object.keys(info.valores).forEach(function (valor) {
+        const nombre = info.valores[valor], propias = filas.filter(function (f) { return f[2] === valor; });
+        if (!propias.length) return;
+        const g = posterior(propias, 0, cfg.tau * cfg.tau);
+        const item = { valor: valor, nombre: nombre, global: resumenEfecto(g[0], g[1], propias), cliente: null };
+        let nivel = item.global;
+        if (cliente !== null) {
+          const delCliente = propias.filter(function (f) { return f[1] === cliente; });
+          if (delCliente.length) {
+            const c = posterior(delCliente, g[0], cfg.tau_cliente * cfg.tau_cliente + g[1] * g[1]);
+            item.cliente = resumenEfecto(c[0], c[1], delCliente);
+            nivel = item.cliente;
+          }
+        }
+        valores.push(item);
+        const total = item.global.pruebas;
+        if (total >= cfg.min_pruebas) {
+          [['recomienda', nivel.prob_arriba], ['evita', 1 - nivel.prob_arriba]].forEach(function (par) {
+            if (par[1] >= cfg.probabilidad) {
+              const mensaje = textos[par[0]].replace('{valor}', nombre).replace('{dimension}', info.nombre.toLowerCase())
+                .replace('{lift}', String(Math.abs(Math.floor(nivel.lift + 0.5)))).replace('{p}', pctTexto(par[1])).replace('{n}', String(total));
+              recomendaciones.push({ tipo: par[0], dimension: d, valor: valor, probabilidad: redondear(par[1], 4), nivel: nivel === item.cliente ? 'cliente' : 'global', mensaje: mensaje });
+            }
+          });
+        }
+      });
+      const ps = [];
+      filas.forEach(function (f) { if (ps.indexOf(f[0]) < 0) ps.push(f[0]); });
+      dimensiones[d] = { nombre: info.nombre, valores: valores, pruebas: ps.length };
+    });
+    recomendaciones.sort(function (a, b) { return b.probabilidad - a.probabilidad; });
+    const usadas = pruebas.filter(function (p) { return incluirDemo || (p.dataset || 'real') !== 'demo'; }).length;
+    return { dimensiones: dimensiones, recomendaciones: recomendaciones, pruebas_usadas: usadas, cliente: cliente,
+      sin_datos: recomendaciones.length ? null : textos['falta-datos'],
+      nota: 'Efecto estimado dentro de cada prueba, encogido hacia cero cuando hay pocos datos. Los datos demo no cuentan salvo que se pida.' };
+  }
+
+  /* Banco de evaluación (gemelo de banco.py) */
+  const ESTADOS_BANCO = ['cumple', 'parcial', 'falta', 'alerta'];
+  function kappa(pares) {
+    const n = pares.length;
+    if (!n) return null;
+    const acuerdo = pares.filter(function (x) { return x[0] === x[1]; }).length / n;
+    let esperado = 0;
+    ESTADOS_BANCO.forEach(function (c) {
+      esperado += (pares.filter(function (x) { return x[0] === c; }).length / n) * (pares.filter(function (x) { return x[1] === c; }).length / n);
+    });
+    return esperado >= 1 ? null : redondear((acuerdo - esperado) / (1 - esperado), 4);
+  }
+  function metricas(pares) {
+    const n = pares.length;
+    return { n: n, acuerdo: n ? redondear(pares.filter(function (x) { return x[0] === x[1]; }).length / n, 4) : null,
+      acuerdo_cumple: n ? redondear(pares.filter(function (x) { return (x[0] === 'cumple') === (x[1] === 'cumple'); }).length / n, 4) : null, kappa: kappa(pares) };
+  }
+  function medir(solicitud) {
+    if (!solicitud || typeof solicitud !== 'object') fallo('La solicitud debe ser un objeto');
+    const items = solicitud.items;
+    if (!Array.isArray(items) || !items.length || items.length > 1000) fallo('El banco debe tener de 1 a 1000 piezas');
+    const vistos = [];
+    items.forEach(function (it) {
+      if (!it || typeof it !== 'object' || typeof it.id !== 'string' || !it.id.length || largo(it.id) > 60 || vistos.indexOf(it.id) >= 0) fallo('Cada pieza del banco necesita un id único');
+      vistos.push(it.id);
+      const et = it.etiquetas;
+      if (!et || typeof et !== 'object' || Array.isArray(et) || !Object.keys(et).length || Object.keys(et).some(function (k) { return ESTADOS_BANCO.indexOf(et[k]) < 0; })) fallo('etiquetas inválidas');
+      if (['humano', 'claude-semilla', 'modelo'].indexOf(it.etiquetador) < 0) fallo('etiquetador inválido');
+    });
+    const resultados = tiene(solicitud, 'resultados') ? solicitud.resultados : {};
+    if (!resultados || typeof resultados !== 'object' || Array.isArray(resultados)) fallo('resultados debe ser un objeto');
+    const porRegla = {}, todos = [], diferencias = [], etiquetadores = {}, fuentes = { lexico: 0, externo: 0 };
+    items.forEach(function (it) {
+      etiquetadores[it.etiquetador] = (etiquetadores[it.etiquetador] || 0) + 1;
+      let revisiones;
+      if (tiene(resultados, it.id) && resultados[it.id] !== null && resultados[it.id] !== undefined) {
+        if (typeof resultados[it.id] !== 'object' || !Array.isArray(resultados[it.id].revisiones)) fallo('Cada resultado debe traer revisiones');
+        revisiones = resultados[it.id].revisiones; fuentes.externo += 1;
+      } else {
+        const pieza = {};
+        ['canal', 'texto', 'marca', 'titulos', 'descripciones'].forEach(function (k) { if (tiene(it, k)) pieza[k] = it[k]; });
+        revisiones = revisar(pieza).revisiones; fuentes.lexico += 1;
+      }
+      const sistema = {};
+      revisiones.forEach(function (r) { if (r && typeof r === 'object') sistema[r.id] = r.estado; });
+      Object.keys(it.etiquetas).sort().forEach(function (regla) {
+        const humano = it.etiquetas[regla];
+        if (ESTADOS_BANCO.indexOf(sistema[regla]) < 0) return;
+        const par = [humano, sistema[regla]];
+        (porRegla[regla] = porRegla[regla] || []).push(par);
+        todos.push(par);
+        if (par[0] !== par[1] && diferencias.length < 50) diferencias.push({ id: it.id, regla: regla, etiqueta: humano, sistema: sistema[regla] });
+      });
+    });
+    const reglas = {};
+    Object.keys(porRegla).sort().forEach(function (r) { reglas[r] = metricas(porRegla[r]); });
+    let noHumanas = 0;
+    Object.keys(etiquetadores).forEach(function (k) { if (k !== 'humano') noHumanas += etiquetadores[k]; });
+    return { global: metricas(todos), reglas: reglas, diferencias: diferencias, etiquetadores: etiquetadores, fuentes: fuentes,
+      aviso: noHumanas ? 'Hay ' + noHumanas + ' piezas sin etiqueta humana: este acuerdo no mide calidad real.' : null };
+  }
+
+  const api = { usar: usar, revisar: revisar, comparar: comparar, muestra: muestra, planear: planear, buscar: buscar, ficha: ficha, porcentaje: porcentaje,
+    rubrica: rubrica, verificar: verificar, encargo: encargo, validarBorrador: validarBorrador, validarPerfil: validarPerfil, aprender: aprender, medir: medir, phi: phi, tokens: tokens };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else raiz.Cerebro = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

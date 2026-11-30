@@ -20,15 +20,21 @@ y datos, recuperación comprobada a un directorio nuevo y revisión de la instal
 
 `verdugo/cerebro` convierte investigación publicada sobre neuroforecasting,
 viralidad, efectividad publicitaria y reglas de las plataformas en 40 fichas
-con fuente y límite declarado, y en cuatro operaciones de solo lectura: buscar
-fichas, revisar una pieza, pronosticar con conducta temprana y armar un plan.
-Es código original con biblioteca estándar: no suma piezas al catálogo, no
-integra el catálogo archivado `cerebro-150`, no usa red y no escribe estado.
+con fuente y límite declarado. Encima corre un juez: Claude o ChatGPT
+califican la pieza citando el texto y el código rechaza toda cita que no
+exista. Un escritor en bucle reescribe hasta pasar reglas duras: sin promesas,
+sin cifras inventadas, con la marca y dentro de límites. También guarda una
+memoria por cliente (perfil, pruebas y rastro), aprende qué atributos ganan en
+sus pruebas cerradas, compara campañas importadas de Google Ads y trae un banco
+de evaluación para medirse contra calificaciones humanas. Es código original
+con biblioteca estándar: no suma piezas al catálogo, no integra el catálogo
+archivado `cerebro-150` y no usa red.
 
 ```sh
 python -m verdugo cerebro estado
-python -m verdugo cerebro revisar '{"canal":"video-corto","texto":"..."}'
-python -m verdugo cerebro pronostico '{"variantes":[{"nombre":"A","exitos":12,"total":400},{"nombre":"B","exitos":27,"total":410}]}'
+python -m verdugo cerebro juez '{"pieza":{"canal":"video-corto","texto":"..."}}'
+python -m verdugo cerebro escritor '{"pieza":{...},"borrador":{"texto":"..."}}'
+python -m verdugo cerebro registrar '{"tipo":"perfil","perfil":{"marca":"..."}}' --execute
 python -m verdugo cerebro panel --out cerebro.html
 ```
 
@@ -67,7 +73,7 @@ Por decisión del dueño (15 nov 2026), Verdugo Digital se queda en **300 piezas
 | Operaciones locales implementadas | 159; aceptación de ejecución real exigida por commit |
 | Flujos compuestos de aceptación | Flujo de 87 operaciones nuevas + métricas locales; persistencia y reanudación tras reiniciar Engine |
 | Pruebas unitarias y de contrato | 790 núcleo + 14 API panel + 18 Vitest; tres recorridos de navegador en job panel; comprobar CI por commit |
-| Herramientas MCP | 32 (incluye `verdugo_client_status`, `verdugo_closed_loop_status` y las cuatro `verdugo_cerebro_*`, solo lectura); product-status/product-run reutilizan el mismo motor |
+| Herramientas MCP | 37 (incluye `verdugo_client_status`, `verdugo_closed_loop_status` y nueve `verdugo_cerebro_*`: ocho de lectura y una de registro local con `execute`); product-status/product-run reutilizan el mismo motor |
 | Servicios productivos certificados | 0 |
 
 Los tres workflows de aceptación son **Verdugo verification**, **Verdugo runtime

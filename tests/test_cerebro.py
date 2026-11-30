@@ -43,7 +43,8 @@ class Conocimiento(unittest.TestCase):
 
     def test_estado_es_solo_lectura(self):
         estado = cerebro.estado()
-        self.assertEqual((False, False, []), (estado['red'], estado['escritura'], estado['problemas']))
+        self.assertEqual((False, []), (estado['red'], estado['problemas']))
+        self.assertIn('execute', estado['escritura'])
         self.assertEqual(estado['fichas'], sum(estado['por_tema'].values()))
 
     def test_buscar_ordena_por_relevancia(self):
@@ -227,11 +228,13 @@ class Superficies(unittest.TestCase):
             self.assertNotEqual(0, codigo)
             self.assertIn('error', r)
 
-    def test_mcp_expone_cuatro_herramientas_de_solo_lectura(self):
+    def test_mcp_expone_las_herramientas_del_cerebro(self):
         definiciones = {d['name']: d for d in tool_definitions()}
         self.assertEqual(set(cerebro.HERRAMIENTAS), {n for n in definiciones if n.startswith('verdugo_cerebro_')})
         for nombre in cerebro.HERRAMIENTAS:
-            self.assertEqual((True, False, False), tuple(definiciones[nombre]['annotations'][k] for k in ('readOnlyHint', 'openWorldHint', 'destructiveHint')))
+            esperado = False if nombre == 'verdugo_cerebro_registrar' else True
+            self.assertEqual(esperado, definiciones[nombre]['annotations']['readOnlyHint'], nombre)
+            self.assertFalse(definiciones[nombre]['annotations']['destructiveHint'], nombre)
         engine = Engine(':memory:')
         self.addCleanup(engine.close)
         antes = engine.events(0)

@@ -10,7 +10,7 @@ WEB = Path(__file__).with_name('web')
 
 def datos():
     return {'version': __version__, 'conocimiento': cargar('conocimiento'),
-            'reglas': cargar('reglas'), 'plan': cargar('plan')}
+            'reglas': cargar('reglas'), 'plan': cargar('plan'), 'juez': cargar('juez')}
 
 
 def construir():

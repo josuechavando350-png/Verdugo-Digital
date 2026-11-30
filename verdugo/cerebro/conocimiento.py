@@ -149,6 +149,16 @@ def validar():
     for objetivo in plan['objetivos'].values():
         if objetivo['marca'] + objetivo['activacion'] != 100:
             problemas.append('plan: reparto que no suma 100')
+    juez = cargar('juez')
+    por_id = {r['id']: r for r in reg['reglas']}
+    for ident in juez['preguntas']:
+        if ident not in por_id:
+            problemas.append('juez: pregunta para regla inexistente %s' % ident)
+        elif not {'cumple', 'parcial', 'falta'} <= set(por_id[ident]['mensajes']):
+            problemas.append('juez: la regla %s no tiene mensajes para cumple, parcial y falta' % ident)
+    for d, info in juez['atributos'].items():
+        if not info.get('valores') or not isinstance(info.get('auto'), bool):
+            problemas.append('juez: atributo incompleto %s' % d)
     return problemas
 
 
@@ -161,7 +171,10 @@ def estado():
         fuentes.update(f['url'] for f in item['fuentes'])
     return {'fichas': len(con['fichas']), 'fuentes': len(fuentes), 'por_tema': por_tema, 'por_nivel': por_nivel,
             'reglas': len(reg['reglas']), 'canales': list(reg['canales']), 'revisado': con['revisado'],
-            'problemas': validar(), 'red': False, 'escritura': False,
+            'problemas': validar(), 'red': False,
+            'escritura': 'Solo «registrar» e «importar» con execute y rol operador, en el estado local del tenant.',
+            'juez': {'reglas': len(cargar('juez')['preguntas']), 'atributos': list(cargar('juez')['atributos'])},
             'limites': ['No mide actividad cerebral; aplica hallazgos publicados y pronostica con conducta temprana.',
                         'No predice viralidad ni ventas; la revisión dice qué falta en el texto.',
+                        'El juez y el escritor necesitan un modelo que conteste; el código solo verifica.',
                         'No envía mensajes ni inicia campañas.']}

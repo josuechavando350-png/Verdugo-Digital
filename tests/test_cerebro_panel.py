@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from verdugo import __version__, cerebro
-from verdugo.cerebro import panel
+from verdugo.cerebro import aprendizaje, banco, escritor, juez, panel
 
 WEB = Path(panel.__file__).with_name('web')
 CASOS = {
@@ -38,6 +38,36 @@ CASOS = {
     ],
     'buscar': [['envíos instagram', None, 5], ['responder prospectos primera hora', None, 10], ['', 'neuro', 50], ['arranque', 'creatividad', 3]],
 }
+PIEZA_J = {'canal': 'video-corto', 'marca': 'Despacho Norte', 'texto': 'Si te citaron a declarar, lo peor que puedes hacer es ir solo. Hace un mes una señora llegó con el citatorio en la mano y temblando. En Despacho Norte la primera revisión es sin costo. Escríbenos por WhatsApp 😀.'}
+BUSQ = {'canal': 'busqueda', 'marca': 'Norte', 'titulos': 'Abogados Norte\nConsulta hoy', 'descripciones': ['Te decimos el costo antes.', 'Atención en línea.']}
+VEREDICTO = {'reglas': [
+    {'id': 'arranque-directo', 'estado': 'cumple', 'citas': ['LO PEOR que puedes hacer es ir solo', 'inventada por completo'], 'razon': 'Tensión 😀 ' + 'x' * 320},
+    {'id': 'emocion-activa', 'estado': 'cumple', 'citas': ['temblando'], 'razon': 'Miedo'},
+    {'id': 'utilidad-practica', 'estado': 'parcial', 'citas': ['no existe en la pieza']},
+    {'id': 'concreto', 'estado': 'falta'}, {'id': 'concreto', 'estado': 'cumple'}, {'id': 'marca-presente', 'estado': 'falta'}, 'basura'],
+    'promesas': [{'cita': 'la primera revisión es sin costo'}, {'cita': 'te sacamos libre'}, 7],
+    'atributos': {'arranque': 'polemica', 'angulo': 'magia'}}
+PERFIL = {'marca': 'Despacho Norte', 'datos': ['15 años de experiencia'], 'prohibidas': ['barato', 'sin costo alguno'], 'voz': '  cercana  ', 'ofertas': []}
+PRUEBAS = [{'id': 'p%d' % i, 'cliente': 'a' if i < 3 else 'b', 'dataset': 'demo' if i == 5 else 'real', 'variantes': [
+    {'nombre': 'A', 'atributos': {'arranque': 'pregunta', 'angulo': 'ahorro' if i % 2 else 'riesgo', 'formato': 'carrusel'}, 'exitos': 20 + 3 * i, 'total': 400 + i},
+    {'nombre': 'B', 'atributos': {'arranque': 'dato', 'angulo': 'ahorro'}, 'exitos': 15 + i, 'total': 390},
+    {'nombre': 'C', 'atributos': {}, 'exitos': 0, 'total': 0}]} for i in range(6)]
+SEMILLA = json.loads((Path(panel.__file__).with_name('datos') / 'banco-semilla.json').read_text(encoding='utf-8'))['items']
+EXTRA = [
+    ['rubrica', PIEZA_J], ['rubrica', BUSQ], ['rubrica', {'canal': 'mensaje', 'texto': 'Hola Ana, ¿tienes 5 minutos?'}],
+    ['verificar', PIEZA_J, VEREDICTO], ['verificar', PIEZA_J, {}], ['verificar', BUSQ, {'reglas': [{'id': 'rsa-variedad', 'estado': 'cumple', 'citas': ['Consulta hoy']}]}],
+    ['encargo', PIEZA_J, PERFIL, ['Trae cifras inventadas: 300']], ['encargo', BUSQ, None, None],
+    ['validarBorrador', PIEZA_J, {'texto': 'Con 15 años y 300 casos, en Despacho Norte te garantizamos salir. Es barato. [nombre] [nombre] Escríbenos.'}, PERFIL],
+    ['validarBorrador', PIEZA_J, {'texto': '¿Te citaron? No vayas solo. Una señora llegó temblando. Con 15 años de experiencia en Despacho Norte revisamos tu caso. Mándaselo a quien lo necesite y escríbenos por WhatsApp.'}, PERFIL],
+    ['validarBorrador', PIEZA_J, {'texto': '...'}, None], ['validarBorrador', PIEZA_J, [], None],
+    ['validarBorrador', BUSQ, {'titulos': ['Abogados Norte'] + ['Asesoría %s' % c for c in 'abcdefg'], 'descripciones': ['Consulta en CDMX.', 'Atención en línea.']}, None],
+    ['aprender', {'pruebas': PRUEBAS}], ['aprender', {'pruebas': PRUEBAS, 'cliente': 'b'}], ['aprender', {'pruebas': PRUEBAS, 'cliente': 'a', 'incluir_demo': True}],
+    ['medir', {'items': SEMILLA}],
+    ['medir', {'items': SEMILLA[:3], 'resultados': {SEMILLA[0]['id']: {'revisiones': [{'id': 'arranque-directo', 'estado': 'falta'}]}}}],
+]
+PYTHON = {'rubrica': lambda a: juez.rubrica(a[0]), 'verificar': lambda a: juez.verificar(a[0], a[1]),
+          'encargo': lambda a: escritor.encargo(a[0], a[1], a[2]), 'validarBorrador': lambda a: escritor.validar(a[0], a[1], a[2]),
+          'aprender': lambda a: aprendizaje.aprender(a[0]), 'medir': lambda a: banco.medir(a[0])}
 GUION = '''
 const C = require(process.argv[2]), fs = require('fs');
 const entrada = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
@@ -46,6 +76,7 @@ const salida = {};
 Object.keys(entrada.casos).forEach(function (nombre) {
   salida[nombre] = entrada.casos[nombre].map(function (caso) { return nombre === 'buscar' ? C.buscar(caso[0], caso[1], caso[2]) : C[nombre](caso); });
 });
+salida.extra = entrada.extra.map(function (caso) { return C[caso[0]].apply(null, caso.slice(1)); });
 process.stdout.write(JSON.stringify(salida));
 '''
 
@@ -95,10 +126,12 @@ class Panel(unittest.TestCase):
         esperado['buscar'] = [cerebro.buscar(c[0] or None, c[1], c[2]) for c in CASOS['buscar']]
         with tempfile.TemporaryDirectory() as carpeta:
             entrada, guion = Path(carpeta) / 'entrada.json', Path(carpeta) / 'guion.js'
-            entrada.write_text(json.dumps({'datos': panel.datos(), 'casos': CASOS}), encoding='utf-8')
+            entrada.write_text(json.dumps({'datos': panel.datos(), 'casos': CASOS, 'extra': EXTRA}), encoding='utf-8')
             guion.write_text(GUION, encoding='utf-8')
             crudo = subprocess.run(['node', str(guion), str(WEB / 'cerebro.js'), str(entrada)], capture_output=True, text=True, timeout=120, check=True).stdout
         obtenido = json.loads(crudo)
+        for i, caso in enumerate(EXTRA):
+            self.assertTrue(iguales(PYTHON[caso[0]](json.loads(json.dumps(caso[1:]))), obtenido['extra'][i]), '%s caso %d difiere entre Python y el panel' % (caso[0], i))
         for nombre, casos in esperado.items():
             for i, caso in enumerate(casos):
                 self.assertTrue(iguales(caso, obtenido[nombre][i]), '%s caso %d difiere entre Python y el panel' % (nombre, i))
