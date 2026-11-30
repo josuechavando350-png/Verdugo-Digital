@@ -82,7 +82,8 @@ def load(path=None):
                 raise VerdugoError('Pieza %s: estado incoherente con su entrada en Verdugo' % rid)
         elif row['estado'] not in ESTADOS[1:]:
             raise VerdugoError('Pieza %s: estado incoherente' % rid)
-        if (row['estado'] == 'opcional_en_modulo') != ('uso_en_modulo' in row):
+        if row['estado'] == 'opcional_en_modulo' and 'uso_en_modulo' not in row or \
+                row['estado'] == 'referencia_sin_adaptador' and 'uso_en_modulo' in row:
             raise VerdugoError('Pieza %s: el uso en el módulo debe declararse' % rid)
     if dict(listas) != LISTAS:
         raise VerdugoError('El catálogo debe tener 20 piezas iniciales y 80 de ampliación')
@@ -105,9 +106,10 @@ def summary(pieza=None):
         'por_licencia': dict(Counter(r['licencia'] for r in records)),
         'notas': dict(Counter(str(r['nota']) for r in records)),
         'opcionales_en_modulo': [r['id'] for r in records if r['estado'] == 'opcional_en_modulo'],
+        'usadas_por_el_modulo': {r['id']: r['uso_en_modulo'] for r in records if 'uso_en_modulo' in r},
         'nota': 'Registrar una pieza no es integrarla. El módulo funciona con la biblioteca '
-                'estándar de Python; ddgs y WeasyPrint son opcionales. La revisión legal '
-                'de cada licencia sigue pendiente.',
+                'estándar de Python; ddgs, WeasyPrint, Playwright y Lighthouse son opcionales. '
+                'La revisión legal de cada licencia sigue pendiente.',
     }
 
 

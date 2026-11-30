@@ -10,7 +10,7 @@ import re
 
 from ..common import VerdugoError
 from .. import subscriptions
-from . import VERSION, captura, catalogo, nicho, radar, reporte
+from . import VERSION, captura, catalogo, lighthouse as faro, nicho, radar, renderizar, reporte
 
 SALIDA = 'reportes-ingenieria'
 REGLAS = [
@@ -49,6 +49,10 @@ def _comunes(c):
     c.add_argument('--paginas', type=int, default=6, help='Páginas por sitio (1 a 15)')
     c.add_argument('--salida', default=SALIDA)
     c.add_argument('--pdf', action='store_true', help='También PDF (requiere WeasyPrint)')
+    c.add_argument('--render', action='store_true', help='Leer también con navegador (requiere Playwright)')
+    c.add_argument('--lighthouse', action='store_true', help='Auditar la portada con Lighthouse móvil')
+    c.add_argument('--guardar-html', action='store_true',
+                   help='Guardar el HTML real en la carpeta del reporte (solo para calibrar; nunca en Git)')
     c.add_argument('--execute', action='store_true')
 
 
@@ -74,6 +78,7 @@ def _resultado(datos, archivos):
 
 def plan(args):
     base = {'state': 'planned', 'version': VERSION, 'modo': args.ii_cmd, 'reglas': REGLAS,
+            'opciones': {'render': args.render, 'lighthouse': args.lighthouse, 'guardar_html': args.guardar_html},
             'nota': 'Sin --execute no se hace ninguna petición de red.'}
     if args.ii_cmd == 'competidor':
         cliente, destinos = radar.validar_competidor(args.cliente, args.competidor, args.paginas)
@@ -105,14 +110,26 @@ def ejecutar(engine, args):
     if engine is None or engine.role != 'operator':
         raise VerdugoError('La captura con red requiere rol operator')
     subscriptions.check(engine)
-    navegador = captura.Navegador()
-    if args.ii_cmd == 'competidor':
-        datos = radar.modo_competidor(navegador, args.cliente, args.competidor, args.paginas)
-        nombre = datos['cliente']['etiqueta'] if datos['cliente'] else 'competencia'
-    else:
-        lista = nicho.leer_lista(args.dominios) if args.dominios else None
-        if lista is None:
-            catalogo.requerir('ddgs')
-        datos = radar.modo_nicho(navegador, args.giro, args.zona, args.cliente, args.top, args.paginas, lista=lista)
-        nombre = '%s-%s' % (args.giro, args.zona)
-    return _resultado(datos, reporte.escribir(_carpeta(args.salida, nombre), datos, args.pdf))
+    if args.render:
+        renderizar.requerir()
+    if args.lighthouse:
+        faro.requerir()
+    lista = nicho.leer_lista(args.dominios) if args.ii_cmd == 'nicho' and args.dominios else None
+    if args.ii_cmd == 'nicho' and lista is None:
+        catalogo.requerir('ddgs')
+    renderizador = renderizar.Renderizador() if args.render else None
+    crudo = [] if args.guardar_html else None
+    try:
+        navegador = captura.Navegador(renderizador=renderizador)
+        if args.ii_cmd == 'competidor':
+            datos = radar.modo_competidor(navegador, args.cliente, args.competidor, args.paginas,
+                                          args.lighthouse, crudo)
+            nombre = datos['cliente']['etiqueta'] if datos['cliente'] else 'competencia'
+        else:
+            datos = radar.modo_nicho(navegador, args.giro, args.zona, args.cliente, args.top, args.paginas,
+                                     lista=lista, lighthouse=args.lighthouse, crudo=crudo)
+            nombre = '%s-%s' % (args.giro, args.zona)
+    finally:
+        if renderizador is not None:
+            renderizador.cerrar()
+    return _resultado(datos, reporte.escribir(_carpeta(args.salida, nombre), datos, args.pdf, crudo))

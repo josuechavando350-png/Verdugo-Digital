@@ -137,7 +137,8 @@
    "artifact_pin": "ed5eb559f5bb2422df28ec5f80766909acc3a460",
    "en_verdugo": "lighthouse",
    "estado": "en_catalogo_verdugo",
-   "aporta": "Auditoría oficial de Google: rendimiento, SEO y accesibilidad."
+   "aporta": "Auditoría oficial de Google: rendimiento, SEO y accesibilidad.",
+   "uso_en_modulo": "Auditoría móvil de la portada (--lighthouse): rendimiento, accesibilidad, buenas prácticas y SEO."
   },
   {
    "number": 10,
@@ -257,7 +258,8 @@
    "artifact_pin": "a804c193562095b0da20e5d4679fa87e4c8e5563",
    "en_verdugo": "playwright",
    "estado": "en_catalogo_verdugo",
-   "aporta": "Navegador real automatizado para recorrer embudos."
+   "aporta": "Navegador real automatizado para recorrer embudos.",
+   "uso_en_modulo": "Lectura con navegador (--render) para sitios que se pintan con JavaScript."
   },
   {
    "number": 18,

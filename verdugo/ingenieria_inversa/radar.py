@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 from ..common import VerdugoError
-from . import VERSION, analisis, captura, comparar, nicho
+from . import VERSION, analisis, captura, comparar, lighthouse as faro, nicho
 from .dominios import etiqueta, normalizar_url
 
 MAX_COMPETIDORES = 10
@@ -38,6 +38,19 @@ def _unicos(urls, cliente=None):
     return salida
 
 
+def _sitio(navegador, etiqueta_sitio, url, paginas, rol='competidor', lighthouse=False, crudo=None):
+    """Captura + Lighthouse opcional + perfil. El HTML crudo solo sale si el operador lo pidió."""
+    cap = captura.capturar_sitio(navegador, url, paginas)
+    if lighthouse and cap['paginas']:
+        try:
+            cap['lighthouse'] = faro.auditar(cap['paginas'][0]['url'])
+        except VerdugoError as exc:
+            cap['lighthouse'] = {'error': str(exc)[:160]}
+    if crudo is not None and cap['paginas']:
+        crudo.append({'sitio': etiqueta_sitio, 'paginas': [(p['url'], p['html']) for p in cap['paginas']]})
+    return analisis.perfil(etiqueta_sitio, cap, rol)
+
+
 def validar_competidor(cliente, competidores, paginas):
     if not competidores or len(competidores) > MAX_COMPETIDORES:
         raise VerdugoError('Indica de 1 a %d competidores' % MAX_COMPETIDORES)
@@ -49,16 +62,17 @@ def validar_competidor(cliente, competidores, paginas):
     return (normalizar_url(cliente) if cliente else None), destinos
 
 
-def modo_competidor(navegador, cliente, competidores, paginas=6):
+def modo_competidor(navegador, cliente, competidores, paginas=6, lighthouse=False, crudo=None):
     cliente, destinos = validar_competidor(cliente, competidores, paginas)
     perfil_cliente = None
     if cliente:
-        perfil_cliente = analisis.perfil(etiqueta(cliente), captura.capturar_sitio(navegador, cliente, paginas), 'cliente')
-    perfiles = [analisis.perfil(etiqueta(url), captura.capturar_sitio(navegador, url, paginas)) for url in destinos]
+        perfil_cliente = _sitio(navegador, etiqueta(cliente), cliente, paginas, 'cliente', lighthouse, crudo)
+    perfiles = [_sitio(navegador, etiqueta(url), url, paginas, 'competidor', lighthouse, crudo) for url in destinos]
     return _datos('competidor', perfil_cliente, perfiles, navegador.peticiones)
 
 
-def modo_nicho(navegador, giro, zona, cliente=None, top=5, paginas=6, buscador=None, lista=None):
+def modo_nicho(navegador, giro, zona, cliente=None, top=5, paginas=6, buscador=None, lista=None,
+               lighthouse=False, crudo=None):
     if type(top) is not int or not 1 <= top <= nicho.MAX_TOP:
         raise VerdugoError('El top del nicho va de 1 a %d' % nicho.MAX_TOP)
     if type(paginas) is not int or not 1 <= paginas <= captura.MAX_PAGINAS:
@@ -83,8 +97,8 @@ def modo_nicho(navegador, giro, zona, cliente=None, top=5, paginas=6, buscador=N
     elegidos = [t[3] for t in rapidos[:top]]
     perfil_cliente = None
     if cliente:
-        perfil_cliente = analisis.perfil(etiqueta(cliente), captura.capturar_sitio(navegador, cliente, paginas), 'cliente')
-    perfiles = [analisis.perfil(c['dominio'], captura.capturar_sitio(navegador, c['url'], paginas)) for c in elegidos]
+        perfil_cliente = _sitio(navegador, etiqueta(cliente), cliente, paginas, 'cliente', lighthouse, crudo)
+    perfiles = [_sitio(navegador, c['dominio'], c['url'], paginas, 'competidor', lighthouse, crudo) for c in elegidos]
     info = {'giro': giro, 'zona': zona, 'titulo': '%s en %s' % (giro, zona), 'fuente': busqueda['fuente'],
             'consultas': busqueda['consultas'], 'candidatos': busqueda['candidatos'][:30],
             'errores_busqueda': busqueda['errores'],

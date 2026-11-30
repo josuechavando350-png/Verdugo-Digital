@@ -1,0 +1,104 @@
+name: Radar de ingeniería inversa
+# Corrida manual del radar contra sitios públicos reales. Los parámetros llegan como
+# variables de entorno (nunca interpolados en el script) y el reporte sale como
+# artefacto privado de 7 días: no se escribe nada en Git.
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'nicho o competidor'
+        type: choice
+        options: [nicho, competidor]
+        default: nicho
+      giro:
+        description: 'Giro (Modo Nicho)'
+        default: ''
+      zona:
+        description: 'Zona (Modo Nicho)'
+        default: ''
+      dominios:
+        description: 'Dominios separados por coma: competidores, o lista propia del nicho'
+        default: ''
+      cliente:
+        description: 'Dominio del cliente (opcional)'
+        default: ''
+      top:
+        description: 'Top del nicho (1 a 10)'
+        default: '10'
+      paginas:
+        description: 'Páginas por sitio (1 a 15)'
+        default: '6'
+      render:
+        type: boolean
+        default: true
+      lighthouse:
+        type: boolean
+        default: true
+      guardar_html:
+        description: 'Guardar el HTML real en el artefacto para calibrar'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: radar-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  radar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Herramientas opcionales del radar
+        run: |
+          python -m pip install --disable-pip-version-check ddgs==9.16.1 playwright==1.65.2
+          python -m playwright install --with-deps chromium
+          npm install -g lighthouse@13.6.0
+      - name: Correr el radar
+        env:
+          MODO: ${{ inputs.modo }}
+          GIRO: ${{ inputs.giro }}
+          ZONA: ${{ inputs.zona }}
+          DOMINIOS: ${{ inputs.dominios }}
+          CLIENTE: ${{ inputs.cliente }}
+          TOP: ${{ inputs.top }}
+          PAGINAS: ${{ inputs.paginas }}
+          RENDER: ${{ inputs.render }}
+          LIGHTHOUSE: ${{ inputs.lighthouse }}
+          GUARDAR_HTML: ${{ inputs.guardar_html }}
+        run: |
+          set -euo pipefail
+          args=(--state "$RUNNER_TEMP/verdugo.sqlite3" ingenieria-inversa "$MODO")
+          if [ "$MODO" = "nicho" ]; then
+            args+=(--giro "$GIRO" --zona "$ZONA" --top "$TOP")
+          fi
+          if [ -n "$DOMINIOS" ]; then
+            printf '%s\n' "$DOMINIOS" | tr ',' '\n' | sed 's/^ *//; s/ *$//' | grep -v '^$' > "$RUNNER_TEMP/dominios.txt"
+            if [ "$MODO" = "nicho" ]; then
+              args+=(--dominios "$RUNNER_TEMP/dominios.txt")
+            else
+              while IFS= read -r dominio; do args+=(--competidor "$dominio"); done < "$RUNNER_TEMP/dominios.txt"
+            fi
+          fi
+          if [ -n "$CLIENTE" ]; then args+=(--cliente "$CLIENTE"); fi
+          args+=(--paginas "$PAGINAS" --salida reportes-ingenieria)
+          if [ "$RENDER" = "true" ]; then args+=(--render); fi
+          if [ "$LIGHTHOUSE" = "true" ]; then args+=(--lighthouse); fi
+          if [ "$GUARDAR_HTML" = "true" ]; then args+=(--guardar-html); fi
+          python -m verdugo "${args[@]}" --execute | tee resultado.json
+      - name: Reporte
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: radar-${{ github.run_id }}
+          path: |
+            reportes-ingenieria
+            resultado.json
+          retention-days: 7
+          if-no-files-found: warn

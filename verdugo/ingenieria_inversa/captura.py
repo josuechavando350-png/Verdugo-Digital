@@ -115,8 +115,10 @@ def decodificar(cuerpo, tipo):
 class Navegador:
     """Lector cortés de un conjunto acotado de sitios. Las pruebas inyectan `http`."""
 
-    def __init__(self, http=http_get, pausa=1.0, timeout=10, reloj=time.monotonic, dormir=time.sleep):
+    def __init__(self, http=http_get, pausa=1.0, timeout=10, reloj=time.monotonic, dormir=time.sleep,
+                 renderizador=None):
         self.http, self.pausa, self.timeout = http, pausa, timeout
+        self.renderizador = renderizador
         self.reloj, self.dormir = reloj, dormir
         self._ultimo = {}
         self._robots = {}
@@ -191,10 +193,19 @@ class Navegador:
         tipo = respuesta['headers'].get('content-type', '').lower()
         if tipo and 'html' not in tipo:
             raise CapturaError('No es una página HTML (%s)' % tipo.split(';')[0][:60])
-        return {'url': respuesta['url'], 'status': 200, 'ms': respuesta['ms'], 'bytes': len(respuesta['body']),
-                'redirecciones': respuesta['redirecciones'],
-                'cabeceras': {k: str(respuesta['headers'][k])[:200] for k in CABECERAS if k in respuesta['headers']},
-                'html': decodificar(respuesta['body'], tipo)}
+        resultado = {'url': respuesta['url'], 'status': 200, 'ms': respuesta['ms'], 'bytes': len(respuesta['body']),
+                     'redirecciones': respuesta['redirecciones'],
+                     'cabeceras': {k: str(respuesta['headers'][k])[:200] for k in CABECERAS if k in respuesta['headers']},
+                     'html': decodificar(respuesta['body'], tipo), 'renderizada': False}
+        if self.renderizador is not None:
+            # Misma URL ya permitida por robots.txt; el navegador solo lee el DOM final.
+            self._esperar(host_de(respuesta['url']))
+            try:
+                _, resultado['html'] = self.renderizador.html(respuesta['url'])
+                resultado['renderizada'] = True
+            except VerdugoError as exc:
+                resultado['render_error'] = str(exc)[:200]
+        return resultado
 
     def existe(self, url):
         """Comprueba si un recurso del mismo sitio responde 200 (p. ej. sitemap.xml)."""

@@ -3,6 +3,7 @@ from html import escape
 import json
 import os
 from pathlib import Path
+import re
 
 from ..common import VerdugoError
 from . import VERSION
@@ -105,6 +106,17 @@ def _seccion_sitio(p):
              ('Llamadas a la acción', '; '.join(o['ctas'][:6]) or '—'),
              ('Experiencia que presume', '; '.join(o['experiencia'][:3]) or '—'),
              ('Contacto visible', '; '.join(contacto) or '—')]
+    lh = p.get('lighthouse') or {}
+    if lh.get('rendimiento') is not None:
+        filas.append(('Lighthouse móvil', 'Rendimiento %s · Accesibilidad %s · Buenas prácticas %s · SEO %s%s' % (
+            lh.get('rendimiento'), lh.get('accesibilidad'), lh.get('buenas_practicas'), lh.get('seo'),
+            (' · LCP %.1f s' % (lh['lcp_ms'] / 1000)) if lh.get('lcp_ms') is not None else '')))
+    elif lh.get('error'):
+        filas.append(('Lighthouse móvil', 'No se pudo medir: %s' % lh['error']))
+    lectura = p.get('lectura') or {}
+    if lectura.get('con_navegador'):
+        filas.append(('Lectura', '%d de %d páginas leídas con navegador (JavaScript ejecutado)' % (
+            lectura['con_navegador'], lectura['paginas'])))
     avisos = ''.join('<div class="aviso">%s</div>' % _e(a) for a in p.get('avisos', []))
     return '<div class="sitio"><h3>%s</h3><p class="ev">%s</p>%s<table>%s</table></div>' % (
         _e(p['etiqueta']), _e(p['url']), avisos,
@@ -225,7 +237,24 @@ def _escribir(ruta, contenido, binario=False):
         f.write(contenido)
 
 
-def escribir(directorio, datos, pdf=False):
+def _guardar_crudo(directorio, crudo):
+    """HTML real de cada página, solo para calibrar. Vive en la carpeta del reporte, nunca en Git."""
+    base = directorio / 'paginas'
+    base.mkdir(mode=0o700)
+    indice = []
+    for sitio in crudo:
+        nombre = re.sub(r'[^a-z0-9.-]+', '-', sitio['sitio'].lower())[:60] or 'sitio'
+        carpeta = base / nombre
+        carpeta.mkdir(mode=0o700, exist_ok=True)
+        for numero, (url, html_crudo) in enumerate(sitio['paginas'], 1):
+            ruta = carpeta / ('pagina-%d.html' % numero)
+            _escribir(str(ruta), html_crudo)
+            indice.append({'sitio': sitio['sitio'], 'url': url, 'archivo': str(ruta.relative_to(directorio))})
+    _escribir(str(base / 'indice.json'), json.dumps(indice, ensure_ascii=False, indent=1))
+    return str(base)
+
+
+def escribir(directorio, datos, pdf=False, crudo=None):
     """Escribe reporte.html, reporte.md y datos.json en un directorio nuevo."""
     directorio = Path(directorio).expanduser()
     padre = directorio.parent
@@ -240,6 +269,8 @@ def escribir(directorio, datos, pdf=False):
     _escribir(archivos['html'], contenido_html)
     _escribir(archivos['markdown'], markdown(limpio))
     _escribir(archivos['json'], json.dumps(limpio, ensure_ascii=False, indent=1, sort_keys=True))
+    if crudo:
+        archivos['paginas_crudas'] = _guardar_crudo(directorio, crudo)
     if pdf:
         from weasyprint import HTML  # comprobado antes de capturar (cli.requerir_pdf)
         _escribir(str(directorio / 'reporte.pdf'), HTML(string=contenido_html).write_pdf(), binario=True)

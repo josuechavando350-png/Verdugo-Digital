@@ -199,6 +199,19 @@ def _hsts(ctx):
     return 'strict-transport-security' in cab, cab.get('strict-transport-security')
 
 
+def _lh(categoria, minimo):
+    def prueba(ctx):
+        lh = ctx.get('lighthouse') or {}
+        valor = lh.get(categoria)
+        if valor is None:
+            return None, ('Lighthouse: %s' % lh['error']) if lh.get('error') else 'Sin Lighthouse en esta corrida'
+        extra = ''
+        if categoria == 'rendimiento' and lh.get('lcp_ms') is not None:
+            extra = ' · LCP %.1f s' % (lh['lcp_ms'] / 1000)
+        return valor >= minimo, 'Lighthouse móvil %s: %d%s' % (categoria.replace('_', ' '), valor, extra)
+    return prueba
+
+
 def _cta(ctx):
     c = _ctas_portada(ctx)
     return bool(c), ('Botones: ' + '; '.join(dict.fromkeys(c[:4]))) if c else None
@@ -286,10 +299,18 @@ CHEQUEOS = [
      lambda ctx: _ev_hallazgo(ctx, 'google-maps')),
     ('horario', 'Local', 'Horario de atención', 'bajo', 'bajo',
      'Publica tu horario de atención.', _texto_presente('horario')),
+    ('lh_seo', 'SEO', 'SEO técnico de Lighthouse de 90 o más', 'medio', 'bajo',
+     'Corrige los puntos de SEO técnico que marca Lighthouse hasta pasar 90.', _lh('seo', 90)),
     ('https', 'Técnica', 'Sitio con HTTPS', 'alto', 'bajo',
      'Activa HTTPS con certificado válido y redirige todo el sitio a https.', _https),
     ('movil', 'Técnica', 'Preparado para celular (viewport)', 'alto', 'bajo',
      'Haz el sitio adaptable a celular (meta viewport y diseño responsivo).', _movil),
+    ('lh_rendimiento', 'Técnica', 'Rendimiento móvil de Lighthouse de 70 o más', 'alto', 'medio',
+     'Optimiza la carga en celular (imágenes, scripts y caché) hasta pasar 70 en Lighthouse.',
+     _lh('rendimiento', 70)),
+    ('lh_accesibilidad', 'Técnica', 'Accesibilidad de Lighthouse de 85 o más', 'bajo', 'medio',
+     'Corrige contraste, etiquetas y textos alternativos hasta pasar 85 en accesibilidad.',
+     _lh('accesibilidad', 85)),
     ('velocidad', 'Técnica', 'Respuesta del servidor en 1.5 s o menos', 'medio', 'medio',
      'Mejora la respuesta del servidor (caché, hosting o CDN).', _velocidad),
     ('peso', 'Técnica', 'HTML de la portada de 500 KB o menos', 'bajo', 'medio',
@@ -361,7 +382,8 @@ def perfil(etiqueta, captura, rol='competidor'):
     hallados = huellas.detectar('\n'.join(p['html'] for p in paginas), paginas[0].get('cabeceras'))
     datos_oferta = oferta.extraer(docs)
     ctx = {'docs': docs, 'home': docs[0], 'huellas': hallados, 'ids': huellas.ids(hallados),
-           'oferta': datos_oferta, 'pagina': paginas[0], 'sitemap': captura.get('sitemap')}
+           'oferta': datos_oferta, 'pagina': paginas[0], 'sitemap': captura.get('sitemap'),
+           'lighthouse': captura.get('lighthouse')}
     chequeos = []
     for cid, area, titulo, impacto, esfuerzo, recomendacion, prueba in CHEQUEOS:
         pasa, evidencia = prueba(ctx)
@@ -378,7 +400,9 @@ def perfil(etiqueta, captura, rol='competidor'):
                 paginas=[{'url': p['url'], 'ms': p.get('ms'), 'bytes': p.get('bytes'), 'titulo': d['titulo'],
                           'palabras': d['palabras']} for p, d in zip(paginas, docs)],
                 tecnologia=hallados, oferta=datos_oferta, terminos=terminos(docs), avisos=avisos,
-                _vocabulario=vocabulario(docs),
+                _vocabulario=vocabulario(docs), lighthouse=captura.get('lighthouse'),
+                lectura={'paginas': len(paginas), 'con_navegador': sum(1 for p in paginas if p.get('renderizada')),
+                         'errores_navegador': [p['render_error'] for p in paginas if p.get('render_error')][:3]},
                 seo={'titulo': docs[0]['titulo'], 'descripcion': docs[0]['meta'].get('description'),
                      'h1': docs[0]['encabezados']['h1'][:3], 'schema': sorted({t for d in docs for t in d['schema']['tipos']}),
                      'idioma': docs[0]['lang']})
