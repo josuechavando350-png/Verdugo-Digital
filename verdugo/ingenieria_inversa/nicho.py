@@ -34,7 +34,7 @@ DIRECTORIOS = frozenset({
     'admagazine.com', 'architecturaldigest.com', 'admexico.mx', 'chilango.com', 'timeoutmexico.mx',
     'lexlatin.com', 'chambers.com', 'legal500.com', 'leadersleague.com', 'bestlawyers.com',
     'mejoresabogadosmexico.com', 'lawzana.com', 'mejoresmexico.net', 'mejoresmexico.com', 'archeyes.com',
-    'architizer.com', 'behance.net', 'dribbble.com', 'findglocal.com', 'arquimex.org',
+    'architizer.com', 'behance.net', 'dribbble.com', 'findglocal.com', 'arquimex.org', 'cylex.mx', 'cybo.com',
 })
 # La búsqueda es de México (región mx-es): los dominios de otros países no son la competencia local.
 PAISES_FUERA = ('ar', 'es', 'cl', 'pe', 'uy', 'py', 'bo', 'ec', 've', 'gt', 'hn', 'sv', 'ni', 'cr', 'pa',
