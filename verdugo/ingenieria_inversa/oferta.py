@@ -70,9 +70,18 @@ CTA_INICIO = re.compile(r'^(ver|ir a|leer|lee|conoce|descubre|saber|m[aá]s info
 NO_SERVICIO_EXTRA = re.compile(r'^(especialidades|especializaciones|especialistas|por \w+|honorarios|precios|'
                                r'tarifas|para (clientes|especialistas|empresas|negocios)|entiende|reconocimientos|'
                                r'english|espa[nñ]ol|sobre nosotros|about|categor[ií]as|lo m[aá]s|compara|'
-                               r'qu[eé]\s|equipo|links|enlaces|recursos|proyecto destacado)\b', re.I)
-NO_SERVICIO_CONTIENE = re.compile(r'\ben los medios\b|\bprensa\b|\bmxn\b|%|,.*\s.*\s.*\s', re.I)
-PAGINA_EDITORIAL = re.compile(r'/(blog|art[ií]culos?|noticias|press|prensa|news)(/|$)', re.I)
+                               r'qu[eé]\s|equipo|links|enlaces|recursos|proyecto destacado|close|open|'
+                               r'navegaci[oó]n|volver|saltar|ir al|skip|sitio$|social$|spanish|pr[oó]ximamente|'
+                               r'nuestros n[uú]meros|palabras de|todo lo que|nuestro trabajo|insp[ií]rate|'
+                               r'[aá]reas$|el despacho$|el estudio$|la firma$|socios|publicaciones|'
+                               r'lic\.|licenciad[oa]|arq\.|mtr[oa]\.?\s|dr[a]?\.\s)', re.I)
+# Frases de venta dirigidas al lector: no son el nombre de un servicio.
+FRASE_AL_LECTOR = re.compile(r'\b(tu|tus|su|sus|te|nos|nuestr[oa]s?|usted|ustedes|somos|hacemos|esperamos|'
+                             r'creamos|dise[nñ]amos|inicie|inicia|transformad[oa])\b', re.I)
+NO_SERVICIO_CONTIENE = re.compile(r'\ben los medios\b|\bprensa\b|\bmxn\b|%|\$|,.*\s.*\s.*\s|'
+                                  r'\bseleccion[ea]\b|\bconfirmar\b|\bpagar\b|\bpinterest\b', re.I)
+PAGINA_EDITORIAL = re.compile(r'/(blog|art[ií]culos?|noticias|press|prensa|news)(/|$)|'
+                              r'privacidad|aviso|t[eé]rminos|terms|cookies|legal-notice', re.I)
 
 
 def _limpiar_servicio(texto):
@@ -116,8 +125,8 @@ def _telefono_valido(digitos):
         digitos = digitos[3:]
     elif digitos.startswith('52') and len(digitos) == 12:
         digitos = digitos[2:]
-    if len(digitos) != 10 or len(set(digitos)) < 3:
-        return None
+    if len(digitos) != 10 or len(set(digitos)) < 3 or re.search(r'12345678|87654321|(\d)\1{5}', digitos):
+        return None  # números de plantilla («55 1234 5678») no son contacto real
     return digitos
 
 
@@ -125,7 +134,7 @@ def _servicio_valido(texto, maximo_palabras):
     palabras = len(texto.split())
     return (1 <= palabras <= maximo_palabras and 3 <= len(texto) <= 70 and not GENERICOS.match(texto)
             and not NO_SERVICIO.match(texto) and not NO_SERVICIO_EXTRA.match(texto)
-            and not NO_SERVICIO_CONTIENE.search(texto)
+            and not NO_SERVICIO_CONTIENE.search(texto) and not FRASE_AL_LECTOR.search(texto)
             and not CTA_INICIO.match(texto) and not texto.endswith(('?', '.', ':', '!'))
             and not re.search(r'@|https?://|\d{4,}|[{}]|^\d', texto))
 
@@ -154,12 +163,21 @@ def _precios_de(texto):
             yield m, bool(selector or PRESUPUESTO.search(cerca) or EXTREMO.search(cerca))
 
 
-def _servicios_finales(servicios, proyectos):
-    """Ordena por peso, une variantes (mayúsculas, acentos, emoji) y quita nombres de proyectos."""
+def _servicios_finales(servicios, proyectos, por_enlace=(), marca=''):
+    """Ordena por peso, une variantes (mayúsculas, acentos, emoji) y quita proyectos y la marca.
+
+    Si el sitio enlaza al menos tres páginas de servicio, esos enlaces mandan y de los encabezados
+    solo quedan los que salen en páginas de servicios (peso 2 o más).
+    """
     vistos, salida = set(), []
-    for texto, _ in sorted(servicios.items(), key=lambda kv: -kv[1]):
+    estricto = len(por_enlace) >= 3
+    for texto, peso in sorted(servicios.items(), key=lambda kv: -kv[1]):
         clave = _clave(texto)
         if not clave or clave in vistos or clave in proyectos:
+            continue
+        if marca and len(marca) >= 4 and (clave.replace(' ', '') in marca or marca in clave.replace(' ', '')):
+            continue  # el nombre del propio negocio
+        if estricto and clave not in por_enlace and peso < 2:
             continue
         vistos.add(clave)
         salida.append(texto)
@@ -183,7 +201,9 @@ def _anio_actual():
 def extraer(documentos):
     """`documentos` es la lista de páginas leídas (la portada primero)."""
     telefonos, whatsapp, correos, precios, presupuestos, ctas, servicios = {}, {}, {}, [], [], [], {}
-    proyectos = set()
+    proyectos, por_enlace = set(), set()
+    marca = _clave(re.sub(r'^www\.', '', urlsplit(documentos[0]['url']).hostname or '').split('.')[0]).replace(' ', '') \
+        if documentos else ''
     for doc in documentos:
         for enlace in doc['enlaces']:
             href = enlace.get('crudo') or ''
@@ -235,6 +255,7 @@ def extraer(documentos):
                 proyectos.add(_clave(VER_PROYECTO.split(texto_enlace)[0]))
             elif SERVICIO_RUTA.search(ruta + '/') and _servicio_valido(texto_enlace, 6):
                 servicios[texto_enlace] = servicios.get(texto_enlace, 0) + 3
+                por_enlace.add(_clave(texto_enlace))
         es_servicios = bool(PALABRAS_SERVICIO.search(doc['url'] + ' ' + doc['titulo']))
         candidatos = doc['encabezados']['h2'] + doc['encabezados']['h3']
         if es_servicios:
@@ -266,7 +287,7 @@ def extraer(documentos):
         'correos': [{'correo': c, 'evidencia': e} for c, e in list(correos.items())[:5]],
         'precios': precios,
         'rangos_presupuesto': presupuestos[:6],
-        'servicios': _servicios_finales(servicios, proyectos),
+        'servicios': _servicios_finales(servicios, proyectos, por_enlace, marca),
         'ctas': unicos(ctas, 12),
         'oferta_entrada': unicos((m.group().strip() for m in OFERTA_ENTRADA.finditer(todo)), 6),
         'experiencia': unicos((limpiar(m.group(), 80) for m in EXPERIENCIA.finditer(todo)

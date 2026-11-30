@@ -100,7 +100,9 @@ el plan son las prácticas que ya usa la competencia.
 
 En Modo Nicho se buscan varias variantes del giro y la zona: la zona equivalente (CDMX y Ciudad de
 México) y, en ciudades grandes, algunas zonas con mucha oferta profesional (en CDMX: Polanco, Benito
-Juárez, Coyoacán y Santa Fe). Si un motor de búsqueda falla o limita, `ddgs` prueba con los demás
+Juárez, Coyoacán y Del Valle, siempre junto con la zona). Como la búsqueda es de México, los
+dominios de otros países (`.com.ar`, `.es`, `.cl`…) se descartan: una subzona como «Santa Fe» sola
+trajo despachos de Argentina. Si un motor de búsqueda falla o limita, `ddgs` prueba con los demás
 (auto, DuckDuckGo, Bing, Brave, Yahoo y Mojeek) con pausa creciente. Después se revisa la portada de
 los candidatos, en orden, hasta juntar el doble del top (máximo 40 portadas), se eligen los de mejor
 puntuación digital y a esos se les hace la radiografía completa. Si una portada redirige a otro
@@ -166,7 +168,9 @@ de cada licencia sigue pendiente (`license_review: pending`).
   (dos nichos de CDMX, noviembre de 2026). Lo aprendido quedó en `CalibracionTests` con HTML
   sintético: enlaces cortos de WhatsApp, contadores animados en «+0 años», el año del copyright
   confundido con «desde», nombres de proyectos confundidos con servicios y selectores de
-  presupuesto de formularios confundidos con precios. Sigue siendo heurística: revisa la evidencia.
+  presupuesto de formularios confundidos con precios, teléfonos de plantilla («55 1234 5678»), el
+  nombre del propio negocio y frases de venta tomadas como servicios. Sigue siendo heurística:
+  revisa la evidencia.
 - Cuando Lighthouse no puede medir, el reporte dice la causa (por ejemplo `NO_FCP` o un rechazo
   HTTP 403 de protección contra bots) en vez de un código de salida.
 

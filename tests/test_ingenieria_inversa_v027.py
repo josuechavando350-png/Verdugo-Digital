@@ -380,7 +380,14 @@ class CalibracionTests(unittest.TestCase):
         estudio = lectura.leer('<html lang="en"><title>Studio</title><body><h2>Interiors</h2></body></html>',
                                'https://studio.example/')
         self.assertEqual([], nicho.senales_directorio(estudio))
-        self.assertIn('Polanco', ' '.join(nicho.consultas('abogados', 'CDMX')))
+        self.assertIn('abogados Polanco CDMX', nicho.consultas('abogados', 'CDMX'))
+        # Región mx-es: «Santa Fe» también es Argentina; esos dominios no son competencia local.
+        self.assertTrue(nicho.es_extranjero('estudio.com.ar'))
+        self.assertTrue(nicho.es_extranjero('despacho.es'))
+        self.assertFalse(nicho.es_extranjero('despacho.com.mx'))
+        self.assertFalse(nicho.es_extranjero('estudio.com'))
+        r = nicho.candidatos([(1, {'href': 'https://estudio.com.ar/'}), (2, {'href': 'https://estudio.mx/'})])
+        self.assertEqual(['estudio.mx'], [c['dominio'] for c in r])
 
     def test_modo_nicho_sigue_la_redireccion_a_otro_dominio(self):
         tabla = sitios()
@@ -467,6 +474,11 @@ class CalibracionTests(unittest.TestCase):
         self.assertEqual(['$2,000 MXN'], [p['precio'] for p in o['precios']])
         self.assertEqual(['$500,000 MXN'], [p['precio'] for p in o['rangos_presupuesto']])
         self.assertIn('13195234', o['certificaciones'])
+        plantilla = oferta.extraer([lectura.leer('<a href="tel:5512345678">55 1234 5678</a>'
+                                                 '<h2>Estudio Lumen</h2><h2>Tu espacio, transformado</h2>'
+                                                 '<h2>Diseño de cocinas</h2>', 'https://www.estudiolumen.example/')])
+        self.assertEqual([], plantilla['telefonos'])
+        self.assertEqual(['Diseño de cocinas'], plantilla['servicios'])
         self.assertTrue(any(h['id'] == 'whatsapp' for h in huellas.detectar(
             '<a href="https://w.app/ENIye1">Whatsapp</a>', {})))
 

@@ -34,8 +34,16 @@ DIRECTORIOS = frozenset({
     'admagazine.com', 'architecturaldigest.com', 'admexico.mx', 'chilango.com', 'timeoutmexico.mx',
     'lexlatin.com', 'chambers.com', 'legal500.com', 'leadersleague.com', 'bestlawyers.com',
     'mejoresabogadosmexico.com', 'lawzana.com', 'mejoresmexico.net', 'mejoresmexico.com', 'archeyes.com',
-    'architizer.com',
+    'architizer.com', 'behance.net', 'dribbble.com', 'findglocal.com', 'arquimex.org',
 })
+# La búsqueda es de México (región mx-es): los dominios de otros países no son la competencia local.
+PAISES_FUERA = ('ar', 'es', 'cl', 'pe', 'uy', 'py', 'bo', 'ec', 've', 'gt', 'hn', 'sv', 'ni', 'cr', 'pa',
+                'do', 'cu', 'br', 'pt', 'uk', 'fr', 'it', 'de', 'ca', 'au')
+
+
+def es_extranjero(dominio):
+    partes = dominio.lower().rsplit('.', 2)
+    return partes[-1] in PAISES_FUERA or (len(partes) > 2 and partes[-2] == 'com' and partes[-1] == 'co')
 DOMINIO_LISTA = re.compile(r'^(top\d*|los-?mejores|las-?mejores|mejores|ranking|directorio|guia)', re.I)
 TITULAR_TOP = re.compile(r'\b(los|las)\s+\d+\s+mejores\b|\btop\s*\d+\b', re.I)
 TITULO_DIRECTORIO = re.compile(r'\btop\s*\d+\b|\blos\s+\d+\s+mejores\b|\blas\s+\d+\s+mejores\b|'
@@ -55,8 +63,8 @@ ENCABEZADO_NUMERADO = re.compile(r'^\s*#?\d{1,2}\s*[.)\-–]\s+\S')
 
 
 # Para ciudades grandes, unas zonas con mucha oferta de servicios profesionales dan más candidatos.
-SUBZONAS = {'cdmx': ('Polanco', 'Benito Juárez', 'Coyoacán', 'Santa Fe'),
-            'ciudad de méxico': ('Polanco', 'Benito Juárez', 'Coyoacán', 'Santa Fe'),
+SUBZONAS = {'cdmx': ('Polanco', 'Benito Juárez', 'Coyoacán', 'Del Valle'),
+            'ciudad de méxico': ('Polanco', 'Benito Juárez', 'Coyoacán', 'Del Valle'),
             'guadalajara': ('Zapopan', 'Providencia'), 'monterrey': ('San Pedro Garza García', 'Valle Oriente')}
 ZONAS_EQUIVALENTES = {'cdmx': 'Ciudad de México', 'ciudad de méxico': 'CDMX', 'ciudad de mexico': 'CDMX',
                       'gdl': 'Guadalajara', 'guadalajara': 'GDL', 'mty': 'Monterrey', 'monterrey': 'MTY',
@@ -74,7 +82,8 @@ def consultas(giro, zona):
              '%s cerca de %s' % (giro, zona)]
     if otra:
         lista.insert(1, '%s %s' % (giro, otra))
-    lista += ['%s %s' % (giro, sub) for sub in SUBZONAS.get(zona.lower(), ())]
+    # La subzona va con la zona: «Santa Fe» o «Del Valle» solos también son lugares de otros países.
+    lista += ['%s %s %s' % (giro, sub, zona) for sub in SUBZONAS.get(zona.lower(), ())]
     return lista
 
 
@@ -161,7 +170,7 @@ def candidatos(resultados, excluir=()):
         except VerdugoError:
             continue
         dominio = dominio_base(urlsplit(url).hostname)
-        if es_directorio(dominio) or dominio in excluir:
+        if es_directorio(dominio) or es_extranjero(dominio) or dominio in excluir:
             continue
         dato = tabla.setdefault(dominio, {'dominio': dominio, 'url': 'https://%s/' % urlsplit(url).hostname,
                                           'titulo': (fila.get('title') or '')[:150], 'apariciones': 0,

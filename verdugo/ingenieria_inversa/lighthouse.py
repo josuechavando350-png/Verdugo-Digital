@@ -36,6 +36,7 @@ MENSAJES = ((re.compile(r'unable to reliably load the (?:page|URL).*stopped resp
             (re.compile(r'unable to reliably load the page.*[Ss]tatus code', re.I | re.S), 'ERRORED_DOCUMENT_REQUEST'),
             (re.compile(r'unable to reliably load the page', re.I), 'FAILED_DOCUMENT_REQUEST'),
             (re.compile(r'did not paint any content', re.I), 'NO_FCP'),
+            (re.compile(r'DevTools protocol response has exceeded', re.I), 'PROTOCOL_TIMEOUT'),
             (re.compile(r'interstitial', re.I), 'CHROME_INTERSTITIAL_ERROR'))
 INTENTOS = 2
 
