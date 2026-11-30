@@ -317,6 +317,11 @@ class NichoTests(unittest.TestCase):
                                  buscador=buscador)
         self.assertEqual(['alfa-defensa.example', 'beta-abogados.example'], [p['etiqueta'] for p in datos['competidores']])
         self.assertEqual('ddgs', datos['nicho']['fuente'])
+        nav, http, _ = navegador()
+        datos = radar.modo_nicho(nav, 'abogados penalistas', 'CDMX', None, top=2, paginas=1,
+                                 buscador=buscador, excluir=['www.alfa-defensa.example'])
+        self.assertNotIn('alfa-defensa.example', [p['etiqueta'] for p in datos['competidores']])
+        self.assertFalse(any('alfa-defensa' in u for u in http.llamadas))
 
     def test_lista_propia(self):
         with tempfile.TemporaryDirectory() as d:

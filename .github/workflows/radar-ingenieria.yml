@@ -22,6 +22,9 @@ on:
       cliente:
         description: 'Dominio del cliente (opcional)'
         default: ''
+      excluir:
+        description: 'Dominios que nunca se capturan, separados por coma (p. ej. tus clientes)'
+        default: ''
       top:
         description: 'Top del nicho (1 a 10)'
         default: '10'
@@ -67,6 +70,7 @@ jobs:
           ZONA: ${{ inputs.zona }}
           DOMINIOS: ${{ inputs.dominios }}
           CLIENTE: ${{ inputs.cliente }}
+          EXCLUIR: ${{ inputs.excluir }}
           TOP: ${{ inputs.top }}
           PAGINAS: ${{ inputs.paginas }}
           RENDER: ${{ inputs.render }}
@@ -87,6 +91,11 @@ jobs:
             fi
           fi
           if [ -n "$CLIENTE" ]; then args+=(--cliente "$CLIENTE"); fi
+          if [ "$MODO" = "nicho" ] && [ -n "$EXCLUIR" ]; then
+            while IFS= read -r dominio; do
+              if [ -n "$dominio" ]; then args+=(--excluir "$dominio"); fi
+            done < <(printf '%s\n' "$EXCLUIR" | tr ',' '\n' | sed 's/^ *//; s/ *$//')
+          fi
           args+=(--paginas "$PAGINAS" --salida reportes-ingenieria)
           if [ "$RENDER" = "true" ]; then args+=(--render); fi
           if [ "$LIGHTHOUSE" = "true" ]; then args+=(--lighthouse); fi

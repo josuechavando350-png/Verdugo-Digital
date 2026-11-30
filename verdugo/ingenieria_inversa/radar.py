@@ -72,13 +72,13 @@ def modo_competidor(navegador, cliente, competidores, paginas=6, lighthouse=Fals
 
 
 def modo_nicho(navegador, giro, zona, cliente=None, top=5, paginas=6, buscador=None, lista=None,
-               lighthouse=False, crudo=None):
+               lighthouse=False, crudo=None, excluir=()):
     if type(top) is not int or not 1 <= top <= nicho.MAX_TOP:
         raise VerdugoError('El top del nicho va de 1 a %d' % nicho.MAX_TOP)
     if type(paginas) is not int or not 1 <= paginas <= captura.MAX_PAGINAS:
         raise VerdugoError('Las páginas por sitio van de 1 a %d' % captura.MAX_PAGINAS)
     cliente = normalizar_url(cliente) if cliente else None
-    excluir = [cliente] if cliente else []
+    excluir = ([cliente] if cliente else []) + [normalizar_url(e) for e in excluir if e]
     if lista is not None:
         busqueda = {'consultas': [], 'candidatos': nicho.candidatos(lista, excluir), 'errores': [],
                     'fuente': 'lista del operador'}

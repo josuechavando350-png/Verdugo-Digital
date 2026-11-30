@@ -37,6 +37,8 @@ def registrar(sub):
     c.add_argument('--cliente')
     c.add_argument('--top', type=int, default=5)
     c.add_argument('--dominios', help='Archivo con tu propia lista (uno por línea) en lugar de buscar')
+    c.add_argument('--excluir', action='append', default=[],
+                   help='Dominio que nunca se debe capturar (p. ej. tus propios clientes); repetible')
     _comunes(c)
     c = modos.add_parser('html', help='Analiza páginas guardadas, sin red')
     c.add_argument('--cliente', help='archivo.html o archivo.html=https://sitio/')
@@ -92,6 +94,7 @@ def plan(args):
     fuente = 'lista del operador' if args.dominios else (
         'ddgs' if importlib.util.find_spec('ddgs') else 'ddgs NO instalado: instala ddgs o usa --dominios')
     return dict(base, giro=args.giro, zona=args.zona, top=args.top, consultas=[] if args.dominios else consultas,
+                excluir=args.excluir,
                 fuente=fuente, cliente=args.cliente,
                 presupuesto={'paginas_por_sitio': args.paginas, 'candidatos_maximos': min(20, args.top * 3)})
 
@@ -127,7 +130,8 @@ def ejecutar(engine, args):
             nombre = datos['cliente']['etiqueta'] if datos['cliente'] else 'competencia'
         else:
             datos = radar.modo_nicho(navegador, args.giro, args.zona, args.cliente, args.top, args.paginas,
-                                     lista=lista, lighthouse=args.lighthouse, crudo=crudo)
+                                     lista=lista, lighthouse=args.lighthouse, crudo=crudo,
+                                     excluir=args.excluir)
             nombre = '%s-%s' % (args.giro, args.zona)
     finally:
         if renderizador is not None:
