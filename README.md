@@ -19,10 +19,12 @@ y datos, recuperación comprobada a un directorio nuevo y revisión de la instal
 ## Ingeniería inversa: radar de competencia
 
 Le das un competidor (su dominio) o un nicho (giro + zona) y entrega un plan de mejora
-priorizado, con la evidencia observada en cada punto: 41 revisiones en conversión, medición,
+priorizado, con la evidencia observada en cada punto: 44 revisiones en conversión, medición,
 confianza, SEO, local y técnica, más la oferta visible, la tecnología y los temas que la
-competencia trabaja y tu cliente no. Solo lee páginas públicas con GET, respeta robots.txt y no
-ejecuta JavaScript. Sin `--execute` solo muestra el plan.
+competencia trabaja y tu cliente no. Solo lee páginas públicas con GET y respeta robots.txt; con
+`--render` también lee lo que se pinta con JavaScript y con `--lighthouse` mide cada portada. Acepta
+el CSV del Planificador de palabras clave y compara contra el reporte anterior. Sin `--execute`
+solo muestra el plan.
 
 ```sh
 python -m verdugo ingenieria-inversa competidor --cliente tucliente.mx --competidor competidor1.mx --execute

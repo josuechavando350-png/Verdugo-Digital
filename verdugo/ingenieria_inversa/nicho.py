@@ -5,6 +5,8 @@ resultados: se devuelve error y el operador puede pasar su propia lista con
 `--dominios`. Directorios, redes sociales y portales se descartan porque no son
 el sitio del competidor.
 """
+import re
+import time
 from urllib.parse import urlsplit
 
 from ..common import VerdugoError, text
@@ -25,16 +27,49 @@ DIRECTORIOS = frozenset({
     'expansion.mx', 'forbes.com.mx', 'excelsior.com.mx', 'sinembargo.mx', 'ubereats.com', 'rappi.com.mx',
     'didi-food.com', 'opentable.com', 'opentable.com.mx', 'booking.com', 'airbnb.mx', 'airbnb.com',
     'canva.site', 'linktr.ee', 'beacons.ai', 'ebay.com', 'trustpilot.com', 'clutch.co', 'goodfirms.co',
+    # Vistos en corridas reales: listas «top 10», guías de ciudad y plataformas que conectan con profesionales.
+    'legalrank.mx', 'topabogadoscdmx.com', 'cdmx10.com.mx', 'profi.mx', 'cdmxelige.com.mx',
+    'cuantomecuesta.com', 'cronoshare.com.mx', 'legaltica.com', 'houzz.com', 'houzz.com.mx', 'habitissimo.com.mx',
+    'homify.com.mx', 'archdaily.mx', 'archdaily.com', 'arquine.com', 'designboom.com', 'dezeen.com',
+    'admagazine.com', 'architecturaldigest.com', 'admexico.mx', 'chilango.com', 'timeoutmexico.mx',
+    'lexlatin.com', 'chambers.com', 'legal500.com', 'leadersleague.com', 'bestlawyers.com',
 })
+TITULO_DIRECTORIO = re.compile(r'\btop\s*\d+\b|\blos\s+\d+\s+mejores\b|\blas\s+\d+\s+mejores\b|'
+                               r'\b(los|las)\s+mejores\s+\w+\s+(en|de)\b|\bdirectorio\b|\branking\b|'
+                               r'cu[aá]nto (me )?cuesta|\bencuentra\s+(a\s+)?(los|las|tu|un|una)\b|\blo mejor de\b|'
+                               r'plataforma (para|que)|\bcompara(dor|tiva)?\b', re.I)
+TEXTO_PLATAFORMA = re.compile(
+    r'¿\s*eres\s+(un\s+)?(abogad|arquitect|m[eé]dic|doctor|dentista|profesional|especialista|due[nñ]o|'
+    r'proveedor|negocio)|haz crecer tu (despacho|negocio|consultorio|estudio)|publica (tu|una) solicitud|'
+    r'registra tu (negocio|despacho|empresa|consultorio)|agrega tu negocio|tu negocio en\s+\w+|'
+    r'para especialistas|para profesionales|compara (precios|opiniones|perfiles|presupuestos)|'
+    r'recibe (varias|hasta \d+) cotizaciones|perfil(es)? verificad|plataforma (para|que) (encontrar|conecta)|'
+    r'encuentra (a )?(los|las|tu|un|una) (mejor|especialista|profesional|abogad|arquitect|experto)|'
+    r'los mejores (negocios|lugares|restaurantes|despachos|abogados|arquitectos|estudios)|'
+    r'gu[ií]as? (de la ciudad|locales|por categor)|recorre la ciudad', re.I)
+ENCABEZADO_NUMERADO = re.compile(r'^\s*#?\d{1,2}\s*[.)\-–]\s+\S')
+
+
+ZONAS_EQUIVALENTES = {'cdmx': 'Ciudad de México', 'ciudad de méxico': 'CDMX', 'ciudad de mexico': 'CDMX',
+                      'gdl': 'Guadalajara', 'guadalajara': 'GDL', 'mty': 'Monterrey', 'monterrey': 'MTY',
+                      'edomex': 'Estado de México', 'estado de méxico': 'Edomex'}
+# Motores que ddgs (MIT) sabe consultar. Si uno falla o limita, se intenta el siguiente.
+MOTORES = ('auto', 'duckduckgo', 'bing', 'brave', 'yahoo', 'mojeek')
+INTENTOS = 3
 
 
 def consultas(giro, zona):
     giro, zona = text(giro, 120).strip(), text(zona, 120).strip()
-    return ['%s %s' % (giro, zona), '%s en %s' % (giro, zona), 'mejor %s %s' % (giro, zona),
-            '%s %s precio' % (giro, zona), '%s cerca de %s' % (giro, zona)]
+    otra = ZONAS_EQUIVALENTES.get(zona.lower())
+    lista = ['%s %s' % (giro, zona), '%s en %s' % (giro, zona), 'despacho de %s %s' % (giro, zona),
+             'mejor %s %s' % (giro, zona), '%s %s precio' % (giro, zona), '%s %s contacto' % (giro, zona),
+             '%s cerca de %s' % (giro, zona)]
+    if otra:
+        lista.insert(1, '%s %s' % (giro, otra))
+    return lista
 
 
-def _buscador_ddgs():
+def _buscador_ddgs(dormir=time.sleep):
     try:
         from ddgs import DDGS
     except ImportError:
@@ -42,12 +77,58 @@ def _buscador_ddgs():
                            'o una lista propia con --dominios') from None
 
     def buscar(consulta, maximo):
-        return DDGS().text(consulta, region='mx-es', safesearch='moderate', max_results=maximo)
+        """Hasta INTENTOS motores distintos, con pausa creciente; el error final se reporta."""
+        ultimo = None
+        for intento, motor in enumerate(MOTORES[:INTENTOS]):
+            if intento:
+                dormir(2 * intento)
+            try:
+                filas = DDGS().text(consulta, region='mx-es', safesearch='moderate', max_results=maximo,
+                                    backend=motor)
+            except Exception as exc:  # límites o fallas del motor: probar con otro
+                ultimo = exc
+                continue
+            if filas:
+                return filas
+        if ultimo is not None:
+            raise ultimo
+        return []
     return buscar
 
 
 def es_directorio(dominio):
     return dominio in DIRECTORIOS or dominio.endswith(('.gob.mx', '.gov', '.edu.mx', '.edu'))
+
+
+def senales_directorio(documento):
+    """Lee la portada y dice si parece directorio, lista «top» o guía, en vez del sitio de un negocio.
+
+    Devuelve la lista de razones. Se descarta con dos razones o con una lista numerada clara,
+    para no tirar a un despacho que solo usa «los mejores» en su título.
+    """
+    razones = []
+    titulo = documento.get('titulo') or ''
+    if TITULO_DIRECTORIO.search(titulo):
+        razones.append('título de lista o directorio: «%s»' % titulo[:80])
+    m = TEXTO_PLATAFORMA.search(documento.get('texto') or '')
+    if m:
+        razones.append('texto de plataforma: «%s»' % m.group()[:60])
+    encabezados = documento['encabezados']['h2'] + documento['encabezados']['h3']
+    numerados = [e for e in encabezados if ENCABEZADO_NUMERADO.match(e)]
+    if len(numerados) >= 5:
+        razones.append('lista numerada de %d negocios en los encabezados' % len(numerados))
+    propio = dominio_base(urlsplit(documento.get('url') or '').hostname or '')
+    externos = set()
+    for enlace in documento.get('enlaces') or []:
+        host = urlsplit(enlace.get('href') or '').hostname
+        if host and urlsplit(enlace['href']).scheme in ('http', 'https'):
+            dominio = dominio_base(host)
+            if dominio != propio and dominio not in DIRECTORIOS:
+                externos.add(dominio)
+    if len(externos) >= 12:
+        razones.append('enlaza a %d sitios de otros negocios' % len(externos))
+    fuerte = len(numerados) >= 5
+    return razones if (fuerte or len(razones) >= 2) else []
 
 
 def candidatos(resultados, excluir=()):
@@ -71,7 +152,7 @@ def candidatos(resultados, excluir=()):
     return sorted(tabla.values(), key=lambda d: (-d['apariciones'], d['mejor_posicion'], d['dominio']))
 
 
-def buscar(giro, zona, excluir=(), buscador=None, por_consulta=15):
+def buscar(giro, zona, excluir=(), buscador=None, por_consulta=20):
     buscador = buscador or _buscador_ddgs()
     resultados, errores = [], []
     for consulta in consultas(giro, zona):

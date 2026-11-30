@@ -259,14 +259,14 @@ class RadarTests(unittest.TestCase):
     def test_reporte_escapa_contenido_y_no_guarda_html_crudo(self):
         tabla = sitios()
         tabla['https://xss.example/'] = (200, H, b'<html><title>&lt;script&gt;alert(1)&lt;/script&gt;</title>'
-                                                 b'<body><h2>&lt;b onmouseover=x&gt;Servicio</h2></body></html>')
+                                                 b'<body><h2>Defensa &lt;b onmouseover=x&gt; penal</h2></body></html>')
         tabla['https://xss.example/robots.txt'] = (404, {}, b'')
         nav, _, _ = navegador(tabla)
         datos = radar.modo_competidor(nav, None, ['xss.example', 'beta-abogados.example'], 2)
         html = reporte.html(reporte.publico(datos))
         self.assertNotIn('<script>alert(1)</script>', html)
         self.assertNotIn('<b onmouseover', html)
-        self.assertIn('&lt;b onmouseover=x&gt;Servicio', html)
+        self.assertIn('Defensa &lt;b onmouseover=x&gt; penal', html)
         with tempfile.TemporaryDirectory() as d:
             archivos = reporte.escribir(Path(d) / 'nuevo', datos)
             texto = Path(archivos['json']).read_text(encoding='utf-8')
@@ -306,7 +306,7 @@ class NichoTests(unittest.TestCase):
                     {'href': 'https://www.cdmx.gob.mx/', 'title': 'gob'}]
         r = nicho.buscar('abogados', 'CDMX', ['cliente.example'], buscador)
         self.assertEqual(['alfa-defensa.example', 'beta-abogados.example'], [c['dominio'] for c in r['candidatos']])
-        self.assertEqual(10, r['candidatos'][0]['apariciones'])
+        self.assertEqual(2 * len(nicho.consultas('abogados', 'CDMX')), r['candidatos'][0]['apariciones'])
 
     def test_modo_nicho_elige_a_los_mas_fuertes(self):
         def buscador(consulta, maximo):
@@ -328,6 +328,115 @@ class NichoTests(unittest.TestCase):
             ruta = Path(d) / 'lista.txt'
             ruta.write_text('# mis competidores\nalfa-defensa.example\nhttps://beta-abogados.example/  # beta\n')
             self.assertEqual(2, len(nicho.leer_lista(ruta)))
+
+
+LISTA_TOP = ('<html><head><title>Top 10 Abogados Penalistas en CDMX - 2026</title></head><body>'
+             + ''.join('<h2>%d. Despacho %d &amp; Asociados</h2><p>Tel 55 1234 56%02d</p>' % (i, i, i) for i in range(1, 11))
+             + '</body></html>').encode()
+PLATAFORMA = (b'<html><head><title>Encuentra los mejores abogados</title></head><body><h1>Abogados</h1>'
+              b'<p>Compara perfiles. \xc2\xbfEres abogado? Haz crecer tu despacho con nosotros.</p></body></html>')
+
+
+class CalibracionTests(unittest.TestCase):
+    """Casos sacados de las corridas reales (penalistas y arquitectura en CDMX, nov 2026)."""
+
+    def test_directorios_y_listas_se_descartan_por_contenido(self):
+        lista = lectura.leer(LISTA_TOP.decode(), 'https://top-penalistas.example/')
+        self.assertTrue(any('lista numerada' in r for r in nicho.senales_directorio(lista)))
+        plataforma = lectura.leer(PLATAFORMA.decode(), 'https://encuentra.example/')
+        self.assertEqual(2, len(nicho.senales_directorio(plataforma)))
+        # Un despacho que usa «los mejores» en su título no se tira por una sola señal.
+        despacho = lectura.leer('<html><title>Los mejores abogados penalistas en CDMX | Alfa</title><body>'
+                                '<h2>Defensa penal</h2></body></html>', 'https://alfa-defensa.example/')
+        self.assertEqual([], nicho.senales_directorio(despacho))
+        self.assertTrue(nicho.es_directorio('legalrank.mx'))
+
+    def test_modo_nicho_descarta_directorios_y_lo_explica(self):
+        tabla = sitios()
+        tabla['https://top-penalistas.example/'] = (200, H, LISTA_TOP)
+        tabla['https://top-penalistas.example/robots.txt'] = (404, {}, b'')
+
+        def buscador(consulta, maximo):
+            return [{'href': 'https://top-penalistas.example/'}, {'href': 'https://beta-abogados.example/'},
+                    {'href': 'https://alfa-defensa.example/'}]
+        nav, _, _ = navegador(tabla)
+        datos = radar.modo_nicho(nav, 'abogados penalistas', 'CDMX', None, top=3, paginas=1, buscador=buscador)
+        self.assertNotIn('top-penalistas.example', [p['etiqueta'] for p in datos['competidores']])
+        descartes = datos['nicho']['descartados']
+        self.assertEqual('top-penalistas.example', descartes[0]['dominio'])
+        self.assertIn('No se hallaron 3', datos['nicho']['nota'])
+        self.assertIn('Descartados', reporte.html(reporte.publico(datos)))
+
+    def test_busqueda_cambia_de_motor_si_uno_falla(self):
+        motores, pausas = [], []
+
+        class DDGS:
+            def text(self, consulta, **kw):
+                motores.append(kw['backend'])
+                if kw['backend'] == 'auto':
+                    raise RuntimeError('ratelimit')
+                return [{'href': 'https://alfa-defensa.example/'}]
+        modulo = type('M', (), {'DDGS': DDGS})
+        with patch.dict('sys.modules', {'ddgs': modulo}):
+            filas = nicho._buscador_ddgs(dormir=pausas.append)('abogados CDMX', 10)
+        self.assertEqual([{'href': 'https://alfa-defensa.example/'}], filas)
+        self.assertEqual(['auto', 'duckduckgo'], motores)
+        self.assertEqual([2], pausas)
+
+        class Caido(DDGS):
+            def text(self, consulta, **kw):
+                motores.append(kw['backend'])
+                raise RuntimeError('caido')
+        motores.clear()
+        with patch.dict('sys.modules', {'ddgs': type('M', (), {'DDGS': Caido})}):
+            with self.assertRaises(RuntimeError):
+                nicho._buscador_ddgs(dormir=pausas.append)('abogados CDMX', 10)
+        self.assertEqual(nicho.INTENTOS, len(motores))
+
+    def test_lighthouse_explica_la_falla_y_reintenta(self):
+        class Proceso:
+            def __init__(self, codigo, salida=b'', errores=b''):
+                self.returncode, self.stdout, self.stderr = codigo, salida, errores
+        llamadas = []
+
+        def falla(comando, **kw):
+            llamadas.append(comando)
+            return Proceso(1, b'', b'Runtime error encountered: NO_FCP The page did not paint any content.')
+        with patch.object(lighthouse, 'binario', return_value='/usr/bin/lighthouse'):
+            with self.assertRaisesRegex(VerdugoError, 'NO_FCP: la página no pintó'):
+                lighthouse.auditar('https://alfa-defensa.example/', ejecutar=falla)
+            self.assertEqual(lighthouse.INTENTOS, len(llamadas))
+            self.assertNotIn('shell', str(llamadas[0]))
+            bueno = json.dumps({'lighthouseVersion': '13.6.0', 'categories': {'seo': {'score': 0.9}}}).encode()
+            respuestas = [Proceso(1, b'', b'Chrome crashed'), Proceso(0, bueno)]
+            r = lighthouse.auditar('https://alfa-defensa.example/', ejecutar=lambda c, **k: respuestas.pop(0))
+            self.assertEqual(90, r['seo'])
+            rechazo = json.dumps({'runtimeError': {'code': 'ERRORED_DOCUMENT_REQUEST',
+                                                   'message': 'Status code: 403'}}).encode()
+            with self.assertRaisesRegex(VerdugoError, 'protección contra bots.*HTTP 403'):
+                lighthouse.auditar('https://alfa-defensa.example/', ejecutar=lambda c, **k: Proceso(1, rechazo))
+
+    def test_oferta_calibrada_con_sitios_reales(self):
+        html = ('<html><title>Estudio</title><body>'
+                '<a href="https://wa.me/525522491936/?text=Hola">INICIAR WHATSAPP</a>'
+                '<a href="https://wa.link/abc123">WhatsApp</a>'
+                '<a href="https://api.whatsapp.com/send?text=mira%%20esto">Compartir</a>'
+                '<p>+ 0 años de trayectoria · Más de 300 casos · Desde 2014 · © desde %d</p>'
+                '<nav><a href="/servicios/interiorismo/">Interiorismo</a><a href="/servicios/">Ver servicios</a></nav>'
+                '<h2>⚖️ Interiorismo</h2><h2>#weareall</h2><h2>Remodelación</h2>'
+                '<a href="/proyectos/interiores/agata">Ágatha Ver proyecto</a><h3>Ágatha</h3>'
+                '<p>¿Cuánto tienes para el proyecto? Selecciona una opción: Menos de $500,000 MXN</p>'
+                '<p>Asesoría inicial desde $2,000 MXN</p>'
+                '<p>Cédula profesional 13195234</p></body></html>') % __import__('datetime').date.today().year
+        o = oferta.extraer([lectura.leer(html, 'https://estudio.example/')])
+        self.assertEqual(['5522491936', 'enlace corto (número no visible)'], [w['numero'] for w in o['whatsapp']])
+        self.assertEqual(['Más de 300 casos', 'Desde 2014'], o['experiencia'])
+        self.assertEqual(['Interiorismo', 'Remodelación'], o['servicios'])
+        self.assertEqual(['$2,000 MXN'], [p['precio'] for p in o['precios']])
+        self.assertEqual(['$500,000 MXN'], [p['precio'] for p in o['rangos_presupuesto']])
+        self.assertIn('13195234', o['certificaciones'])
+        self.assertTrue(any(h['id'] == 'whatsapp' for h in huellas.detectar(
+            '<a href="https://w.app/ENIye1">Whatsapp</a>', {})))
 
 
 class ComplementosTests(unittest.TestCase):
@@ -452,7 +561,8 @@ class CliTests(unittest.TestCase):
         self.assertEqual(['https://alfa-defensa.example/'], r['competidores'])
         codigo, r = self.correr('ingenieria-inversa', 'nicho', '--giro', 'dentistas', '--zona', 'Polanco')
         self.assertEqual('planned', r['state'])
-        self.assertEqual(5, len(r['consultas']))
+        self.assertEqual(7, len(r['consultas']))  # Polanco no tiene equivalente
+        self.assertIn('abogados Ciudad de México', nicho.consultas('abogados', 'CDMX'))
 
     def test_catalogo_y_modo_html_sin_red(self):
         codigo, r = self.correr('ingenieria-inversa', 'catalogo')

@@ -101,11 +101,15 @@ def _seccion_sitio(p):
              ('Páginas leídas', len(p['paginas'])),
              ('Tecnología y etiquetas', tec),
              ('Servicios que muestra', '; '.join(o['servicios'][:8]) or '—'),
-             ('Precios visibles', '; '.join('%s (%s)' % (x['precio'], x['contexto'][:60]) for x in o['precios'][:3]) or '—'),
+             ('Precios visibles', '; '.join('%s (%s)' % (x['precio'], x['contexto'][:60]) for x in _unicos_por(
+                 o['precios'], lambda x: x['precio'].replace(' MXN', '').replace(' pesos', ''))[:3]) or '—'),
              ('Oferta de entrada', '; '.join(o['oferta_entrada']) or '—'),
              ('Llamadas a la acción', '; '.join(o['ctas'][:6]) or '—'),
              ('Experiencia que presume', '; '.join(o['experiencia'][:3]) or '—'),
              ('Contacto visible', '; '.join(contacto) or '—')]
+    if o.get('rangos_presupuesto'):
+        filas.append(('Pide presupuesto en su formulario', '; '.join(
+            x['precio'] for x in _unicos_por(o['rangos_presupuesto'], lambda x: x['precio'])[:4])))
     lh = p.get('lighthouse') or {}
     if lh.get('rendimiento') is not None:
         filas.append(('Lighthouse móvil', 'Rendimiento %s · Accesibilidad %s · Buenas prácticas %s · SEO %s%s' % (
@@ -243,14 +247,27 @@ def html(datos):
                   % ''.join(_seccion_sitio(p) for p in sitios))
     if datos.get('nicho'):
         n = datos['nicho']
-        partes.append('<section><h2>Cómo se eligió a la competencia</h2><p class="lead">%s</p><ul class="lista">%s</ul></section>' % (
+        descartes = n.get('descartados') or []
+        partes.append('<section><h2>Cómo se eligió a la competencia</h2><p class="lead">%s</p><ul class="lista">%s</ul>%s</section>' % (
             _e(n['nota']), ''.join('<li>%s · %d apariciones · mejor posición %d</li>' % (
-                _e(c['dominio']), c['apariciones'], c['mejor_posicion']) for c in n['candidatos'][:15])))
+                _e(c['dominio']), c['apariciones'], c['mejor_posicion']) for c in n['candidatos'][:15]),
+            ('<p class="ev" style="margin-top:12px"><b>Descartados</b></p><ul class="lista ev">%s</ul>'
+             % ''.join('<li><b>%s</b>: %s</li>' % (_e(d['dominio']), _e(d['razon'])) for d in descartes[:20]))
+            if descartes else ''))
     partes.append('<section><h2>Límites de este reporte</h2><ul class="lista">%s</ul></section>'
                   % ''.join('<li>%s</li>' % _e(x) for x in LIMITES))
     partes.append('</main><footer>Verdugo Digital · Ingeniería inversa %s · %d peticiones GET · robots.txt respetado</footer>'
                   '</body></html>' % (_e(VERSION), datos.get('peticiones', 0)))
     return ''.join(partes)
+
+
+def _unicos_por(filas, clave):
+    vistos, salida = set(), []
+    for fila in filas:
+        if clave(fila) not in vistos:
+            vistos.add(clave(fila))
+            salida.append(fila)
+    return salida
 
 
 def markdown(datos):

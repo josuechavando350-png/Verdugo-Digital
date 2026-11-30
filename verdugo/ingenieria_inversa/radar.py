@@ -4,10 +4,11 @@ from pathlib import Path
 import re
 
 from ..common import VerdugoError
-from . import VERSION, analisis, captura, comparar, lighthouse as faro, nicho
+from . import VERSION, analisis, captura, comparar, lectura, lighthouse as faro, nicho
 from .dominios import etiqueta, normalizar_url
 
 MAX_COMPETIDORES = 10
+MAX_REVISADOS = 40  # portadas revisadas como máximo para elegir el top del nicho
 
 
 def ahora():
@@ -45,7 +46,7 @@ def _sitio(navegador, etiqueta_sitio, url, paginas, rol='competidor', lighthouse
         try:
             cap['lighthouse'] = faro.auditar(cap['paginas'][0]['url'])
         except VerdugoError as exc:
-            cap['lighthouse'] = {'error': str(exc)[:160]}
+            cap['lighthouse'] = {'error': str(exc)[:240]}
     if crudo is not None and cap['paginas']:
         crudo.append({'sitio': etiqueta_sitio, 'paginas': [(p['url'], p['html']) for p in cap['paginas']]})
     return analisis.perfil(etiqueta_sitio, cap, rol)
@@ -84,26 +85,41 @@ def modo_nicho(navegador, giro, zona, cliente=None, top=5, paginas=6, buscador=N
                     'fuente': 'lista del operador'}
     else:
         busqueda = dict(nicho.buscar(giro, zona, excluir, buscador), fuente='ddgs')
-    candidatos = busqueda['candidatos'][:min(20, top * 3)]
+    candidatos = busqueda['candidatos'][:MAX_REVISADOS]
     if not candidatos:
         raise VerdugoError('No se encontraron competidores con sitio propio para ese nicho')
-    # Vista rápida de la portada para elegir a los más fuertes en lo digital.
-    rapidos = []
+    # Vista rápida de la portada: descarta directorios y listas «top», y elige a los más fuertes en lo digital.
+    rapidos, descartados, revisados = [], [], 0
     for c in candidatos:
-        p = analisis.perfil(c['dominio'], captura.capturar_sitio(navegador, c['url'], 1))
+        if len(rapidos) >= top * 2:
+            break
+        revisados += 1
+        cap = captura.capturar_sitio(navegador, c['url'], 1)
+        if not cap['paginas']:
+            descartados.append({'dominio': c['dominio'], 'razon': 'no se pudo leer la portada'})
+            continue
+        razones = nicho.senales_directorio(lectura.leer(cap['paginas'][0]['html'], cap['paginas'][0]['url']))
+        if razones:
+            descartados.append({'dominio': c['dominio'], 'razon': 'parece directorio o lista: ' + '; '.join(razones)})
+            continue
+        p = analisis.perfil(c['dominio'], cap)
         if p['capturado']:
             rapidos.append((p['puntuacion']['total'], c['apariciones'], -c['mejor_posicion'], c))
     rapidos.sort(key=lambda t: (-t[0], -t[1], -t[2]))
     elegidos = [t[3] for t in rapidos[:top]]
+    if not elegidos:
+        raise VerdugoError('Ningún candidato resultó ser el sitio propio de un negocio del nicho')
     perfil_cliente = None
     if cliente:
         perfil_cliente = _sitio(navegador, etiqueta(cliente), cliente, paginas, 'cliente', lighthouse, crudo)
     perfiles = [_sitio(navegador, c['dominio'], c['url'], paginas, 'competidor', lighthouse, crudo) for c in elegidos]
     info = {'giro': giro, 'zona': zona, 'titulo': '%s en %s' % (giro, zona), 'fuente': busqueda['fuente'],
             'consultas': busqueda['consultas'], 'candidatos': busqueda['candidatos'][:30],
-            'errores_busqueda': busqueda['errores'],
-            'nota': 'Se revisó la portada de %d candidatos y se eligieron los %d con mejor puntuación digital.'
-                    % (len(candidatos), len(elegidos))}
+            'errores_busqueda': busqueda['errores'], 'descartados': descartados,
+            'nota': 'Se revisó la portada de %d candidatos, se descartaron %d (directorios, listas o sin '
+                    'respuesta) y se eligieron los %d con mejor puntuación digital.%s'
+                    % (revisados, len(descartados), len(elegidos),
+                       '' if len(elegidos) >= top else ' No se hallaron %d negocios con sitio propio.' % top)}
     return _datos('nicho', perfil_cliente, perfiles, navegador.peticiones, {'nicho': info})
 
 

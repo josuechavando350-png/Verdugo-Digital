@@ -22,7 +22,9 @@ REGLAS = [
     ('hotjar', 'Hotjar', 'medicion', r"static\.hotjar\.com|hotjar\.com/c/hotjar"),
     ('callrail', 'CallRail', 'medicion', r"cdn\.callrail\.com"),
     # Conversión
-    ('whatsapp', 'WhatsApp', 'conversion', r"(?:wa\.me/|api\.whatsapp\.com/send|web\.whatsapp\.com/send)"),
+    ('whatsapp', 'WhatsApp', 'conversion',
+     r"(?:wa\.me/|wa\.link/|\bw\.app/|api\.whatsapp\.com/send|web\.whatsapp\.com/send|whatsapp://send|"
+     r"\"appDefinitionName\":\"WhatsApp\")"),
     ('tawk', 'Chat Tawk.to', 'chat', r"embed\.tawk\.to"),
     ('crisp', 'Chat Crisp', 'chat', r"client\.crisp\.chat"),
     ('intercom', 'Chat Intercom', 'chat', r"widget\.intercom\.io|js\.intercomcdn\.com"),
