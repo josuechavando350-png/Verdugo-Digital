@@ -145,8 +145,10 @@ class Navegador:
                     raise CapturaError('Redirección sin destino')
                 destino = normalizar_url(urljoin(url, destino))
                 if not mismo_sitio(origen, destino):
-                    raise CapturaError('Redirección a otro dominio bloqueada (%s): usa ese dominio '
-                                       'directamente si es el mismo negocio' % host_de(destino))
+                    error = CapturaError('Redirección a otro dominio bloqueada (%s): usa ese dominio '
+                                         'directamente si es el mismo negocio' % host_de(destino))
+                    error.destino = destino
+                    raise error
                 cadena.append(destino)
                 url = destino
                 continue
@@ -249,6 +251,8 @@ def capturar_sitio(navegador, url, max_paginas=6):
         portada = navegador.pagina(inicio)
     except (CapturaError, TransportError, VerdugoError) as exc:
         resultado['errores'].append({'url': inicio, 'error': str(exc)[:200]})
+        if getattr(exc, 'destino', None):
+            resultado['redirige_a'] = exc.destino
         return resultado
     if 'omitida' in portada:
         resultado['omitidas'].append(portada)

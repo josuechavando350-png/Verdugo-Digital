@@ -98,18 +98,22 @@ esfuerzo en 3, 2 y 1. Es una regla fija y explicable, no un modelo que prometa r
 nadie de la competencia hace aparece al final como oportunidad para diferenciarte. Sin `--cliente`,
 el plan son las prácticas que ya usa la competencia.
 
-En Modo Nicho se buscan siete u ocho variantes del giro y la zona (con la zona equivalente, por
-ejemplo CDMX y Ciudad de México). Si un motor de búsqueda falla o limita, `ddgs` prueba con otro
-(hasta tres) con pausa creciente. Después se revisa la portada de los candidatos, en orden, hasta
-juntar el doble del top (máximo 40 portadas), se eligen los de mejor puntuación digital y a esos se
-les hace la radiografía completa.
+En Modo Nicho se buscan varias variantes del giro y la zona: la zona equivalente (CDMX y Ciudad de
+México) y, en ciudades grandes, algunas zonas con mucha oferta profesional (en CDMX: Polanco, Benito
+Juárez, Coyoacán y Santa Fe). Si un motor de búsqueda falla o limita, `ddgs` prueba con los demás
+(auto, DuckDuckGo, Bing, Brave, Yahoo y Mojeek) con pausa creciente. Después se revisa la portada de
+los candidatos, en orden, hasta juntar el doble del top (máximo 40 portadas), se eligen los de mejor
+puntuación digital y a esos se les hace la radiografía completa. Si una portada redirige a otro
+dominio (por ejemplo de `.com` a `.mx`), se revisa ese dominio como candidato nuevo.
 
 Los directorios, redes sociales, portales y sitios de gobierno se descartan dos veces: por dominio
 conocido y por contenido de la portada. Por contenido cuentan el título de lista («Top 10…»,
 «Encuentra los mejores…»), el texto de plataforma («¿Eres abogado? Haz crecer tu despacho»), una
-lista numerada de negocios en los encabezados y los enlaces a muchos sitios ajenos. Hacen falta dos
-señales, o la lista numerada sola, para que un despacho que dice «los mejores» en su título no
-quede fuera. El reporte lista cada descarte con su razón.
+lista numerada de negocios, titulares tipo «Los 10 mejores…», una portada de revista llena de
+titulares largos, el sitio en inglés, un nombre de dominio de lista y los enlaces a muchos sitios
+ajenos. Hacen falta dos señales, o una lista numerada o de rankings clara, para que un despacho que
+dice «los mejores» en su título, o un estudio con sitio en inglés, no quede fuera. El reporte lista
+cada descarte con su razón.
 
 ## Reglas fijas
 

@@ -33,7 +33,11 @@ DIRECTORIOS = frozenset({
     'homify.com.mx', 'archdaily.mx', 'archdaily.com', 'arquine.com', 'designboom.com', 'dezeen.com',
     'admagazine.com', 'architecturaldigest.com', 'admexico.mx', 'chilango.com', 'timeoutmexico.mx',
     'lexlatin.com', 'chambers.com', 'legal500.com', 'leadersleague.com', 'bestlawyers.com',
+    'mejoresabogadosmexico.com', 'lawzana.com', 'mejoresmexico.net', 'mejoresmexico.com', 'archeyes.com',
+    'architizer.com',
 })
+DOMINIO_LISTA = re.compile(r'^(top\d*|los-?mejores|las-?mejores|mejores|ranking|directorio|guia)', re.I)
+TITULAR_TOP = re.compile(r'\b(los|las)\s+\d+\s+mejores\b|\btop\s*\d+\b', re.I)
 TITULO_DIRECTORIO = re.compile(r'\btop\s*\d+\b|\blos\s+\d+\s+mejores\b|\blas\s+\d+\s+mejores\b|'
                                r'\b(los|las)\s+mejores\s+\w+\s+(en|de)\b|\bdirectorio\b|\branking\b|'
                                r'cu[aá]nto (me )?cuesta|\bencuentra\s+(a\s+)?(los|las|tu|un|una)\b|\blo mejor de\b|'
@@ -50,12 +54,16 @@ TEXTO_PLATAFORMA = re.compile(
 ENCABEZADO_NUMERADO = re.compile(r'^\s*#?\d{1,2}\s*[.)\-–]\s+\S')
 
 
+# Para ciudades grandes, unas zonas con mucha oferta de servicios profesionales dan más candidatos.
+SUBZONAS = {'cdmx': ('Polanco', 'Benito Juárez', 'Coyoacán', 'Santa Fe'),
+            'ciudad de méxico': ('Polanco', 'Benito Juárez', 'Coyoacán', 'Santa Fe'),
+            'guadalajara': ('Zapopan', 'Providencia'), 'monterrey': ('San Pedro Garza García', 'Valle Oriente')}
 ZONAS_EQUIVALENTES = {'cdmx': 'Ciudad de México', 'ciudad de méxico': 'CDMX', 'ciudad de mexico': 'CDMX',
                       'gdl': 'Guadalajara', 'guadalajara': 'GDL', 'mty': 'Monterrey', 'monterrey': 'MTY',
                       'edomex': 'Estado de México', 'estado de méxico': 'Edomex'}
 # Motores que ddgs (MIT) sabe consultar. Si uno falla o limita, se intenta el siguiente.
 MOTORES = ('auto', 'duckduckgo', 'bing', 'brave', 'yahoo', 'mojeek')
-INTENTOS = 3
+INTENTOS = len(MOTORES)
 
 
 def consultas(giro, zona):
@@ -66,6 +74,7 @@ def consultas(giro, zona):
              '%s cerca de %s' % (giro, zona)]
     if otra:
         lista.insert(1, '%s %s' % (giro, otra))
+    lista += ['%s %s' % (giro, sub) for sub in SUBZONAS.get(zona.lower(), ())]
     return lista
 
 
@@ -81,7 +90,7 @@ def _buscador_ddgs(dormir=time.sleep):
         ultimo = None
         for intento, motor in enumerate(MOTORES[:INTENTOS]):
             if intento:
-                dormir(2 * intento)
+                dormir(min(2 * intento, 6))
             try:
                 filas = DDGS().text(consulta, region='mx-es', safesearch='moderate', max_results=maximo,
                                     backend=motor)
@@ -113,11 +122,21 @@ def senales_directorio(documento):
     m = TEXTO_PLATAFORMA.search(documento.get('texto') or '')
     if m:
         razones.append('texto de plataforma: «%s»' % m.group()[:60])
-    encabezados = documento['encabezados']['h2'] + documento['encabezados']['h3']
+    encabezados = [e for e in documento['encabezados']['h2'] + documento['encabezados']['h3'] if e.strip()]
     numerados = [e for e in encabezados if ENCABEZADO_NUMERADO.match(e)]
     if len(numerados) >= 5:
         razones.append('lista numerada de %d negocios en los encabezados' % len(numerados))
+    tops = [e for e in encabezados if TITULAR_TOP.search(e)]
+    if len(tops) >= 3:
+        razones.append('%d titulares tipo «Los 10 mejores…»' % len(tops))
+    largos = [e for e in encabezados if len(e.split()) >= 7]
+    if len(encabezados) >= 20 and len(largos) * 2 >= len(encabezados):
+        razones.append('portada de revista o blog (%d titulares largos)' % len(largos))
+    if (documento.get('lang') or '').lower().startswith('en'):
+        razones.append('sitio en inglés')
     propio = dominio_base(urlsplit(documento.get('url') or '').hostname or '')
+    if DOMINIO_LISTA.match(propio):
+        razones.append('nombre de dominio de lista: %s' % propio)
     externos = set()
     for enlace in documento.get('enlaces') or []:
         host = urlsplit(enlace.get('href') or '').hostname
@@ -127,7 +146,7 @@ def senales_directorio(documento):
                 externos.add(dominio)
     if len(externos) >= 12:
         razones.append('enlaza a %d sitios de otros negocios' % len(externos))
-    fuerte = len(numerados) >= 5
+    fuerte = len(numerados) >= 5 or len(tops) >= 3
     return razones if (fuerte or len(razones) >= 2) else []
 
 

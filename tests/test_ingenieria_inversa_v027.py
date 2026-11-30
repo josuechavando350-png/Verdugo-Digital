@@ -367,6 +367,34 @@ class CalibracionTests(unittest.TestCase):
         self.assertIn('No se hallaron 3', datos['nicho']['nota'])
         self.assertIn('Descartados', reporte.html(reporte.publico(datos)))
 
+    def test_revistas_y_portales_de_rankings_se_descartan(self):
+        revista = lectura.leer('<html lang="en"><title>Eyes</title><body>' + ''.join(
+            '<h2>House number %d by a famous studio in a far away city</h2>' % i for i in range(22))
+            + '</body></html>', 'https://revista.example/')
+        self.assertEqual(2, len(nicho.senales_directorio(revista)))
+        rankings = lectura.leer('<html><title>Guía</title><body>' + ''.join(
+            '<h2>Los 10 mejores %s en CDMX</h2>' % g for g in ('dentistas', 'notarios', 'gimnasios'))
+            + '</body></html>', 'https://guia.example/')
+        self.assertTrue(nicho.senales_directorio(rankings))
+        # Un estudio con sitio en inglés sigue contando: una sola señal.
+        estudio = lectura.leer('<html lang="en"><title>Studio</title><body><h2>Interiors</h2></body></html>',
+                               'https://studio.example/')
+        self.assertEqual([], nicho.senales_directorio(estudio))
+        self.assertIn('Polanco', ' '.join(nicho.consultas('abogados', 'CDMX')))
+
+    def test_modo_nicho_sigue_la_redireccion_a_otro_dominio(self):
+        tabla = sitios()
+        tabla['https://viejo-despacho.example/'] = (301, {'location': 'https://beta-abogados.example/'}, b'')
+        tabla['https://viejo-despacho.example/robots.txt'] = (404, {}, b'')
+
+        def buscador(consulta, maximo):
+            return [{'href': 'https://viejo-despacho.example/'}, {'href': 'https://alfa-defensa.example/'}]
+        nav, _, _ = navegador(tabla)
+        datos = radar.modo_nicho(nav, 'abogados', 'Polanco', None, top=2, paginas=1, buscador=buscador)
+        self.assertEqual({'alfa-defensa.example', 'beta-abogados.example'},
+                         {p['etiqueta'] for p in datos['competidores']})
+        self.assertIn('redirige a beta-abogados.example', datos['nicho']['descartados'][0]['razon'])
+
     def test_busqueda_cambia_de_motor_si_uno_falla(self):
         motores, pausas = [], []
 
@@ -411,6 +439,10 @@ class CalibracionTests(unittest.TestCase):
             respuestas = [Proceso(1, b'', b'Chrome crashed'), Proceso(0, bueno)]
             r = lighthouse.auditar('https://alfa-defensa.example/', ejecutar=lambda c, **k: respuestas.pop(0))
             self.assertEqual(90, r['seo'])
+            sin_codigo = Proceso(1, b'', b'Runtime error encountered: Lighthouse was unable to reliably load the '
+                                         b'page you requested. Make sure you are testing the correct URL.')
+            with self.assertRaisesRegex(VerdugoError, 'FAILED_DOCUMENT_REQUEST: Chrome no pudo cargar'):
+                lighthouse.auditar('https://alfa-defensa.example/', ejecutar=lambda c, **k: sin_codigo)
             rechazo = json.dumps({'runtimeError': {'code': 'ERRORED_DOCUMENT_REQUEST',
                                                    'message': 'Status code: 403'}}).encode()
             with self.assertRaisesRegex(VerdugoError, 'protección contra bots.*HTTP 403'):

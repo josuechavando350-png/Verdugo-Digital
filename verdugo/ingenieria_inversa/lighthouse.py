@@ -20,7 +20,7 @@ MAX_SALIDA = 30 * 1024 * 1024
 CAUSAS = {
     'NO_FCP': 'la página no pintó contenido a tiempo (a veces bloquea navegadores automatizados)',
     'ERRORED_DOCUMENT_REQUEST': 'el servidor rechazó la carga de Lighthouse (posible protección contra bots)',
-    'FAILED_DOCUMENT_REQUEST': 'no se pudo descargar la portada',
+    'FAILED_DOCUMENT_REQUEST': 'Chrome no pudo cargar la portada completa (el servidor no respondió bien a todo)',
     'PAGE_HUNG': 'la página se quedó colgada',
     'CHROME_INTERSTITIAL_ERROR': 'Chrome mostró una pantalla de error (certificado o red)',
     'INSECURE_DOCUMENT_REQUEST': 'el certificado HTTPS no es válido',
@@ -31,6 +31,12 @@ CAUSAS = {
     'TARGET_CRASHED': 'la pestaña de Chrome se cerró sola',
 }
 CODIGO = re.compile(r'\b(%s)\b' % '|'.join(CAUSAS))
+# Lighthouse a veces imprime solo el mensaje, sin el código.
+MENSAJES = ((re.compile(r'unable to reliably load the (?:page|URL).*stopped responding', re.I | re.S), 'PAGE_HUNG'),
+            (re.compile(r'unable to reliably load the page.*[Ss]tatus code', re.I | re.S), 'ERRORED_DOCUMENT_REQUEST'),
+            (re.compile(r'unable to reliably load the page', re.I), 'FAILED_DOCUMENT_REQUEST'),
+            (re.compile(r'did not paint any content', re.I), 'NO_FCP'),
+            (re.compile(r'interstitial', re.I), 'CHROME_INTERSTITIAL_ERROR'))
 INTENTOS = 2
 
 
@@ -96,12 +102,15 @@ def _una_vez(url, timeout, ejecutar):
     codigo = CODIGO.search(errores)
     if codigo:
         raise VerdugoError('Lighthouse no pudo medir: %s' % _causa(codigo.group(1), errores))
+    for patron, nombre in MENSAJES:
+        if patron.search(errores):
+            raise VerdugoError('Lighthouse no pudo medir: %s' % _causa(nombre, errores))
     ultima = [linea for linea in errores.splitlines() if linea.strip()][-1:] or ['sin detalle']
     limpia = re.sub(r'[^\w .,:;()/%-]', ' ', ultima[0])[:160].strip()
     raise VerdugoError('Lighthouse falló (código %s): %s' % (proceso.returncode, limpia))
 
 
-def auditar(url, timeout=180, ejecutar=subprocess.run):
+def auditar(url, timeout=240, ejecutar=subprocess.run):
     """Audita la portada; reintenta una vez porque Chrome sin pantalla a veces falla al arrancar."""
     requerir()
     url = normalizar_url(url)

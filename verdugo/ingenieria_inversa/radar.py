@@ -2,10 +2,11 @@
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import re
+from urllib.parse import urlsplit
 
 from ..common import VerdugoError
 from . import VERSION, analisis, captura, comparar, lectura, lighthouse as faro, nicho
-from .dominios import etiqueta, normalizar_url
+from .dominios import dominio_base, etiqueta, normalizar_url
 
 MAX_COMPETIDORES = 10
 MAX_REVISADOS = 40  # portadas revisadas como máximo para elegir el top del nicho
@@ -90,13 +91,23 @@ def modo_nicho(navegador, giro, zona, cliente=None, top=5, paginas=6, buscador=N
         raise VerdugoError('No se encontraron competidores con sitio propio para ese nicho')
     # Vista rápida de la portada: descarta directorios y listas «top», y elige a los más fuertes en lo digital.
     rapidos, descartados, revisados = [], [], 0
-    for c in candidatos:
-        if len(rapidos) >= top * 2:
-            break
+    vistos = {c['dominio'] for c in candidatos} | {dominio_base(urlsplit(e).hostname) for e in excluir}
+    pendientes = list(candidatos)
+    while pendientes and revisados < MAX_REVISADOS and len(rapidos) < top * 2:
+        c = pendientes.pop(0)
         revisados += 1
         cap = captura.capturar_sitio(navegador, c['url'], 1)
         if not cap['paginas']:
-            descartados.append({'dominio': c['dominio'], 'razon': 'no se pudo leer la portada'})
+            nuevo = cap.get('redirige_a')
+            dominio_nuevo = dominio_base(urlsplit(nuevo).hostname) if nuevo else None
+            if dominio_nuevo and dominio_nuevo not in vistos and not nicho.es_directorio(dominio_nuevo):
+                vistos.add(dominio_nuevo)
+                pendientes.insert(0, dict(c, dominio=dominio_nuevo, url='https://%s/' % urlsplit(nuevo).hostname))
+                descartados.append({'dominio': c['dominio'], 'razon': 'redirige a %s; se revisó ese dominio' % dominio_nuevo})
+                continue
+            razon = (cap['errores'][0]['error'] if cap['errores'] else
+                     'robots.txt no permite leer la portada' if cap['omitidas'] else 'sin páginas legibles')
+            descartados.append({'dominio': c['dominio'], 'razon': 'no se pudo leer la portada: %s' % razon})
             continue
         razones = nicho.senales_directorio(lectura.leer(cap['paginas'][0]['html'], cap['paginas'][0]['url']))
         if razones:
