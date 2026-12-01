@@ -14,6 +14,7 @@ from .ingress import make_server
 from .bridge import contact_bridge
 from .diagnostics import doctor
 from .mcp import serve
+from .ingenieria_inversa import cli as ingenieria_cli
 
 
 def read_json(value):
@@ -189,6 +190,7 @@ def main(argv=None):
     p.add_argument('--execute', action='store_true')
     p = sub.add_parser('client-resume'); p.add_argument('--execute', action='store_true')
     sub.add_parser('client-status'); sub.add_parser('client-list')
+    ingenieria_cli.registrar(sub)
     args = parser.parse_args(argv)
     engine = None
     try:
@@ -205,6 +207,9 @@ def main(argv=None):
             print(encode(availability))
             return 0 if availability['state'] == 'available' else 1
         if args.cmd == 'source-inspect': print(encode(source_evidence.report(args.project_id))); return 0
+        if args.cmd == 'ingenieria-inversa' and (args.ii_cmd in ('catalogo', 'html') or not args.execute):
+            result = ingenieria_cli.ejecutar(None, args)
+            print(encode(result)); return 1 if result.get('state') == 'failed' else 0
         if args.cmd == 'graph': print(encode(graph(SPECS))); return 0
         if args.cmd == 'verify-backup': print(encode(backups.verify(args.file))); return 0
         if args.cmd == 'verify-product-backup':
@@ -247,6 +252,7 @@ def main(argv=None):
         elif args.cmd == 'product-status': result = product.overview(engine, args.dataset)
         elif args.cmd == 'product-run': result = product.observe(engine, read_json(args.input), args.execute)
         elif args.cmd == 'events': result = engine.events(args.after)
+        elif args.cmd == 'ingenieria-inversa': result = ingenieria_cli.ejecutar(engine, args)
         elif args.cmd == 'ads-import': result = ads.import_file(engine, args.input, args.platform, args.execute, args.dataset, args.currency)
         elif args.cmd == 'ads-report': result = ads.report(engine, {k:getattr(args,k) for k in ('start_date','end_date','compare_start','compare_end','month','currency','dataset','platform','budget_month') if getattr(args,k) is not None})
         elif args.cmd == 'client-register': result = subscriptions.register(engine, args.label, args.grace_days, args.execute)

@@ -23,3 +23,6 @@ panel/.env*
 !panel/.env.example
 
 dist-release/
+
+# Reportes del radar de ingeniería inversa (datos de terceros, fuera de Git)
+reportes-ingenieria/
