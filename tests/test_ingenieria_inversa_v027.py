@@ -508,6 +508,12 @@ class CalibracionTests(unittest.TestCase):
         self.assertEqual(['Defensa penal', 'Juicio de amparo'], ruido['servicios'])
         self.assertEqual(['$2,000 MXN'], [x['precio'] for x in ruido['precios']])
         self.assertEqual(['$117.31 MXN', '$2,531,920'], [x['precio'] for x in ruido['montos_mencionados']])
+        agencia = oferta.extraer([lectura.leer(
+            '<p>Somos una agencia fundada en 2011 en Ciudad de México.</p>'
+            '<img src="/g.png" alt="strategic partners google partner"><img src="/s.png" alt="shopify-partner-white">'
+            '<img src="/f.jpg" alt="foto de la oficina">', 'https://agencia.example/')])
+        self.assertEqual(['fundada en 2011'], agencia['experiencia'])
+        self.assertEqual('logos: strategic partners google partner, shopify partner white', agencia['certificaciones'])
         self.assertTrue(any(h['id'] == 'whatsapp' for h in huellas.detectar(
             '<a href="https://w.app/ENIye1">Whatsapp</a>', {})))
 

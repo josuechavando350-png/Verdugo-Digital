@@ -23,7 +23,8 @@ OFERTA_ENTRADA = re.compile(
     r'meses\s+sin\s+intereses)', re.I)
 EXPERIENCIA = re.compile(r'((?:m[aá]s\s+de\s+)?\+?\s?\d{1,3}\s+a[nñ]os\s+de\s+(?:experiencia|trayectoria)|'
                          r'(?:m[aá]s\s+de\s+|\+\s?)\d[\d,.]*\s+(?:clientes|casos|pacientes|proyectos|'
-                         r'asuntos|juicios|familias|empresas|alumnos|obras|metros)\b|desde\s+(?:19|20)\d{2})', re.I)
+                         r'asuntos|juicios|familias|empresas|alumnos|obras|metros)\b|desde\s+(?:19|20)\d{2}|'
+                         r'fundad[oa]\s+en\s+(?:19|20)\d{2})', re.I)
 TESTIMONIOS = re.compile(r'\b(testimonio|opiniones de|rese[nñ]as|lo que dicen|nuestros clientes dicen|'
                          r'casos de [eé]xito|calificaci[oó]n de)', re.I)
 CERTIFICACION = re.compile(r'\b(c[eé]dula(?: profesional)?(?: n[uú]m\.?| no\.?)?\s*:?\s*\d{6,8}|c[eé]dula profesional|'
@@ -110,6 +111,20 @@ TITULO_PERSONA = re.compile(r'^(lic|licenciad[oa]|arq|arquitect[oa]|ing|ingenier
 PROYECTO_NOMBRE = re.compile(r'^(casa|obra|depto|departamento|residencia|edificio|torre|loft|penthouse|ph)\b'
                              r'(?!\s+(de|en|para|habitaci))', re.I)
 CONCEPTO = re.compile(r'^(el|la|los|las)\s+\w+$', re.I)
+
+
+LOGO_SOCIO = re.compile(r'\b(partner|socio certificado|certificad[oa]|acreditad[oa]|premier)\b', re.I)
+
+
+def _logos_de_socio(documentos):
+    """Logos de socio (Google Partner, Shopify Partner…) que solo están como imagen con su texto alternativo."""
+    vistos = []
+    for doc in documentos:
+        for imagen in doc.get('imagenes') or []:
+            alt = re.sub(r'[-_]+', ' ', imagen.get('alt_texto') or '').strip()
+            if LOGO_SOCIO.search(alt) and alt.lower() not in [v.lower() for v in vistos]:
+                vistos.append(alt[:50])
+    return ('logos: ' + ', '.join(vistos[:6])) if vistos else None
 
 
 def _monto(precio):
@@ -357,7 +372,7 @@ def extraer(documentos):
         'experiencia': unicos((limpiar(m.group(), 80) for m in EXPERIENCIA.finditer(todo)
                                if _experiencia_valida(m.group())), 6),
         'testimonios': _primero(TESTIMONIOS, todo),
-        'certificaciones': _primero(CERTIFICACION, todo),
+        'certificaciones': _primero(CERTIFICACION, todo) or _logos_de_socio(documentos),
         'garantia': _primero(GARANTIA, todo),
         'privacidad': _primero(PRIVACIDAD, todo + ' ' + pie),
         'equipo': _primero(EQUIPO, todo + ' ' + pie),
