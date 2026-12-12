@@ -35,5 +35,11 @@ fit = [
     "gsplat==1.5.3",
     "torch==2.14.1+cpu",
 ]
+vision = [
+    {include-group = "fit"},
+    "transformers==4.57.3",
+    "safetensors==0.7.0",
+    "huggingface-hub==0.36.0",
+]
 [tool.uv.sources]
 torch = { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl" }

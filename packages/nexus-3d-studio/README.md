@@ -1,6 +1,6 @@
 # Nexus 3D Studio · rama 3D
 
-Prueba de producción en CPU, separada del catálogo comercial, SQLite y MCP de Verdugo Digital. La demostración usa **Casa Marea**, un edificio ficticio de cuatro niveles. No contiene planos ni información de clientes. No despliega servicios, compra cómputo o activa cuentas.
+Prueba de producción en CPU, separada del catálogo comercial y SQLite de Verdugo Digital, con una herramienta de previsualización en el MCP existente. La demostración base usa **Casa Marea**, un edificio ficticio de cuatro niveles. No contiene planos ni información de clientes. No despliega servicios, compra cómputo o activa cuentas.
 
 ## Ver la prueba
 
@@ -90,18 +90,60 @@ La [prueba de reconstrucción](evidence/terrain.md) incluye comandos reproducibl
 
 | Estado | Número |
 | --- | ---: |
-| Proyectos con uso probado localmente | 45 |
-| Pendientes | 41 |
-| Reserva, incluidas alternativas de una función existente | 55 |
-| Revisión de pesos o requisitos de IA | 20 |
+| Proyectos con uso probado localmente | 56 |
+| Pendientes | 34 |
+| Reserva, incluidas alternativas de una función existente | 52 |
+| Revisión de pesos o requisitos de IA | 19 |
 | Excluidos de esta configuración | 6 |
 | Entradas repetidas de la segunda lista | 33 |
 | Total de entradas | 200 |
 
-Los 45 proyectos incluyen componentes de infraestructura y pruebas. No equivalen a 45 productos independientes ni a integraciones certificadas para producción. Dos lotes de 100 referencias se reducen a 167 proyectos únicos. El archivo de licencia de referencia puede cubrir solo un componente o una de varias opciones. Para versiones concretas de ejecución se debe consultar THIRD_PARTY.md y los archivos de bloqueo. No se han descargado modelos generativos ni autorizado excepciones comerciales.
+Los 56 proyectos incluyen componentes de infraestructura y pruebas. No equivalen a 56 productos independientes ni a integraciones certificadas para producción. Dos lotes de 100 referencias se reducen a 167 proyectos únicos. El archivo de licencia de referencia puede cubrir solo un componente o una de varias opciones. Para versiones concretas de ejecución se debe consultar THIRD_PARTY.md y los archivos de bloqueo. No se han descargado modelos generativos ni autorizado excepciones comerciales.
 
 ## Límites y evidencia
 
-La [prueba inicial](evidence/cpu.md) y el [informe de esta revisión](evidence/local.md) documentan alcance, mediciones y comandos. La operación en el teléfono cubre la revisión y consulta de resultados. Los cálculos de producción se ejecutan en el entorno de un agente. El sombreado por vértice, el terreno y la vegetación son aproximaciones. La plantilla se limita a una envolvente rectangular con terraza, frente de 16 a 30 m y fondo de 8 a 16 m. Las plantas son conceptuales. Se requieren más casos reales, revisión profesional y control de licencias transitivas antes de vender un plano técnico.
+La [prueba inicial](evidence/cpu.md) y el [informe de esta revisión](evidence/local.md) documentan alcance, mediciones y comandos. La operación en el teléfono cubre la edición del anteproyecto y el inventario local. Los cálculos de producción se ejecutan en el entorno de un agente. El sombreado por vértice, el terreno y la vegetación son aproximaciones. La plantilla de estudio admite un contorno ortogonal con terraza, frente de 16 a 30 m y fondo de 8 a 16 m. Las plantas son conceptuales. Se requieren más casos reales, revisión profesional y control de licencias transitivas antes de vender un plano técnico.
 
-Quedan pendientes la reconstrucción y validación de un sitio real en Kaggle, el entrenamiento volumétrico completo, la generación con IA, el panel integral, las herramientas MCP y los controles visuales avanzados. La demostración no publica servicios ni incluye credenciales.
+Quedan pendientes la validación de campo, las pruebas en un Android físico, el entrenamiento volumétrico completo, la generación de objetos completos desde fotos, el fotomontaje, la ejecución remota gestionada, la operación integral por MCP y las pruebas visuales contra fotos autorizadas. Las señales de profundidad son relativas. No se publica el estudio.
+
+## Taller portátil, conjuntos y fichas
+
+Las órdenes se ejecutan desde esta carpeta con las herramientas nativas y los activos documentados arriba. Para no desinstalar componentes de visión al cambiar de orden, usar el mismo grupo en cada paso.
+
+```sh
+npm ci --ignore-scripts
+uv sync --locked --group vision
+uv run --locked --group vision python n3d assets
+uv run --locked --group vision python n3d studio
+uv run --locked --group vision python n3d all patio.yaml
+uv run --locked --group vision python n3d brief "Edificio en U de 23 x 12 m con 4 niveles" --project ejemplo-u --build
+```
+
+El taller genera `out/studio/Taller.html`. Edita frente, fondo, altura de entrepiso, niveles, terraza y cuatro plantas. Solo importa la geometría del edificio. Antes de importar se muestra un resumen para aprobar. El DXF móvil admite una polilínea ortogonal cerrada en la capa LOSA con unidades explícitas. El STL es un ensamblaje en milímetros. Se debe revisar antes de imprimir. El GLB está en metros. La lámina y las cotas de producción se obtienen con `n3d all` sobre el YAML guardado.
+
+El MCP ya existente incorpora `verdugo_3d_preview`. Solo acepta un campo `request` de hasta 140 caracteres. Devuelve el bloque de edificio con dimensiones y forma sin ejecutar trabajos ni aceptar URL o rutas. El comando local `brief` utiliza la misma gramática restringida, genera una escena de prueba y lanza la cadena únicamente con `--build`. Cada identificador de proyecto debe ser nuevo.
+
+### Prueba de conjunto y profundidad
+
+```sh
+uv run --locked --group vision python n3d depth-assets
+uv run --locked --group vision python n3d estate out/private/site.json --project estudio-01
+uv run --locked --group vision python n3d gen out/estudio-01/estate/coast.png --project relieve-01
+```
+
+Se lee un archivo privado de acuerdo con `Estate` en [estate.py](estate.py). Hay una entrada por identificador comercial. Los niveles repiten geometría y conservan los mismos identificadores. Los precios son enteros positivos en MXN o nulos. Un contacto opcional se usa para enlaces y QR sin enviar mensajes. Las coordenadas del ejemplo son locales y las cotas aproximadas se conservan como tales. El terreno es plano. El sol usa el sitio y la hora ilustrativos de la plantilla. Los solapes se notifican y la salida se marca como preliminar en todos los casos.
+
+El archivo `panel.html` funciona por sí solo. La carpeta `instalable` necesita HTTPS o localhost para el service worker. No se comparte ni se publica automáticamente. Las ediciones del inventario se guardan en el navegador, con respaldo JSON y confirmación para restaurar. Solo la ficha de impresión del panel refleja de inmediato las ediciones. El PDF general refleja los datos de entrada del lote. Los archivos de proyecto incluyen datos comerciales. Mantenerlos fuera de Git.
+
+El comando `gen` estima la profundidad relativa en CPU con el único peso bloqueado en [depth-lock.json](depth-lock.json). Exporta un mapa de 16 bits y un relieve GLB coloreado sin escala física. En un conjunto se muestrean rayos de la cámara para comparar el orden de profundidad contra el render. Esta prueba no mide las caras ocultas ni valida geometría real.
+
+### Comprobaciones reproducibles
+
+```sh
+uv run --locked --group vision python -m unittest -v test_estate test_studio test_intake test_capture test_survey
+node design/verify.mjs out/studio/Taller.html out/pruebas-taller
+node estate/verify.mjs out/estudio-01/estate/panel.html out/estudio-01/estate out/pruebas-panel
+node design/verify-offline.mjs out/estudio-01/estate/instalable out/cache.json
+```
+
+La prueba del panel usa una muestra privada con ocho módulos y mezcla conocida de estados. Prueba la primera ficha con un monto ficticio y borra los datos del navegador de prueba. Se puede pasar una carpeta de referencia como cuarto argumento para comparar `inicio.png`. Sin referencia, pixelmatch contrasta la página al abrirla y recargarla. Los resultados agregados están en [evidence/studio.json](evidence/studio.json). No incluye nombres, contactos ni copias del proyecto privado.

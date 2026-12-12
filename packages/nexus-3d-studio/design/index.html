@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es-MX"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142d29">
+<title>Nexus 3D Studio · Taller de arquitectura</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f9f8f4;color:#1b342f;font:15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,nav,.row,.brand,.reading,.buttons,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{height:66px;padding:0 4vw;background:#142d29;color:#fffcf5}
+.brand{letter-spacing:2px;font-size:16px;font-weight:800}.brand small{font:500 12px system-ui;letter-spacing:1px;padding-left:8px;border-left:1px solid #829692}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:transparent;border:1px solid #c9d0c9;font-size:14px;font-weight:550;border-radius:8px;min-height:42px;padding:0 14px;touch-action:manipulation}
+button:disabled{opacity:.36;cursor:default}button:not(:disabled):active{transform:translateY(1px)}button:focus-visible,input:focus-visible{outline:3px solid #dd672f;outline-offset:2px}
+button[aria-pressed=true],.primary{background:#193c35;border-color:#193c35;color:white}
+header button{color:#142d29;background:#f6f5eb;border:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) min(395px,38vw);min-height:calc(100dvh - 66px)}
+#stage{position:relative;min-width:0;isolation:isolate;background:linear-gradient(157deg,#d2dbd5,#f5f1e9 64%,#e1dfd6);overflow:hidden}
+canvas,#drawing{width:100%;height:100%;position:absolute;inset:0;display:block;touch-action:none}
+#drawing{background:#fffefa;display:grid;place-items:center}
+#drawing svg{width:100%;height:calc(100% - 94px);max-height:72vh;position:absolute}
+#stage nav{position:absolute;top:20px;left:20px;gap:0;padding:4px;border-radius:10px;background:#fffcf6f2;box-shadow:0 2px 12px #283d3620}
+nav button{border:0;min-height:36px;font-size:13px;padding:0 16px}
+.toolbar{position:absolute;top:20px;right:20px;gap:6px}
+.toolbar button{display:grid;place-items:center;background:#fffdf8ed;border:0;box-shadow:0 2px 12px #283d3619;width:44px;height:44px;padding:0}
+#light[aria-pressed=true]{background:#eeb075;color:#19352e}
+#legend{position:absolute;left:20px;bottom:18px;font-size:12px;letter-spacing:.35px;padding:6px 10px;border-radius:5px;background:#fffcf4e6;color:#294840}
+aside{padding:24px;background:#fcfbf7;box-shadow:-2px 0 20px #25342c0c;z-index:1}
+h1,h2{margin:0;line-height:1.1;font:normal 34px Georgia,serif;letter-spacing:-1px}h2{font-size:28px;margin-bottom:10px}
+h3{font-size:11px;letter-spacing:1.65px;text-transform:uppercase;margin:18px 0 10px;color:#54665f}
+.meta{color:#626f66;font-size:13px;margin:5px 0 0}
+#history{display:flex;gap:6px}#history button{font-size:22px;min-width:40px;padding:0}
+#presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#presets button{padding:8px 0;display:grid;justify-items:center;gap:4px;font-size:12px}
+#presets svg{width:40px;height:24px;fill:currentColor}
+.stats{display:flex;margin-top:18px;border-block:1px solid #d7dad1;padding:13px 0}
+.stats>div{flex:1;line-height:1.3}.stats small{display:block;font-size:11px;color:#52645f;margin-bottom:3px}
+.stats b{font-size:18px;letter-spacing:-.6px;font-weight:580}
+.reading{gap:11px;min-height:49px}.reading label{font-size:14px;width:68px}.reading input[type=range]{min-width:50px;width:0;flex:1;accent-color:#ad4d23;min-height:36px;cursor:pointer}
+input[type=number]{width:74px;background:#f4f4ec;border:1px solid #d7dbcf;border-radius:7px;min-height:38px;padding:4px;font-size:16px;text-align:center;appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+.buttons{margin-top:15px}.buttons button{flex:1;padding:0 9px}
+#foot{margin:15px 0 0;font-size:12px;color:#56655c}
+dialog{width:min(440px,94vw);color:inherit;background:#fffcf6;border-radius:17px;padding:22px;border:none;max-height:92dvh;box-shadow:0 24px 100px #142b2866}
+dialog::backdrop{background:#0d242180;backdrop-filter:blur(4px)}
+dialog p{font-size:14px;color:#536660}
+#formats button{width:100%;margin:3px 0;display:flex;align-items:center;justify-content:space-between;min-height:49px;font-size:15px}
+#formats span{font-size:12px;color:#596860;font-weight:400}
+#candidate svg{width:100%;height:auto;border:1px solid #dce2d6}
+#notice{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#183b33;color:white;font-size:14px;border-radius:8px;padding:12px 18px;z-index:10;width:max-content;max-width:90vw}
+[hidden]{display:none!important}
+@media(max-width:780px){
+header{height:54px}.brand{gap:6px;font-size:15px}.brand small{font-size:11px}.brand svg{width:24px}
+header button{min-height:38px;padding:0 12px;font-size:13px}
+main{display:block}#stage{height:clamp(298px,42svh,475px)}
+#stage nav{top:12px;left:14px}.toolbar{top:12px;right:14px}#legend{bottom:12px;left:14px;font-size:11px}
+aside{padding:16px 19px calc(20px + env(safe-area-inset-bottom))}h1{font-size:29px}
+h3{margin:13px 0 7px}.stats{margin-top:12px;padding:10px 0}
+.reading{min-height:45px}.meta{font-size:12px;margin-top:2px}.stats b{font-size:17px}}
+@media(max-width:349px){.brand small{display:none}.stats b{font-size:15px}aside{padding:12px}.toolbar{gap:2px}nav button{padding:0 10px}}
+</style></head>
+<body>
+<header><div class="brand"><svg width="29" height="29" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 25V4L26 24V3" fill="none" stroke="#e97a42" stroke-width="4"/><path d="M2 25H14L2 15Z" fill="#f5f6ee"/></svg>NEXUS <small>3D STUDIO</small></div><button id="export">Exportar ↓</button></header>
+<main>
+<section id="stage" aria-label="Vista del diseño">
+<canvas aria-label="Gira la maqueta y pellizca para acercar"></canvas><div id="drawing" hidden></div>
+<nav><button id="volume" aria-pressed="true">Maqueta</button><button id="plan" aria-pressed="false">Planta</button></nav>
+<div class="toolbar">
+<button id="light" aria-label="Luz cálida" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg></button>
+<button id="center" aria-label="Centrar modelo"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+</div>
+<div id="legend">Arrastra para girar · Usa dos dedos para acercar</div>
+</section>
+<aside>
+<div class="row"><div><h1>Casa Patio</h1><p class="meta" id="caption">Estudio de volumen</p></div><div id="history"><button id="undo" aria-label="Deshacer">↶</button><button id="redo" aria-label="Rehacer">↷</button></div></div>
+<div class="stats"><div><small>Huella</small><b id="area"></b></div><div><small>Altura total</small><b id="height"></b></div><div><small>Losas de piso</small><b id="total"></b></div></div>
+<h3>Forma de planta</h3><div id="presets"></div>
+<h3>Dimensiones en metros</h3><div id="fields"></div>
+<div class="buttons"><button id="open">Abrir DXF o escena</button><button class="primary" id="save">Guardar escena</button></div>
+<input id="file" type="file" accept=".yaml,.json,.dxf" hidden>
+<p id="foot">Trabajo local · La suma de losas incluye terrazas y excluye la cubierta. Diseño conceptual sin validez constructiva.</p>
+</aside>
+</main>
+<dialog id="download"><div class="row"><h2>Exportar</h2><button id="close" aria-label="Cerrar">✕</button></div>
+<p>Archivos de la versión actual</p><div id="formats">
+<button data-format="glb">Modelo GLB <span>Texturas · metros</span></button>
+<button data-format="stl">Geometría STL <span>Ensamblaje · mm</span></button>
+<button data-format="dxf">Planta DXF <span>Contornos · metros</span></button>
+<button data-format="svg">Plano SVG <span>Vista con medidas</span></button>
+<button data-format="png">Imagen PNG <span>Vista 3D actual</span></button>
+<button data-format="yaml">Escena YAML <span>Seguir editando</span></button>
+</div><p id="message">El DXF móvil contiene el corte y la huella. El plano técnico acotado se genera en el motor de producción.</p></dialog>
+<dialog id="review"><h2>Revisar planta</h2><div id="candidate"></div><p id="summary"></p><p>Confirma la forma y ambas cotas antes de incorporarlas. Se conservan los niveles y alturas del taller al leer un DXF.</p>
+<div class="buttons"><button id="cancel">Cancelar</button><button class="primary" id="apply">Confirmar y usar</button></div></dialog>
+<div id="notice" role="status" hidden></div>
+<script>window.SCANS=__SCANS__;window.INITIAL=__TEMPLATE__</script>
+</body></html>

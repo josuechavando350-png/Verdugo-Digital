@@ -27,24 +27,34 @@ def plan(s,base,out):
         doc.layers.add(name,color=color)
     space=doc.modelspace()
     # Horizontal cut 1.2 m above the datum, plus the full footprint of the base slab.
+    slab_area=0
     for solid in shape.Solids():
         bb=solid.BoundingBox()
         floor=abs(bb.zmin)<.01
         if not floor and not bb.zmin < 1200 < bb.zmax:
             continue
         face=max(solid.Faces(), key=lambda f:f.Center().z)
+        if floor:
+            slab_area+=face.Area()/1e6
         wire=face.outerWire()
         pts=[]
+        segments=[]
         for edge in wire:
             count=1 if edge.geomType()=="LINE" else 20
             positions=[edge.positionAt(i/count) for i in range(count+1)]
+            segments.append(positions)
+        # Orient the first edge against the next, preserving exact CAD corners.
+        if min((segments[0][0]-p).Length for p in (segments[1][0],segments[1][-1]))<.001:
+            segments[0].reverse()
+        for positions in segments:
             if pts and (positions[-1]-pts[-1]).Length < (positions[0]-pts[-1]).Length:
                 positions.reverse()
-            pts.extend(positions)
+            pts.extend(positions[1:] if pts else positions)
         if pts and (pts[0]-pts[-1]).Length>.01:
-            # OCCT may return the first edge with opposite orientation.
+            if s.building.outline:
+                raise ValueError("Sección abierta en STEP")
             pts=[wire.positionAt(i/256) for i in range(256)]
-        space.add_lwpolyline([(p.x/1000,p.y/1000) for p in pts],
+        space.add_lwpolyline([(p.x/1000,p.y/1000) for p in (pts[:-1] if (pts[0]-pts[-1]).Length<.001 else pts)],
                              close=True,dxfattribs={"layer":"LOSA" if floor else "CORTE"})
     x=w/2
     for p1,p2,base_pt,angle in [((-x,d),(x,d),(0,d+1.25),0),
@@ -90,13 +100,14 @@ def plan(s,base,out):
     label(2,27.55,"NEXUS   /   3D STUDIO",13,color=dark,weight="bold")
     label(40,27.55,"COSTA     /     PLANTA DE ACCESO                                     A–01",12,ha="right",color=accent)
     ax.plot([2,40],[26.74]*2,color=dark,lw=.7)
-    label(ox,oy+1.03,"T E R R A Z A     /     M A R",9,color=accent,ha="center")
+    if not s.building.outline:
+        label(ox,oy+1.03,"T E R R A Z A     /     M A R",9,color=accent,ha="center")
     label(ox,oy-1.15,"VOLUMEN CONCEPTUAL   ·   SIN DISTRIBUCIÓN INTERIOR",9,color=dark,ha="center")
     label(38,17.15,"N",11,ha="center",color=dark)
     ax.annotate("",(38,16.75),(38,14.6),arrowprops={"arrowstyle":"-|>","color":dark})
     ax.plot([2,40],[3.45]*2,color=dark,lw=.7)
-    label(2,2.5,"HUELLA MÁXIMA",9,color=accent)
-    label(2,1.55,f"{w*d:.2f} m² envolventes",13,color=dark)
+    label(2,2.5,"HUELLA DE LOSA",9,color=accent)
+    label(2,1.55,f"{slab_area:.2f} m²",13,color=dark)
     label(11,2.5,"ALTURA TOTAL",9,color=accent)
     label(11,1.55,f"{h:.3f} m",13,color=dark)
     label(18,2.5,"NIVELES",9,color=accent)
@@ -105,7 +116,7 @@ def plan(s,base,out):
     label(40,1.55,"EJERCICIO FICTICIO   ·   NO APTO PARA CONSTRUCCIÓN",10,ha="right",color=accent)
     fig.savefig(out/"planta.pdf",metadata={"CreationDate":None})
     fig.savefig(out/"planta.png",dpi=95)
-    return dict(step_dimensions_m=[w,d,h],dxf_audit_errors=0)
+    return dict(footprint_m2=slab_area,step_dimensions_m=[w,d,h],dxf_audit_errors=0)
 
 
 def sheet(s,base,out):

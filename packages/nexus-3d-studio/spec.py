@@ -29,6 +29,20 @@ class Building(Strict):
     storey: float = Field(ge=2.8, le=4.2)
     terrace: float = Field(ge=1.8, le=3.6)
 
+    outline: list[tuple[float,float]] | None = Field(default=None, min_length=4, max_length=24)
+
+    @model_validator(mode="after")
+    def footprint(self):
+        if self.outline is not None:
+            from shapely.geometry import Polygon
+            poly=Polygon(self.outline)
+            if not poly.is_valid or not poly.exterior.is_ccw or poly.bounds!=(0,0,1,1):
+                raise ValueError("Contorno inválido o incompleto")
+            for a,b in zip(self.outline,self.outline[1:]+self.outline[:1]):
+                if (a[0]==b[0]) == (a[1]==b[1]):
+                    raise ValueError("Los lados deben ser ortogonales y no nulos")
+        return self
+
     @property
     def height(self):
         return round(self.levels * self.storey + .42, 6)

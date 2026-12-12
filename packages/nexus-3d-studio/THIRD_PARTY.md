@@ -72,3 +72,25 @@ En esta etapa se utilizó exclusivamente código y el video generado por el estu
 | nbformat | 5.11.1 | [BSD-3](https://github.com/jupyter/nbformat/blob/v5.11.1/LICENSE) | Generación y validación del cuaderno de inspección |
 
 La rueda de PyTorch incluye además avisos Apache, BSD, BSL y MIT. Los programas Python y los componentes nativos del equipo de producción se mantienen fuera del visor. La verificación de los archivos de licencia de referencia no equivale a una auditoría de todas las bibliotecas enlazadas, patentes, matrices de pesos ni del producto distribuible. No se autorizó ningún servicio comercial nuevo.
+
+## Taller, panel y estimación de profundidad
+
+Los archivos de licencia de las distribuciones fijadas se leyeron localmente. Las páginas de npm identifican el archivo que se distribuye con cada paquete. El HTML incorpora avisos de los módulos que se entregan al navegador.
+
+| Componente | Versión | Licencia o declaración | Uso |
+| --- | --- | --- | --- |
+| Earcut | 3.2.4 | [ISC](https://unpkg.com/earcut@3.2.4/LICENSE) | Código, triangular tapas en WebGL |
+| Polylabel | 2.1.0 | [ISC](https://unpkg.com/polylabel@2.1.0/LICENSE) | Código, centrar rótulos en plantas cóncavas |
+| tinyqueue | 3.0.0 | [ISC](https://unpkg.com/tinyqueue@3.0.0/LICENSE) | Dependencia de Polylabel |
+| dxf-parser | 1.1.2 | [MIT](https://unpkg.com/dxf-parser@1.1.2/LICENSE) | Código, revisión DXF en el teléfono |
+| loglevel | 1.9.2 | [MIT](https://unpkg.com/loglevel@1.9.2/LICENSE-MIT) | Dependencia del lector DXF |
+| Preact | 10.29.8 | [MIT](https://unpkg.com/preact@10.29.8/LICENSE) | Código del panel local |
+| Workbox precaching | 7.3.0 | [MIT](https://unpkg.com/workbox-precaching@7.3.0/LICENSE) | Código de caché. Core, routing y strategies de la misma versión |
+| pixelmatch | 8.0.0 | [ISC](https://unpkg.com/pixelmatch@8.0.0/LICENSE) | Código de prueba visual |
+| pngjs | 7.0.0 | [MIT](https://unpkg.com/pngjs@7.0.0/LICENSE) | Dependencia de pruebas de pixelmatch |
+| Transformers | 4.57.3 | [Apache-2.0](https://github.com/huggingface/transformers/blob/v4.57.3/LICENSE) | Código para el estimador de profundidad |
+| safetensors | 0.7.0 | [Apache-2.0](https://github.com/huggingface/safetensors/blob/v0.7.0/LICENSE) | Código, lectura de tensores |
+| huggingface-hub | 0.36.0 | [Apache-2.0](https://github.com/huggingface/huggingface_hub/blob/v0.36.0/LICENSE) | Lectura local de ficha y descarga opcional fijada |
+| Depth Anything V2 Small | 5426e4f0f36572d16453bbda7a8389317b1bef99 | [Apache-2.0 según la ficha del peso](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf/blob/5426e4f0f36572d16453bbda7a8389317b1bef99/README.md) y [licencia del proyecto](https://github.com/DepthAnything/Depth-Anything-V2/blob/a561b849ebae10a6f5ef49e26c83cbbcd36c71bf/LICENSE) | Pesos Small convertidos a safetensors. SHA-256 en depth-lock.json. Sin repositorio ejecutable remoto, sin otras variantes |
+
+La compilación no redistribuye los pesos, el entorno Python ni los programas de escritorio. La validación de dependencias transitivas para distribuir el entorno completo sigue abierta. Los mapas de ejemplo usan los mismos recursos de Poly Haven ya fijados. Los datos del sitio y los teléfonos de ventas pertenecen a la entrada local privada y se excluyen del repositorio.

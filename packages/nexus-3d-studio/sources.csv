@@ -41,8 +41,8 @@ entry,list,position,repository,canonical_id,github,old_reference_sha,scope
 40,engine,40,mrdoob/three.js,40,https://github.com/mrdoob/three.js,6574ba78797f754e9527e05b3dbe8e20a6e63edd,phase1
 41,engine,41,pytorch/pytorch,41,https://github.com/pytorch/pytorch,2beedd0fcbbf23b4060e419aa0d05d15d56dd105,survey-local
 42,engine,42,huggingface/diffusers,42,https://github.com/huggingface/diffusers,c09288269fc9aa6902686dc29c38ef6af77c8d65,candidate
-43,engine,43,huggingface/transformers,43,https://github.com/huggingface/transformers,3924b12e5eb50c905ddbca311c829b31e8b2707b,candidate
-44,engine,44,huggingface/safetensors,44,https://github.com/huggingface/safetensors,93e3815fbad0cc7f4df23e8d9c37c47014da8522,candidate
+43,engine,43,huggingface/transformers,43,https://github.com/huggingface/transformers,3924b12e5eb50c905ddbca311c829b31e8b2707b,studio-local
+44,engine,44,huggingface/safetensors,44,https://github.com/huggingface/safetensors,93e3815fbad0cc7f4df23e8d9c37c47014da8522,studio-local
 45,engine,45,triton-inference-server/server,45,https://github.com/triton-inference-server/server,48cea53ff1bec002b0e7c1129b589427989f88c6,reserve
 46,engine,46,fastapi/fastapi,46,https://github.com/fastapi/fastapi,a11076c7e22a1d756f3641e7e4a8d8b4b886b229,reserve
 47,engine,47,temporalio/temporal,47,https://github.com/temporalio/temporal,4ee57f7a43b50e5aff4e98771e2805b7cd2dc6ab,reserve
@@ -55,7 +55,7 @@ entry,list,position,repository,canonical_id,github,old_reference_sha,scope
 54,engine,54,ThatOpen/engine_fragment,54,https://github.com/ThatOpen/engine_fragment,7d2983d7f406f212965e20188c34fa8cddcf92db,reserve
 55,engine,55,buildingSMART/IDS-Audit-tool,55,https://github.com/buildingSMART/IDS-Audit-tool,4aee20d55cc329d785bf2c21abb2707902ff1a3d,reserve
 56,engine,56,mozman/ezdxf,56,https://github.com/mozman/ezdxf,0889ff120cc1dabb0a5d9ad2e2eec08d64da8854,phase1
-57,engine,57,gdsestimating/dxf-parser,57,https://github.com/gdsestimating/dxf-parser,0df7a37a4207a1f925b8d0bfffc270ff121446b4,reserve
+57,engine,57,gdsestimating/dxf-parser,57,https://github.com/gdsestimating/dxf-parser,0df7a37a4207a1f925b8d0bfffc270ff121446b4,studio-local
 58,engine,58,mozilla/pdf.js,58,https://github.com/mozilla/pdf.js,08e42db1392976aa10ec597382588a4a24b81c46,reserve
 59,engine,59,tesseract-ocr/tesseract,59,https://github.com/tesseract-ocr/tesseract,8feb892acb0eb7cb5d7763a0d4f9e578787c54eb,review-weights-or-code
 60,engine,60,Hopding/pdf-lib,60,https://github.com/Hopding/pdf-lib,93dd36e85aa659a3bca09867d2d8fac172501fbe,reserve
@@ -65,8 +65,8 @@ entry,list,position,repository,canonical_id,github,old_reference_sha,scope
 64,engine,64,google/or-tools,64,https://github.com/google/or-tools,098e8311a9b9355aa220702a1756a7f2ed58ecae,reserve
 65,engine,65,shapely/shapely,65,https://github.com/shapely/shapely,243d410180d4b1a79464ad057b50348659ef966d,phase2
 66,engine,66,AngusJohnson/Clipper2,66,https://github.com/AngusJohnson/Clipper2,4be4655694d7e15e76ac6bfe9024fa534eed3428,reserve
-67,engine,67,mapbox/earcut,67,https://github.com/mapbox/earcut,934e54d8bed85387330b7acaa5d2f5ba30a460a3,reserve
-68,engine,68,mapbox/polylabel,68,https://github.com/mapbox/polylabel,c42103e00ff06eda287d25a0980541bb107571d9,reserve
+67,engine,67,mapbox/earcut,67,https://github.com/mapbox/earcut,934e54d8bed85387330b7acaa5d2f5ba30a460a3,studio-local
+68,engine,68,mapbox/polylabel,68,https://github.com/mapbox/polylabel,c42103e00ff06eda287d25a0980541bb107571d9,studio-local
 69,engine,69,BrunoLevy/geogram,69,https://github.com/BrunoLevy/geogram,c8f827f0d43fb9ee185a0e1013272b2ad1ed67db,reserve
 70,engine,70,pmp-library/pmp-library,70,https://github.com/pmp-library/pmp-library,1c0820b19bfbd6eb1e92859f5194e477e044c848,reserve
 71,engine,71,facebookresearch/vggt,71,https://github.com/facebookresearch/vggt,a288dd0f14786c93483e45524328726ab7b1b4ce,excluded-license
@@ -108,10 +108,10 @@ entry,list,position,repository,canonical_id,github,old_reference_sha,scope
 107,studio,7,astral-sh/uv,107,https://github.com/astral-sh/uv,,phase1
 108,studio,8,pytest-dev/pytest,108,https://github.com/pytest-dev/pytest,,candidate
 109,studio,9,pytorch/pytorch,41,https://github.com/pytorch/pytorch,2beedd0fcbbf23b4060e419aa0d05d15d56dd105,survey-local
-110,studio,10,huggingface/transformers,43,https://github.com/huggingface/transformers,3924b12e5eb50c905ddbca311c829b31e8b2707b,candidate
+110,studio,10,huggingface/transformers,43,https://github.com/huggingface/transformers,3924b12e5eb50c905ddbca311c829b31e8b2707b,studio-local
 111,studio,11,huggingface/diffusers,42,https://github.com/huggingface/diffusers,c09288269fc9aa6902686dc29c38ef6af77c8d65,candidate
-112,studio,12,huggingface/safetensors,44,https://github.com/huggingface/safetensors,93e3815fbad0cc7f4df23e8d9c37c47014da8522,candidate
-113,studio,13,huggingface/huggingface_hub,113,https://github.com/huggingface/huggingface_hub,,candidate
+112,studio,12,huggingface/safetensors,44,https://github.com/huggingface/safetensors,93e3815fbad0cc7f4df23e8d9c37c47014da8522,studio-local
+113,studio,13,huggingface/huggingface_hub,113,https://github.com/huggingface/huggingface_hub,,studio-local
 114,studio,14,huggingface/accelerate,114,https://github.com/huggingface/accelerate,,candidate
 115,studio,15,bitsandbytes-foundation/bitsandbytes,115,https://github.com/bitsandbytes-foundation/bitsandbytes,,candidate
 116,studio,16,microsoft/onnxruntime,116,https://github.com/microsoft/onnxruntime,,candidate
@@ -154,7 +154,7 @@ entry,list,position,repository,canonical_id,github,old_reference_sha,scope
 153,studio,53,xinntao/Real-ESRGAN,153,https://github.com/xinntao/Real-ESRGAN,,review-weights-or-code
 154,studio,54,hzwer/Practical-RIFE,154,https://github.com/hzwer/Practical-RIFE,,review-weights-or-code
 155,studio,55,cvg/GeoCalib,155,https://github.com/cvg/GeoCalib,,review-weights-or-code
-156,studio,56,DepthAnything/Depth-Anything-V2,156,https://github.com/DepthAnything/Depth-Anything-V2,,review-weights-or-code
+156,studio,56,DepthAnything/Depth-Anything-V2,156,https://github.com/DepthAnything/Depth-Anything-V2,,studio-local
 157,studio,57,advimman/lama,157,https://github.com/advimman/lama,,review-weights-or-code
 158,studio,58,colmap/colmap,12,https://github.com/colmap/colmap,23b6deb959c0869cdc1e02d360ccc540c2c3fd70,survey-local
 159,studio,59,nerfstudio-project/gsplat,15,https://github.com/nerfstudio-project/gsplat,512d366b67073d77ca099ede742683c165dfc23b,survey-local
@@ -176,9 +176,9 @@ entry,list,position,repository,canonical_id,github,old_reference_sha,scope
 175,studio,75,openseadragon/openseadragon,175,https://github.com/openseadragon/openseadragon,,candidate
 176,studio,76,maplibre/maplibre-gl-js,176,https://github.com/maplibre/maplibre-gl-js,,candidate
 177,studio,77,protomaps/PMTiles,177,https://github.com/protomaps/PMTiles,,candidate
-178,studio,78,preactjs/preact,178,https://github.com/preactjs/preact,,candidate
+178,studio,78,preactjs/preact,178,https://github.com/preactjs/preact,,studio-local
 179,studio,79,vitejs/vite,179,https://github.com/vitejs/vite,,phase1
-180,studio,80,GoogleChrome/workbox,180,https://github.com/GoogleChrome/workbox,,candidate
+180,studio,80,GoogleChrome/workbox,180,https://github.com/GoogleChrome/workbox,,studio-local
 181,studio,81,donmccurdy/glTF-Transform,36,https://github.com/donmccurdy/glTF-Transform,c5cfdeb0d57162b4d920104d2e8c203331f2810b,phase1
 182,studio,82,zeux/meshoptimizer,20,https://github.com/zeux/meshoptimizer,d1118a0a6d2713376923ec142158487102245a79,phase1
 183,studio,83,KhronosGroup/KTX-Software,183,https://github.com/KhronosGroup/KTX-Software,,excluded-etcdec
@@ -186,7 +186,7 @@ entry,list,position,repository,canonical_id,github,old_reference_sha,scope
 185,studio,85,fonttools/fonttools,185,https://github.com/fonttools/fonttools,,candidate
 186,studio,86,matplotlib/matplotlib,186,https://github.com/matplotlib/matplotlib,,phase1
 187,studio,87,typst/typst,187,https://github.com/typst/typst,,phase1
-188,studio,88,lincolnloop/python-qrcode,188,https://github.com/lincolnloop/python-qrcode,,optional
+188,studio,88,lincolnloop/python-qrcode,188,https://github.com/lincolnloop/python-qrcode,,studio-local
 189,studio,89,modelcontextprotocol/typescript-sdk,189,https://github.com/modelcontextprotocol/typescript-sdk,,candidate
 190,studio,90,honojs/hono,190,https://github.com/honojs/hono,,candidate
 191,studio,91,cloudflare/workers-sdk,191,https://github.com/cloudflare/workers-sdk,,candidate
@@ -197,5 +197,5 @@ entry,list,position,repository,canonical_id,github,old_reference_sha,scope
 196,studio,96,GoogleChrome/lighthouse,196,https://github.com/GoogleChrome/lighthouse,,phase1
 197,studio,97,KhronosGroup/glTF-Validator,39,https://github.com/KhronosGroup/glTF-Validator,40a561dad1bfaee4f1adbcb3d0fb0718fdf6b200,phase1
 198,studio,98,KhronosGroup/glTF-Sample-Viewer,198,https://github.com/KhronosGroup/glTF-Sample-Viewer,,candidate
-199,studio,99,mapbox/pixelmatch,199,https://github.com/mapbox/pixelmatch,,candidate
+199,studio,99,mapbox/pixelmatch,199,https://github.com/mapbox/pixelmatch,,studio-local
 200,studio,100,richzhang/PerceptualSimilarity,200,https://github.com/richzhang/PerceptualSimilarity,,review-weights-or-code

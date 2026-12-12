@@ -47,7 +47,42 @@ COLORS = {"stucco": (.87,.78,.63), "timber": (.36,.146,.055),
           "rail": (.18,.34,.36), "bronze": (.08,.062,.042)}
 
 
+def outlined(b, out):
+    from pathlib import Path
+    import subprocess
+    import cadquery as cq
+    from shapely.geometry import Polygon
+    result=subprocess.run(["node",str(Path(__file__).with_name("design")/"solids.mjs")],
+                          input=b.model_dump_json(),capture_output=True,text=True,timeout=10)
+    if result.returncode:
+        raise ValueError("El contorno no admite las terrazas o hay tramos demasiado cortos")
+    geometry=json.loads(result.stdout)
+    slab=Polygon([((x-.5)*b.width,y*b.depth) for x,y in b.outline])
+    footprint=slab.buffer(1e-7)
+    pieces,triangles=[],defaultdict(list)
+    for part in geometry["solids"]:
+        z,top=part["z0"],part["z1"]
+        ring=part["ring"]
+        wall=Polygon(ring)
+        if not wall.is_valid or not footprint.covers(wall) or not 0<=z<top<=b.height+1e-7:
+            raise ValueError("Sólido fuera de la huella o de la altura de proyecto")
+        shape=(cq.Workplane("XY",origin=(0,0,z*1000))
+               .polyline([(x*1000,y*1000) for x,y in ring]).close().extrude((top-z)*1000).val())
+        if not shape.isValid():
+            raise ValueError("Sólido no válido")
+        pieces.append(shape)
+        vertices,faces=shape.tessellate(.12,.18)
+        points=[(v.x/1000,v.z/1000,-v.y/1000) for v in vertices]
+        for face in faces:
+            triangles[part["material"]].extend(points[i] for i in face)
+    cq.exporters.export(cq.Compound.makeCompound(pieces),str(out/"master.step"))
+    write_glb(triangles,out/"master.glb")
+    return dict(solids=len(pieces),triangles=sum(map(len,triangles.values()))//3,footprint_m2=slab.area)
+
+
 def build(b, out):
+    if b.outline:
+        return outlined(b,out)
     import cadquery as cq
     solids, triangles = [], defaultdict(list)
     cache = {}

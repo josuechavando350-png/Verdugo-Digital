@@ -157,32 +157,59 @@ def water(name,frequency,strength):
 w=b["width"]
 x=w/2
 block(0,0,-1.75,4000,4000,.45,water("Mar",1.7,.64))
-block(0,-3,-.35,w+4,34,.69,sand)
-block(0,4,.12,w+2,11,.43,mats["stucco"])
-block(.8,-7,.105,w-2,8,.46,mats["stucco"])
-block(.8,-7,.343,w-2.5,7.5,.012,water("Alberca",2.45,.28),.003)
-block(-x-.2,-6,.195,1.75,12,.38,mats["timber"])
-# Edge bands, sun deck and stepping stones.
-for j in range(34):
-    block(-x+1.7+(w-2.55)/34*(j+.5),-10.98,.35,(w-2.55)/34-.009,.42,.064,mats["stucco"],.005)
-for j in range(7):
-    block(-x+1.14,-7+j*.81,.36,.94,.73,.075,mats["stucco"],.007)
-for j in range(8):
-    block(-x+.65,-9+j*.88,.347,1.45,.86,.065,mats["stucco"],.009)
-for j in range(3):
-    a=j*2.65-2.65
-    block(a,-1.73,.49,1.75,1.1,.16,mats["timber"])
-    block(a,-1.73,.68,1.67,1.04,.23,mats["stucco"],.085)
-    block(a,-1.34,.9,1.67,.27,.39,mats["stucco"],.08)
-for side in [-1,1]:
-    for j in range(38):
-        a=r(.33,1.36)
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=a,
-            location=(side*(x+r(1.1,4.0)),r(-14,14),r(-1.4,-.56)))
-        stone=bpy.context.object
-        stone.scale=(r(.75,1.3),r(.6,1.5),r(.66,1.2))
-        stone.rotation_euler=(r(0,3),r(0,3),r(0,3))
-        stone.data.materials.append(mats["rock"])
+estate=spec.get("estate")
+if estate:
+    # Illustrative flat surroundings. No elevation is inferred from the site plan.
+    end=max(y for _,y in estate["terreno"]["poligono"])
+    block(x,90,-.55,360,198,1,sand)
+    # Replace the distant horizon with an inland canopy. Neither it nor the
+    # beach is part of the survey or included in the CAD.
+    points=[(a,b,0) for a,b in estate["terreno"]["poligono"]]
+    mesh("Terreno",points,[tuple(range(len(points)))],mats["stucco"])
+    pool=water("Alberca",3,.32)
+    pool.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value=(.016,.36,.39,1)
+    for rect in estate["alberca"]:
+        lo,hi=rect["x"]
+        fy,by=rect["y"]
+        block((lo+hi)/2,(fy+by)/2,.016,hi-lo,by-fy,.028,pool,.005)
+    for u in estate["condos"]:
+        a,c=u["x"]
+        y=u["terraza_desde"]
+        # Deck, planters, built-in seat cushions and strip lights for presentation only.
+        block((a+c)/2,y*.49,.024,c-a-.14,y*.89,.044,mats["timber"],.009)
+        for i in range(estate["niveles"]):
+            z=estate["altura_nivel"]*i+(.16 if i==0 else 0)
+            block(a+.75,y+.78,z+.163,.91,.75,.325,mats["timber"])
+            block(a+.75,y+.78,z+.40,.94,.78,.16,mats["stucco"],.062)
+            block(a+.75,y+1.09,z+.62,.94,.16,.4,mats["stucco"],.068)
+            block(c-.47,y+.56,z+.23,.72,.69,.46,mats["stucco"])
+else:
+    block(0,-3,-.35,w+4,34,.69,sand)
+    block(0,4,.12,w+2,11,.43,mats["stucco"])
+    block(.8,-7,.105,w-2,8,.46,mats["stucco"])
+    block(.8,-7,.343,w-2.5,7.5,.012,water("Alberca",2.45,.28),.003)
+    block(-x-.2,-6,.195,1.75,12,.38,mats["timber"])
+    # Edge bands, sun deck and stepping stones.
+    for j in range(34):
+        block(-x+1.7+(w-2.55)/34*(j+.5),-10.98,.35,(w-2.55)/34-.009,.42,.064,mats["stucco"],.005)
+    for j in range(7):
+        block(-x+1.14,-7+j*.81,.36,.94,.73,.075,mats["stucco"],.007)
+    for j in range(8):
+        block(-x+.65,-9+j*.88,.347,1.45,.86,.065,mats["stucco"],.009)
+    for j in range(3):
+        a=j*2.65-2.65
+        block(a,-1.73,.49,1.75,1.1,.16,mats["timber"])
+        block(a,-1.73,.68,1.67,1.04,.23,mats["stucco"],.085)
+        block(a,-1.34,.9,1.67,.27,.39,mats["stucco"],.08)
+    for side in [-1,1]:
+        for j in range(38):
+            a=r(.33,1.36)
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=a,
+                location=(side*(x+r(1.1,4.0)),r(-14,14),r(-1.4,-.56)))
+            stone=bpy.context.object
+            stone.scale=(r(.75,1.3),r(.6,1.5),r(.66,1.2))
+            stone.rotation_euler=(r(0,3),r(0,3),r(0,3))
+            stone.data.materials.append(mats["rock"])
 greens=[material("Hoja"+str(i),c,.58) for i,c in enumerate([(.056,.112,.018),(.11,.19,.036),(.028,.076,.021),(.19,.27,.048)])]
 
 
@@ -236,70 +263,151 @@ def plant(origin,height,palm=False):
             mesh("Palma" if palm else "Agave",v,f,greens[i])
 
 
-for xyz,h in [((x+1,-3,.1),10.6),((-x-1,5.5,0),7.2),((x+1.3,4,0),7.4),((-x-2.3,-7,.05),6.25),((x,-8,0),6.6)][:spec["palms"]]:
-    plant(xyz,h,True)
-for side in (-1,1):
-    for j in range(24):
-        plant((side*(x+r(.7,1.73)),r(-13,9),.1),r(.62,1.6))
-for j in range(70):
-    plant((r(-x,x),r(-15,-12),.07),r(.36,1.17))
-for level in range(b["levels"]):
-    for s in (-1,1):
-        z=level*b["storey"]+.42
-        a=s*(x-1.75)
-        block(a,1,z+.21,1.62,.73,.42,mats["stucco"])
-        for j in range(5):
-            plant((a+r(-.55,.55),1+r(-.28,.28),z+.41),r(.52,1.12))
-# The half-height joinery, linen and lighting are staging, excluded from CAD.
-linen=material("Lino",(.85,.76,.61),scan=scans["stucco"],scale=.55)
-lamp=material("Luminaria",(.98,.73,.42))
-ls=lamp.node_tree.nodes["Principled BSDF"]
-ls.inputs["Emission Color"].default_value=(1,.55,.23,1)
-ls.inputs["Emission Strength"].default_value=4.2
-for level in range(b["levels"]):
-    floor=level*b["storey"]+.42
-    for bay in range(3):
-        span=(w-2.42)/3
-        u=-x+1.21+bay*span
-        # Warm ceiling slats and individual recessed strip lights.
-        block(u+span/2,1.8,floor+b["storey"]-.54,span-.45,.037,.027,lamp,.006)
-        for offset in (0,1):
-            a=u+(.2 if offset==0 else span-1.45)
-            curtain_width=(.78 if (bay+level+offset)%2 else 1.21)
-            vv=[]
-            for i in range(67):
-                y=b["terrace"]+.51+.052*sin(i*1.14)
-                for h in (floor+.085,floor+b["storey"]-.55):
-                    vv.append((a+i*curtain_width/66,y,h))
-            mesh("Cortina",vv,[(j,j+1,j+3,j+2) for j in range(0,132,2)],linen)
-        if level:
-            # Low timber frame with upholstered cushions and a coffee table.
-            a=u+span*.55
-            block(a,1.48,floor+.17,1.95,.76,.13,mats["timber"])
-            block(a,1.48,floor+.31,1.88,.71,.18,linen,.07)
-            block(a,1.79,floor+.52,1.91,.17,.43,linen,.075)
-            block(a-1.45,1.34,floor+.19,.44,.44,.38,mats["timber"],.068)
+if estate:
+    for u in estate["condos"]:
+        c=u["x"][1]
+        y=u["terraza_desde"]
+        for i in range(estate["niveles"]):
+            z=estate["altura_nivel"]*i+(.16 if i==0 else 0)
+            for j in range(4):
+                plant((c+r(-.71,-.24),y+r(.34,.79),z+.45),r(.6,1.16))
+    # Irregular tree crowns as instanced foliage in the background.
+    leaves=[]
+    for i in range(6):
+        verts=[]
+        faces=[]
+        for j in range(2450):
+            a,b,c=r(-1,1),r(-1,1),r(-1,1)
+            if a*a+b*b+c*c>1:continue
+            # Small radial leaf clusters on a rough ellipsoid.
+            p=V((a,b,c)).normalized()
+            p*=.93+.069*sin(11*p.x+3*p.y)+.045*cos(13*p.z)+r(-.05,.05)
+            ang=r(0,2*pi)
+            radius=r(.04,.105)
+            dr=V((cos(ang)*radius,sin(ang)*radius,r(-.035,.058)))
+            dv=V((-dr.y*.63,dr.x*.63,r(-.023,.023)))
+            idx=len(verts)
+            verts.extend((p-dr,p+dv,p+dr,p-dv,p+V((0,0,.018))))
+            for k in range(4):
+                faces.append((idx+k,idx+(k+1)%4,idx+4))
+        data=bpy.data.meshes.new("Follaje")
+        data.from_pydata(verts,[],faces)
+        for green in greens:
+            data.materials.append(green)
+        for j,polygon in enumerate(data.polygons):
+            if j%4==0:
+                shade=i%len(greens) if rng.random()<.64 else rng.randrange(len(greens))
+            polygon.material_index=shade
+        leaves.append(data)
+    def crown(a,b,z,radius):
+        obj=bpy.data.objects.new("Copa",rng.choice(leaves))
+        scene.collection.objects.link(obj)
+        obj.location=(a,b,z)
+        obj.scale=(radius,radius,radius*.78)
+        obj.rotation_euler.z=r(0,6)
+    for j in range(310):
+        a=r(-52,w+30)
+        b0=r(end+3,end+62)
+        size=r(3.7,6.1)
+        crown(a,b0,(b0-end)*.32+size*.45+2*sin(a*.21),size)
+    for j in range(100):
+        side=rng.choice((-1,1))
+        a=x+side*r(x+2,x+17)
+        b0=r(-3,end+10)
+        size=r(1.65,3.8)
+        crown(a,b0,size*.41,size)
+    for j in range(86):
+        a=r(.1,w-.15)
+        crown(a,r(-1.28,-.6),.18,r(.31,.74))
+    for i in range(46):
+        plant((r(-20,w+20),r(end+1,end+25),-.06),r(6,17),True)
+    for i in range(165):
+        plant((r(-14,w+14),r(end-2,end+10),-.04),r(2.9,6.2))
+    for x0,y0 in [(-2,6),(w+2,4),(w+2,9),(w+4,16),(-5,3),(-4,17),(-2,12),
+                  (4.48,7),(12.9,10),(21.34,11),(29.8,10),(34.55,13.3)]:
+        plant((x0,y0,0),r(6.5,12),True)
+        for i in range(13):
+            plant((x0+r(-.4,.4),y0+r(-1.8,1.8),.06),r(.55,1.8))
+    for i in range(105):
+        plant((r(-7,w+7),r(-.96,-.22),-.06),r(.52,1.4))
+    for i in range(60):
+        plant((r(-7,w+7),r(-1.4,-1.05),-.06),r(.36,.81))
+    for i in range(75):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=r(.41,1.16),
+            location=(r(-20,w+20),r(-10.25,-8.35),r(-1.06,-.55)))
+        stone=bpy.context.object
+        stone.rotation_euler=(r(0,3),r(0,3),r(0,3))
+        stone.scale=(r(.72,1.8),r(.55,1.3),r(.65,1.12))
+        for v in stone.data.vertices:
+            v.co*=r(.78,1.17)
+        for f in stone.data.polygons:
+            f.use_smooth=True
+        stone.data.materials.append(mats["rock"])
+else:
+    for xyz,h in [((x+1,-3,.1),10.6),((-x-1,5.5,0),7.2),((x+1.3,4,0),7.4),((-x-2.3,-7,.05),6.25),((x,-8,0),6.6)][:spec["palms"]]:
+        plant(xyz,h,True)
+    for side in (-1,1):
+        for j in range(24):
+            plant((side*(x+r(.7,1.73)),r(-13,9),.1),r(.62,1.6))
+    for j in range(70):
+        plant((r(-x,x),r(-15,-12),.07),r(.36,1.17))
+    for level in range(0 if b.get("outline") else b["levels"]):
+        for s in (-1,1):
+            z=level*b["storey"]+.42
+            a=s*(x-1.75)
+            block(a,1,z+.21,1.62,.73,.42,mats["stucco"])
+            for j in range(5):
+                plant((a+r(-.55,.55),1+r(-.28,.28),z+.41),r(.52,1.12))
+    # The half-height joinery, linen and lighting are staging, excluded from CAD.
+    linen=material("Lino",(.85,.76,.61),scan=scans["stucco"],scale=.55)
+    lamp=material("Luminaria",(.98,.73,.42))
+    ls=lamp.node_tree.nodes["Principled BSDF"]
+    ls.inputs["Emission Color"].default_value=(1,.55,.23,1)
+    ls.inputs["Emission Strength"].default_value=4.2
+    for level in range(0 if b.get("outline") else b["levels"]):
+        floor=level*b["storey"]+.42
+        for bay in range(3):
+            span=(w-2.42)/3
+            u=-x+1.21+bay*span
+            # Warm ceiling slats and individual recessed strip lights.
+            block(u+span/2,1.8,floor+b["storey"]-.54,span-.45,.037,.027,lamp,.006)
+            for offset in (0,1):
+                a=u+(.2 if offset==0 else span-1.45)
+                curtain_width=(.78 if (bay+level+offset)%2 else 1.21)
+                vv=[]
+                for i in range(67):
+                    y=b["terrace"]+.51+.052*sin(i*1.14)
+                    for h in (floor+.085,floor+b["storey"]-.55):
+                        vv.append((a+i*curtain_width/66,y,h))
+                mesh("Cortina",vv,[(j,j+1,j+3,j+2) for j in range(0,132,2)],linen)
+            if level:
+                # Low timber frame with upholstered cushions and a coffee table.
+                a=u+span*.55
+                block(a,1.48,floor+.17,1.95,.76,.13,mats["timber"])
+                block(a,1.48,floor+.31,1.88,.71,.18,linen,.07)
+                block(a,1.79,floor+.52,1.91,.17,.43,linen,.075)
+                block(a-1.45,1.34,floor+.19,.44,.44,.38,mats["timber"],.068)
 
-# A continuous, irregular shoreline behind the sun deck.
-for side in (-1,1):
-    verts=[]
-    grid=64
-    for row in range(grid+1):
-        for col in range(grid+1):
-            a=col/grid
-            dist=row/grid
-            y=-18+34*dist
-            wave=.18*sin(15*a+10*dist)+.08*sin(37*dist+11*a)+.05*sin(9*dist+51*a)
-            z=-.45-4.4*a+wave+.57*sin(5.4*dist)**2-2.0*dist**4
-            verts.append((side*(x+.6+12*a),y,z))
-    faces=[]
-    for row in range(grid):
-        for col in range(grid):
-            j=row*(grid+1)+col
-            faces.append((j,j+1,j+grid+2,j+grid+1)[::side])
-    shore=mesh("Dunas",verts,faces,sand)
-    for face in shore.data.polygons:
-        face.use_smooth=True
+    # A continuous, irregular shoreline behind the sun deck.
+    for side in (-1,1):
+        verts=[]
+        grid=64
+        for row in range(grid+1):
+            for col in range(grid+1):
+                a=col/grid
+                dist=row/grid
+                y=-18+34*dist
+                wave=.18*sin(15*a+10*dist)+.08*sin(37*dist+11*a)+.05*sin(9*dist+51*a)
+                z=-.45-4.4*a+wave+.57*sin(5.4*dist)**2-2.0*dist**4
+                verts.append((side*(x+.6+12*a),y,z))
+        faces=[]
+        for row in range(grid):
+            for col in range(grid):
+                j=row*(grid+1)+col
+                faces.append((j,j+1,j+grid+2,j+grid+1)[::side])
+        shore=mesh("Dunas",verts,faces,sand)
+        for face in shore.data.polygons:
+            face.use_smooth=True
 
 cam=spec["camera"]
 pos=V(cam["position"])
@@ -333,10 +441,11 @@ for frame in range(1,frames+1):
     location=aim+V((radius*(offset.x*cos(angle)-offset.y*sin(angle)),
                     radius*(offset.x*sin(angle)+offset.y*cos(angle)),offset.z-1.65*f))
     ray=aim-location
-    ray.z=0
+    if not estate:
+        ray.z=0
     camera.location=location
     camera.rotation_euler=ray.to_track_quat("-Z","Y").to_euler()
-    camera.data.shift_y=(aim.z-location.z)*camera.data.lens/(36*ray.length)
+    camera.data.shift_y=0 if estate else (aim.z-location.z)*camera.data.lens/(36*ray.length)
     camera.data.dof.focus_distance=ray.length
     camera.keyframe_insert("location",frame=frame)
     camera.keyframe_insert("rotation_euler",frame=frame)

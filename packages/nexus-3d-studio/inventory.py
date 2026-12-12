@@ -57,6 +57,18 @@ FIELD={
  80:("ground.py","gdaltransform","Proyectar el origen en UTM mediante GDAL y PROJ"),
  128:("survey.py","UnitRegistry","Convertir referencias métricas"),
  193:("field_report.py","nbformat.validate","Crear y validar el cuaderno de control local")}
+STUDIO={
+ 43:('depth.py', 'DepthAnythingForDepthEstimation', 'Estimación en CPU con Transformers'),
+ 44:('depth.py', 'safetensors.torch', 'Carga local de los tensores verificados'),
+ 57:('design/drawing.ts', 'DxfParser', 'Propuesta desde DXF en el teléfono'),
+ 67:('design/geometry.ts', 'earcut(', 'Triangular tapas cóncavas en WebGL'),
+ 68:('design/drawing.ts', 'polylabel(', 'Situar la etiqueta dentro del contorno'),
+ 113:('depth.py', 'ModelCard.load', 'Leer la declaración de licencia de la ficha fijada'),
+ 156:('depth-lock.json', 'Depth-Anything-V2-Small-hf', 'Pesos Small, sin ejecutar el código del repositorio original'),
+ 178:('estate/app.tsx', 'preact/hooks', 'Panel local de inventario'),
+ 180:('design/worker.ts', 'precacheAndRoute', 'Recarga de la aplicación sin red'),
+ 188:('site_book.py', 'qrcode.make', 'Crear y releer QR de la ficha sin establecer conexión'),
+ 199:('estate/verify.mjs', 'pixelmatch(', 'Comparar capturas antes y después de recargar')}
 REJECT={
  2:"Qwen-Image excluido por el encargo",
  71:"Licencia VGGT fuera de la lista permitida",
@@ -73,7 +85,7 @@ WEIGHTS={
  144:"CC0 en el archivo revisado. Pesos no habilitados",146:"TRELLIS.2 requiere una exportación sin nvdiffrast, nvdiffrec ni RMBG",
  149:"BiRefNet pendiente de verificación separada",152:"Wan 2.2 pendiente de verificación separada",
  153:"Real-ESRGAN sin pesos habilitados",154:"RIFE sin pesos habilitados",
- 155:"GeoCalib sin pesos habilitados",156:"Solo Depth Anything V2 Small, nunca Base o Large",
+ 155:"GeoCalib sin pesos habilitados",
  157:"LaMa sin pesos habilitados",200:"LPIPS requiere pesos cuya autorización falta"}
 PENDING={
  10:"Geometría diferenciable",13:"Ajuste numérico, sin contar su uso transitivo",
@@ -82,13 +94,13 @@ PENDING={
  25:"Gestión del color",26:"Render físico alternativo",27:"Cálculo para Mitsuba",28:"Intersecciones de rayos",
  30:"Intercambio EXR, sin adaptador directo",32:"Dinámica articulada",33:"Física en tiempo real",
  34:"Cómputo físico acelerado",35:"Animación esquelética",38:"Compresión alternativa a meshoptimizer",
- 42:"Canalización de difusión",43:"Carga de transformadores",44:"Lectura segura de pesos",
+ 42:"Canalización de difusión",
  45:"Servidor de inferencia",46:"API local alternativa",47:"Orquestación de tareas",48:"Búsqueda de vectores",
  50:"Trazado de rayos web",52:"Lector IFC alternativo en navegador",53:"Componentes BIM",
- 54:"Fragmentación BIM",55:"Auditoría de especificaciones IDS",57:"Lector DXF alternativo en navegador",
+ 54:"Fragmentación BIM",55:"Auditoría de especificaciones IDS",
  58:"Lector PDF alternativo en navegador",60:"Manipulación PDF alternativa",62:"CAD alternativo a CadQuery",
  63:"CAD en navegador",64:"Optimización de distribuciones",66:"Recorte de polígonos",
- 67:"Triangulación plana",68:"Colocación de etiquetas",69:"Geometría computacional",
+ 69:"Geometría computacional",
  70:"Procesamiento de mallas",73:"Visión diferenciable",74:"Importación LiDAR",
  75:"Visor alternativo de nubes",76:"Editor de gaussianas",83:"Especificación de materiales PBR",
  84:"Lenguaje de sombreado",85:"Render de referencia",86:"Render en tiempo real alternativo",
@@ -96,19 +108,19 @@ PENDING={
  91:"Validación de mosaicos 3D",92:"Simulación de cuerpos rígidos",93:"Sistemas mecánicos",
  94:"Contacto físico",95:"Análisis de estructuras",96:"Elementos finitos",97:"Modelado energético",
  99:"Visualización científica",100:"Visualización científica web",108:"Pruebas alternativas a unittest",
- 113:"Acceso a pesos previamente autorizados",114:"Distribución de cargas de IA",115:"Cuantización",
+ 114:"Distribución de cargas de IA",115:"Cuantización",
  116:"Inferencia ONNX",118:"Lectura de tablas PDF",121:"Vectorización de mapas de bits",
  122:"Interpretación de perfiles SVG",127:"Enlace Python de Earcut",134:"Retopología",
  137:"Vegetación procedural",138:"SIG como complemento dentro de Blender",
  143:"Análisis de color",145:"Síntesis de texturas",160:"Texturizado multivista externo",
  167:"Posprocesado de imagen web",171:"Tipografía 3D",172:"Panel de parámetros",
  174:"Audio espacial",175:"Inspección de planos de gran formato",176:"Cartografía web",
- 177:"Archivo de mapas",178:"Panel de operación",180:"Caché de la aplicación instalable",
- 184:"Optimización SVG",185:"Procesamiento de tipografías",188:"QR opcional sin URL pública",
+ 177:"Archivo de mapas",
+ 184:"Optimización SVG",185:"Procesamiento de tipografías",
  189:"Herramientas MCP pendientes de la fase de operación",190:"Enrutamiento de herramientas remotas",
  191:"Entorno de Workers sin publicar",192:"Ejecución de GPU en Kaggle sin activar",
  194:"Transporte de entregas sin activar",
- 198:"Visor Khronos de contraste",199:"Comparación de píxeles"}
+ 198:"Visor Khronos de contraste",}
 
 def inventory(root=ROOT):
     def rows(name):
@@ -117,7 +129,7 @@ def inventory(root=ROOT):
     catalog=rows("sources.csv")
     refs=rows("reference-lock.csv")
     pins={int(d["id"]):d for d in refs}
-    categories=(ROUTES,FIELD,REJECT,WEIGHTS,PENDING)
+    categories=(ROUTES,FIELD,STUDIO,REJECT,WEIGHTS,PENDING)
     if (len(refs)!=len(pins) or sum(map(len,categories))!=len(pins)
             or set().union(*categories)!=set(pins)):
         raise ValueError("Decisiones incompletas o superpuestas")
@@ -136,9 +148,10 @@ def inventory(root=ROOT):
                 or ".." in ref["license_path"] or not ref["license_path"]):
             raise ValueError("Referencia ajena o incompleta")
         src,proof="",""
-        if ident in ROUTES or ident in FIELD:
-            src,token,use=(ROUTES|FIELD)[ident]
-            proof=("evidence/survey.json" if ident in FIELD else
+        if ident in ROUTES or ident in FIELD or ident in STUDIO:
+            src,token,use=(ROUTES|FIELD|STUDIO)[ident]
+            proof=("evidence/studio.json" if ident in STUDIO else
+                   "evidence/survey.json" if ident in FIELD else
                    "evidence/plan-in.json" if ident in (51,65,104,123) else
                    "evidence/local.json" if ident in (164,170) else "evidence.json")
             if token not in (root/src).read_text():
@@ -148,6 +161,15 @@ def inventory(root=ROOT):
             result=results[proof]
             if not result or (ident in FIELD and not result.get("passed")):
                 raise ValueError("Sin evidencia de prueba local")
+            if ident in STUDIO:
+                tests=result["panel"]
+                editor=result["editor"]
+                if (not editor["manual_review"] or editor["glbErrors"] or editor["errors"]
+                    or not all(tests[k] for k in ("offline","priceEdit","statusEdit","backupRestored","reloadRetained"))
+                    or tests["requests"] or tests["errors"] or tests["changedPixels"]>327
+                    or result["book"]["codes"]!=tests["units"] or not result["cache"]["offlineReload"]
+                    or result["book"]["depth"]["rays"]<200 or result["book"]["depth"]["tensors"]!=287):
+                    raise ValueError("Control local insuficiente")
             if ident in FIELD:
                 if len(result.get("runs",[]))!=2 or not all(
                     r["quality"]["registered"]>=30 and r["mobile"]["offline"] and not r["mobile"]["errors"]

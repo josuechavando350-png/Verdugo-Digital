@@ -30,6 +30,19 @@ def glb_dims(path):
     return np.ptp(np.concatenate(pts).astype(float),axis=0)[[0,2,1]].tolist()
 
 
+def footprint_error(b,path):
+    from shapely.geometry import Polygon
+    slab=ezdxf.readfile(path).modelspace().query('LWPOLYLINE[layer=="LOSA"]')
+    if len(slab)!=1 or not slab.first.closed:
+        raise ValueError("Falta una losa cerrada única")
+    target=Polygon([((x-.5)*b.width,y*b.depth) for x,y in b.outline])
+    actual=Polygon(slab.first.get_points("xy"))
+    error=target.boundary.hausdorff_distance(actual.boundary)*1000
+    if not actual.is_valid or not np.isfinite(error) or error>1 or abs(actual.area-target.area)>.001:
+        raise ValueError("Contorno DXF distinto del proyecto")
+    return dict(footprint_m2=actual.area,boundary_error_mm=error)
+
+
 def dxf_dims(path):
     doc=ezdxf.readfile(path)
     if doc.units!=6 or doc.audit().errors:
@@ -55,7 +68,7 @@ def pdf_dims(path):
     # Read the path itself, without stroke width. Convert PDF points at 1:100 into metres.
     for obj in page.get_objects(filter=[pdf.raw.FPDF_PAGEOBJ_PATH],max_depth=1):
         count=pdf.raw.FPDFPath_CountSegments(obj)
-        if count<8:
+        if count<4:
             continue
         line=[]
         for j in range(count):
@@ -64,7 +77,10 @@ def pdf_dims(path):
             if not pdf.raw.FPDFPathSegment_GetPoint(seg,x,y):
                 raise ValueError("Vector PDF ilegible")
             line.append(obj.get_matrix().on_point(x.value,y.value))
-        vectors.append(np.ptp(np.array(line),axis=0)*.0254*100/72)
+        span=np.ptp(np.array(line),axis=0)*.0254*100/72
+        if (count>=8 or (min(span)>1 and not np.allclose(span,[42,29.7],atol=.01)
+                        and max(span)<31 and span[1]<17)):
+            vectors.append(span)
     page.close()
     doc.close()
     largest=max(vectors,key=lambda v:v[0]*v[1])
@@ -101,6 +117,7 @@ def check(s,base):
         resolution=struct.unpack_from(">II",image.read(24),16)
     if resolution!=(1920,1080):
         raise ValueError("Resolución inesperada")
-    return dict(expected_m=expected,readback_m=dims,errors_mm={k:compare(expected,v) for k,v in dims.items()},
+    return dict(**(footprint_error(s.building,base/"plan-out/planta.dxf") if s.building.outline else {}),
+        expected_m=expected,readback_m=dims,errors_mm={k:compare(expected,v) for k,v in dims.items()},
         web_bytes=web.stat().st_size,glb_errors=report["issues"]["numErrors"],warnings=report["issues"]["numWarnings"],
         resolution=resolution,scope="XY geométricas. Altura rotulada en DXF/PDF. No certifica elementos individuales.")

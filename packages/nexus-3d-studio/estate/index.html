@@ -1,0 +1,74 @@
+<!doctype html><html lang="es-MX"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ec"><title>Estudio del conjunto</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142e30;background:#f6f4ed;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,p,figure{margin:0}h1,h2{font:normal 38px/.99 Georgia,serif;letter-spacing:-1.6px}h2{font-size:36px}
+header,.row,.brand,nav,footer,.summary,.controls,.inv{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{padding:16px 3vw;background:#fffdf7;border-bottom:1px solid #162e3222}
+.brand{text-align:left;gap:13px}.mark{width:45px;height:45px}
+small,.kicker{display:block;font:570 10px/1.4 system-ui,sans-serif;letter-spacing:1.55px;text-transform:uppercase;color:#596a62}
+.kicker{margin:0 0 9px;color:#97622c}
+button,a,input,select{font:inherit;color:inherit;border:1px solid #b6beb4;border-radius:10px;padding:10px 15px;background:transparent;min-height:43px}
+button,a{cursor:pointer;touch-action:manipulation;white-space:nowrap;text-decoration:none;text-align:center;font-weight:550;font-size:14px}
+button:active{transform:scale(.97)}button:focus-visible,a:focus-visible{outline:3px solid #c56c43;outline-offset:3px}
+button:disabled{opacity:.6;cursor:wait}.cta,button[aria-pressed=true]{color:#fcfcf7;background:#193d3c;border-color:#193d3c}
+main{max-width:1800px;margin:auto;padding:25px 3vw 18px;display:grid;grid-template-columns:minmax(0,1.95fr) minmax(340px,1fr);gap:2.5vw;align-items:start}
+#media{margin-top:17px;overflow:hidden;isolation:isolate;background:#e9eae2;border-radius:15px}
+figure{container-type:inline-size;width:100%;position:relative;aspect-ratio:16/9}
+figure img,canvas,.plan{display:block;width:100%;height:100%;object-fit:cover}
+canvas{touch-action:none;background:linear-gradient(#c8dadd,#f6f1db)}
+img.depth{filter:sepia(.25)}
+nav{gap:4px;justify-content:start}nav button{border:0;padding:10px 16px}nav button:not([aria-pressed=true]):hover{background:#eae9e2}
+.pin{position:absolute;transform:translate(-50%,-100%);padding:0;min-height:0;width:34px;height:34px;border-radius:50%;background:var(--tone);color:white;border:2px solid #fffdf5;box-shadow:0 1px 12px #102c3060;font-size:14px;font-weight:650}
+.pin::after{content:'';height:var(--tail);width:1.5px;background:white;position:absolute;left:50%;top:100%}
+.pin[aria-pressed=true],.pin:active{background:#fffdf6;color:#122e2e;border-color:#e48a3b;outline:2px solid #e48a3b;transform:translate(-50%,-100%);z-index:1}
+#center{position:absolute;bottom:12px;right:12px;background:#fffdf7}
+#hint{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;padding:12px 15px;background:#163b3b;color:#fdfdf9}
+aside{padding:25px;border-radius:18px;background:#fffdf8;box-shadow:0 15px 45px #12312a0a}
+.legend{display:flex;gap:16px;font-size:13px;margin:15px 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--tone);margin-right:5px}
+.disponible{--tone:#177259}.apartado{--tone:#a3601d}.vendido{--tone:#8c4a46}
+.tabs{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.tabs button{padding:4px 0;font-size:15px;position:relative;border-radius:8px;border:1px solid #dbded4}
+.tabs button::after{content:'';display:block;height:3px;width:15px;background:var(--tone);margin:3px auto 0;border-radius:3px}
+.tabs button[aria-pressed=true]::after{background:#f4ca90}
+.unit{padding:24px 0 12px;border-top:1px solid #dedfd7;margin-top:22px}
+.pill{color:var(--tone);font-size:13px;font-weight:600;text-transform:capitalize}
+.price{display:block;font:normal 25px Georgia,serif;margin:13px 0 0}
+.summary{margin-top:20px;padding:16px 0;border-block:1px solid #dedfd7}
+.summary small{font-size:10px;letter-spacing:.85px;margin-bottom:5px}
+.summary strong{font-size:18px;font-weight:530;letter-spacing:-.6px}
+.muted{color:#52625f;font-size:13px;margin:10px 0}
+.controls{margin-top:16px;gap:7px}.controls>*{flex:1}
+#editor{margin-top:12px;border-top:1px solid #d9ded4;padding-top:18px}
+label{display:block;font-size:13px;font-weight:550;margin:8px 0}select,input{display:block;margin:5px 0;width:100%;background:#fff;font-size:16px}
+#editor button{width:100%;margin-top:6px}
+details{border-top:1px solid #cccdc5;margin-top:20px;padding:12px 0;font-size:14px}
+summary{cursor:pointer;font-weight:550;padding:6px 0}
+details p{margin:8px 0}details button{margin:5px 5px 0 0}
+.alert{background:#f8ecd8;color:#814119;border-radius:8px;padding:12px;font-size:13px;margin:12px 0}
+#alert{color:#9d3825}
+footer{padding:16px 3vw 22px;color:#586862;font-size:12px;border-top:1px solid #d4d7ce}
+[hidden]{display:none!important}
+@media(max-width:960px){
+header{padding:13px 4vw}h1{font-size:31px}.brand{gap:9px}.mark{width:36px;height:36px}
+main{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0 0 15px}main>section{display:contents}#info{order:2}nav{margin:7px 3vw;justify-content:space-between;gap:1px}nav button{padding:9px 12px}
+#media{border-radius:0;margin:0}aside{border-radius:0;padding:18px 5vw 20px}#hint{font-size:12px;padding:10px 4vw}
+.legend{justify-content:space-between;margin:9px 0 12px;gap:4px;font-size:12px}
+.unit{margin-top:15px;padding:15px 0 0}.summary{padding:12px 0;margin-top:15px}
+h2{font-size:31px}.price{font-size:23px;margin-top:7px}.summary strong{font-size:17px}.tabs{gap:4px}
+#info{padding:0 5vw}footer{padding:12px 5vw}
+}
+@media(max-width:650px){
+.pin{width:27px;height:27px;font-size:12px}
+.brand small{letter-spacing:1.15px;font-size:9px}
+header button{padding:9px 11px}.controls>*{padding:10px 6px}footer{display:grid;gap:3px}
+}
+@media(max-width:369px){.mark{display:none}.summary strong{font-size:15px}nav button{padding:6px 8px}.legend{font-size:11px}.pin{width:23px;height:23px}}
+@media print{
+@page{size:A4;margin:15mm}header button,nav,#info,.tabs,.controls,#editor,.legend,#hint,details,canvas,.pin:not([aria-pressed=true]),#center{display:none!important}
+*{box-shadow:none!important;print-color-adjust:exact}main{display:block;padding:10px 0}figure{max-height:101mm}aside{padding:15px 0}footer{display:grid;gap:3px}
+}
+</style></head>
+<body><div id="root"></div><script>window.SCANS=__SCANS__;window.INITIAL=__TEMPLATE__</script></body></html>

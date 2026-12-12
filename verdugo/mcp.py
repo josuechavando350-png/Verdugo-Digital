@@ -17,6 +17,8 @@ SUPPORTED = (VERSION, '2025-06-18')
 OBJ = {'type': 'object'}
 BOOL = {'type': 'boolean', 'default': False}
 TOOLS = [
+ ('verdugo_3d_preview','Read-only Spanish architectural brief. Example: Edificio en U de 23 x 12 m con 4 niveles. Returns dimensions only, no job or files.',
+  {'request': {'type':'string','minLength':1,'maxLength':140}}, ['request'], True),
  ('verdugo_closed_loop_status','Read-only closed-loop attribution, paid sales and reconciliation status. No uploads, exports or matching.', {'params': OBJ}, [], True),
  ('verdugo_ads_report', 'Read-only local advertising aggregates. Platform conversions are not paid clients; no imports or subscription changes.',
   {'params': OBJ}, [], True),
@@ -86,6 +88,9 @@ def invoke(engine, name, args):
     if not spec: raise VerdugoError('Unknown tool')
     fields(args, spec[3], set(spec[2])-set(spec[3]),
            max_bytes=workflow.MAX_MANIFEST_BYTES if name in ('verdugo_product_run', 'verdugo_workflow') else 32768)
+    if name == 'verdugo_3d_preview':
+        from .studio import brief
+        return brief(args['request'])
     if name == 'verdugo_product_status': return product.overview(engine, args.get('dataset', 'real'))
     if name == 'verdugo_closed_loop_status':
         params=args.get('params',{});fields(params,(),('start_date','end_date'))

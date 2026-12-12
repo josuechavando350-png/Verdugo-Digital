@@ -1,0 +1,236 @@
+{
+  "editor": {
+    "offline": true,
+    "manual_review": true,
+    "sizes": {
+      "dxf": 25110,
+      "glb": 7763508,
+      "yaml": 980,
+      "svg": 21515,
+      "stl": 316284,
+      "png": 148668
+    },
+    "glbErrors": 0,
+    "glbWarnings": 0,
+    "errors": [],
+    "footprint_m2": 225.79199999999997,
+    "boundary_error_mm": 4.440892098500626e-13,
+    "matches_mcp_brief": true
+  },
+  "book": {
+    "dxf_max_mm": 0.0,
+    "scale": 150,
+    "dimensions": 9,
+    "pages": 10,
+    "codes": 8,
+    "step_glb_max_mm": 0.000405311585183199,
+    "depth": {
+      "model": "depth-anything/Depth-Anything-V2-Small-hf",
+      "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+      "tensors": 287,
+      "device": "cpu",
+      "scope": "Relieve 2.5D de las superficies visibles. Profundidad relativa sin escala métrica.",
+      "faces": 63747,
+      "image_size": [
+        1920,
+        1080
+      ],
+      "spearman": 0.9752297010585971,
+      "rays": 9192,
+      "reference_sha256": "7870c435c281f4dd61d563784e9488c1526aecb03db26e5badd9820d1f168276"
+    },
+    "solids": 542,
+    "published": false,
+    "qr_read_from_pdf": 8
+  },
+  "panel": {
+    "offline": true,
+    "mobile": "390x844",
+    "desktop": "1440x910",
+    "units": 8,
+    "priceEdit": true,
+    "statusEdit": true,
+    "invalidRejected": true,
+    "backupRestored": true,
+    "reloadRetained": true,
+    "errors": [],
+    "requests": [],
+    "changedPixels": 0,
+    "comparison": "reload",
+    "validation": {
+      "master.glb": {
+        "errors": 0,
+        "warnings": 0
+      },
+      "depth/relieve.glb": {
+        "errors": 0,
+        "warnings": 0
+      }
+    }
+  },
+  "cache": {
+    "offlineReload": true,
+    "serviceWorker": true,
+    "plan": true,
+    "errors": []
+  },
+  "regeneration": [
+    {
+      "footprint_m2": 229.632,
+      "boundary_error_mm": 1.25607396694702e-12,
+      "expected_m": [
+        23.0,
+        12.0,
+        13.42
+      ],
+      "readback_m": {
+        "step": [
+          23.0,
+          12.0,
+          13.42
+        ],
+        "master_glb": [
+          23.0,
+          12.0,
+          13.420000076293945
+        ],
+        "web_glb": [
+          23.0,
+          12.0,
+          13.420000076293945
+        ],
+        "dxf": [
+          23.0,
+          12.0,
+          13.42
+        ],
+        "pdf": [
+          23.000000067816842,
+          11.999999660915798,
+          13.42
+        ]
+      },
+      "errors_mm": {
+        "step": 0.0,
+        "master_glb": 7.629394538355427e-05,
+        "web_glb": 7.629394538355427e-05,
+        "dxf": 0.0,
+        "pdf": 0.0003390842024941776
+      },
+      "web_bytes": 1251328,
+      "glb_errors": 0,
+      "warnings": 6,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "scope": "XY geométricas. Altura rotulada en DXF/PDF. No certifica elementos individuales.",
+      "browser": "158.0.8127.0",
+      "device": "Chromium, 390 x 844, touch emulated",
+      "views": [
+        "hero",
+        "model",
+        "plan"
+      ],
+      "lighthouse": "13.0.1",
+      "profile": "mobile",
+      "performance": 100,
+      "lcp_ms": 1503.112,
+      "cls": 0,
+      "notes": [],
+      "stages": {
+        "check": "df309a9f885ec5f327fc45a073d8f906b0f167eab6a9fd051eb509d6863e33f3",
+        "model": "09e35f52e406d6c9521e4ecccbce0d80f7500f75a66cbf3d31d381d6109956ad",
+        "plan-out": "6487ee9ebdc6e7c96d7a9c4b8138992403d4881888665b3907822a01ca865b5d",
+        "render": "6a4e46965b13947beae053542d86e739f9f3cfe0a3aad473e2ceabaadc84bb4c",
+        "scene": "9f5744fdfd8b467419e37107bf77a368d6e53cee473ee5d840a3d3b74347e608",
+        "sheet": "1d5e864a8c9c3933430d71dc62b42d547fbfa5e706c6512822d79c8b2577d785",
+        "web": "49e221e2d536b5853851d176204bbf7f2414433d33bd5cb9381248feb43bb694"
+      }
+    },
+    {
+      "footprint_m2": 225.79199999999997,
+      "boundary_error_mm": 4.440892098500626e-13,
+      "expected_m": [
+        24.0,
+        12.0,
+        13.42
+      ],
+      "readback_m": {
+        "step": [
+          24.0,
+          12.0,
+          13.42
+        ],
+        "master_glb": [
+          24.0,
+          12.0,
+          13.420000076293945
+        ],
+        "web_glb": [
+          24.0,
+          12.0,
+          13.420000076293945
+        ],
+        "dxf": [
+          24.0,
+          12.0,
+          13.42
+        ],
+        "pdf": [
+          23.999999321831595,
+          11.999999660915798,
+          13.42
+        ]
+      },
+      "errors_mm": {
+        "step": 0.0,
+        "master_glb": 7.629394538355427e-05,
+        "web_glb": 7.629394538355427e-05,
+        "dxf": 0.0,
+        "pdf": 0.0006781684049883552
+      },
+      "web_bytes": 1124948,
+      "glb_errors": 0,
+      "warnings": 6,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "scope": "XY geométricas. Altura rotulada en DXF/PDF. No certifica elementos individuales.",
+      "browser": "158.0.8127.0",
+      "device": "Chromium, 390 x 844, touch emulated",
+      "views": [
+        "hero",
+        "model",
+        "plan"
+      ],
+      "lighthouse": "13.0.1",
+      "profile": "mobile",
+      "performance": 100,
+      "lcp_ms": 1506.704,
+      "cls": 0,
+      "notes": [],
+      "stages": {
+        "check": "b76dbaa14bf09698595abd6b1c56f15ec42ccfe6ff00dec9ed332ea4001e1031",
+        "model": "819e468e0b867915fcf9368ab7a55216bcbfd221ff0a2c3b867e9c4f47fd470b",
+        "plan-out": "83c4cbf5ef1286488a3030fdcab9480de7d79a5dfef7da9112f71af3ea29d46b",
+        "render": "9c38f5a5746710c0bcf49111a8c7d94e0fa243398f7ec8ee757e9e415a05c282",
+        "scene": "d9c46b9f3056fefc30bab3f7f135c1db71deaa2beb1557388bbedbdb88567f2d",
+        "sheet": "11f80ae026b9b46ae747d02f13972b3c3674ff4d51ddb849f389072567f5ac6b",
+        "web": "311b59cb2f5804b195542f4828b351cbdbf49d05896ebc7d77979d8d65dd467e"
+      }
+    }
+  ],
+  "reference": "Synthetic render with depth reference from Blender. No site measurements.",
+  "project_hashes": {
+    "master.glb": "b0e7a17efc844e39ac634a89dde10c005a1c185d77bb92c96fe8f2fb52dfc52c",
+    "master.step": "53e4e7733d2d09ba1934e6054fa9817db2450b991e95ba99bb90a48d378fd19f",
+    "coast.png": "0f002985e3a84a195a5cbf5f7c01af8e3411d2e79e029b043fd5c269e462b899",
+    "depth/relieve.glb": "83bcde4bfbfd2a2b629170d53bd10a1926994f0776e57ea8a86ff911bff88ede",
+    "fichas.pdf": "e75fbf3d6cb320cd4dd314184e7f9e1aa2436c6793950455a4fe869962e00c70",
+    "conjunto.dxf": "566d891027b8074971a738a67d3c9ebc44a92451d2e40ff31ff7bdfe18773992",
+    "planta.pdf": "0347fc3798f3951e665ad121afb598bdbd8f515caf6e685150a073e36b434cd6",
+    "panel.html": "64205ac1eaaceb2e901b72fdd900159896943af015874070e545c8aec450af4a"
+  }
+}
