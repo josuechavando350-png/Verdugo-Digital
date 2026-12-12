@@ -3,9 +3,18 @@ name = "nexus-3d-studio"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
- "cadquery==2.7.0", "ezdxf==1.4.5", "pydantic==2.13.4", "typer==0.20.0",
- "numpy==2.3.5", "pvlib==0.13.1", "pypdfium2==5.13.0","matplotlib==3.10.8",
+ "cadquery==2.7.0",
+ "ezdxf==1.4.5",
+ "pydantic==2.13.4",
+ "typer==0.20.0",
+ "numpy==2.3.5",
+ "pvlib==0.13.1",
+ "pypdfium2==5.13.0",
+ "matplotlib==3.10.8",
  "qrcode==8.2",
+ "ifcopenshell==0.9.0.post1",
+ "scipy==1.18.1",
+ "shapely==2.2.0",
 ]
 [tool.uv]
 package = false

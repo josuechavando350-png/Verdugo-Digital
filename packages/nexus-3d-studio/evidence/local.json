@@ -1,0 +1,58 @@
+{
+  "review": {
+    "dimensions_m": {
+      "pdf": [
+        21.599999389648435,
+        10.799999694824217,
+        13.42
+      ],
+      "dxf": [
+        21.6,
+        10.8,
+        13.42
+      ]
+    },
+    "errors_mm": {
+      "pdf": 0.0006103515666211479,
+      "dxf": 0.0
+    },
+    "synthetic_decision": true
+  },
+  "video": {
+    "width": 960,
+    "height": 540,
+    "avg_frame_rate": "24/1",
+    "duration": "4.000000",
+    "nb_frames": "96",
+    "unique_decoded_frames": 96,
+    "seconds": 935.258
+  },
+  "mobile_video": {
+    "browser": "158.0.8127.0",
+    "device": "Chromium, 390 x 844, touch emulated",
+    "views": [
+      "hero",
+      "model",
+      "plan"
+    ],
+    "lighthouse": "13.0.1",
+    "profile": "mobile",
+    "performance": 98,
+    "lcp_ms": 1808.406,
+    "cls": 0.07620710401207989,
+    "notes": []
+  },
+  "sha256": {
+    "revision-verificada/confirmado/096b2ff05e5189d36e7f36250b4d547cecb3796382cefeab681961aba84b5f66.yaml": "b453fecee23ef4effa06945707e1b26819c566a06d31c14a3b551ee98dfea155",
+    "revision-verificada/plan-in/propuesta.json": "79c121589324d84a27bb72dcc2d4dbfbf5ae25ee53259aee490976b77bd9b168",
+    "costa-demo/plan-out/planta.pdf": "0162614dee025aea3bb8634076aad8d3333966e167e47683f33d45e19c89c065",
+    "costa-demo/video/recorrido.mp4": "d83ee1a83e92f50738a4c42015b2f979f16d2ce64ef0407d7185ee06a2f6222b",
+    "revision-verificada/plan-in/revisar.html": "c4d8135ee3d8df78ec8f5b131ee967c08367299d674765e6099fabf77ffc1877",
+    "revision-verificada/plan-out/planta.pdf": "0162614dee025aea3bb8634076aad8d3333966e167e47683f33d45e19c89c065",
+    "revision-verificada/plan-out/planta.dxf": "cbd26f8f17ac49e4ebc791924e6b747ecb7c1214f282281b28c2223b8af2fff9",
+    "review-test/revision.png": "b1ecd19571d9d31d357d31fedb23800ffe1b2ebf13f2b797cadb076fe6fc9ff1",
+    "tour-qa/mobile.png": "97d53013fa81828bc6234bf851d945292ba0542324edb90442121acb20001a53",
+    "tour-qa/model.png": "20e2196cb1863eaf4743544dfd14ef9430348dad526fa930d931bf697e04b968",
+    "Casa-Marea-3D.html": "c85bc7b67c263e16d9452f7ca1becead48c70526a643133ac035385aed9148d7"
+  }
+}

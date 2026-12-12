@@ -1,6 +1,6 @@
 # Componentes utilizados en la prueba interna
 
-Los dos inventarios describen candidatos. Los componentes directos de esta prueba se enumeran a continuación. Las versiones resueltas, los artefactos de instalación y sus huellas están en [uv.lock](uv.lock) y [package-lock.json](package-lock.json). No se descargan modelos generativos. Los archivos de Autodesk, cuentas, MCP, servicios y pesos de IA generativa permanecen fuera de esta prueba.
+Los dos inventarios describen candidatos. Los componentes directos de esta prueba se enumeran a continuación. Las versiones resueltas, los artefactos de instalación y sus huellas están en [uv.lock](uv.lock) y [package-lock.json](package-lock.json). No se descargan modelos generativos. Las cuentas, MCP, servicios externos y pesos de IA generativa permanecen fuera de esta prueba.
 
 | Proyecto | Versión de referencia | Licencia del componente | Tipo y alcance |
 |---|---|---|---|
@@ -30,6 +30,21 @@ Los dos inventarios describen candidatos. Los componentes directos de esta prueb
 | Vite | 7.3.1 | [MIT y avisos](https://github.com/vitejs/vite/blob/v7.3.1/LICENSE) | Compilación |
 | Playwright | 1.60.0 | [Apache-2.0](https://github.com/microsoft/playwright/blob/v1.60.0/LICENSE) | Prueba |
 | Lighthouse | 13.0.1 | [Apache-2.0](https://github.com/GoogleChrome/lighthouse/blob/v13.0.1/LICENSE) | Prueba |
+| IfcOpenShell Python | 0.9.0.post1 | [LGPL-3.0-or-later](https://pypi.org/project/ifcopenshell/0.9.0.post1/) · [texto](https://www.gnu.org/licenses/lgpl-3.0.html) | Biblioteca Python sin cambios. Licencia de la rueda en METADATA y cabecera de ifcopenshell/__init__.py. Se excluyen las otras aplicaciones del monorepositorio |
+| Shapely | 2.2.0 | [BSD-3](https://github.com/shapely/shapely/blob/2.2.0/LICENSE.txt) | Código geométrico local |
+| GEOS | 3.14.1 | [LGPL-2.1](https://github.com/libgeos/geos/blob/3.14.1/COPYING) | Biblioteca sin cambios incluida por Shapely, aviso LICENSE_GEOS |
+| SciPy | 1.18.1 | [BSD-3 y avisos](https://github.com/scipy/scipy/blob/v1.18.1/LICENSE.txt) | Componentes conexos del escaneo |
+| LibreDWG | 0.15 | [GPL-3.0](https://github.com/LibreDWG/libredwg/blob/0.15/COPYING) | Solo ejecutables externos dwg2dxf y dxf2dwg. El segundo es para pruebas |
+| FFmpeg y ffprobe | 7.1.6-0+deb13u1 | [GPL-2.0+ y avisos de Debian](https://sources.debian.org/src/ffmpeg/7%3A7.1.6-0%2Bdeb13u1/debian/copyright/) | Solo CLI externo de Debian, incluye codificación mediante libx264. Ningún ejecutable en la salida |
+| Basis Universal | c9891ef68870d5e9e46b4ba73a9d7be960e2a019 | [Apache-2.0](https://github.com/BinomialLLC/basis_universal/blob/c9891ef68870d5e9e46b4ba73a9d7be960e2a019/LICENSE) | Codificador WASM de KTX2 interno, fijado en encoder.json. El transcodificador web es el incluido en Three r187 |
+| detect-gpu | 5.0.70 | [MIT](https://unpkg.com/detect-gpu@5.0.70/LICENSE) | Clasificación con datos locales |
+| webgl-constants | 1.1.1 | [MIT](https://unpkg.com/webgl-constants@1.1.1/LICENSE) | Dependencia del visor |
+| Lenis | 1.3.30 | [MIT](https://unpkg.com/lenis@1.3.30/LICENSE) | Control del recorrido |
+| ktx-parse | 1.1.0 | [MIT](https://unpkg.com/ktx-parse@1.1.0/LICENSE) | Aviso de la biblioteca de lectura, vendorizada también por Three r187 |
+
+Se descartó el paquete binario KTX-Software 4.4.2 tras identificar la [excepción para etcdec](https://github.com/KhronosGroup/KTX-Software/blob/v4.4.2/LICENSE.md). La versión final genera los mapas directamente con Basis Universal. No se distribuye ni se necesita el binario de Khronos. Los programas GPL se invocan en procesos separados. Los avisos de código del visor se conservan en NOTICES.txt y en el HTML autónomo.
+
+El archivo de fuentes de LibreDWG 0.15 utilizado para compilar los dos ejecutables tiene SHA-256 `fa24ad4798fcb68ac3432bc6658f037a58d094bde764fa2ca32d86a25266b48d`. El código del estudio no lo empaqueta. Los únicos datos del escaneo utilizados son píxeles de entrada y una escala opcional. No se incorporó ningún modelo OCR.
 
 Los 13 mapas e iluminación de Poly Haven son recursos [CC0](https://polyhaven.com/license) fijados por SHA-256 y URL directa en [assets.json](assets.json). Se almacenan fuera de Git. Solo los productos derivados se entregan con la demostración.
 

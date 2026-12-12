@@ -7,11 +7,11 @@ import assert from 'node:assert/strict'
 import lighthouse from 'lighthouse'
 
 const [site, folder] = process.argv.slice(2)
-const types={'.html':'text/html','.js':'application/javascript','.jpg':'image/jpeg',
+const types={'.html':'text/html','.js':'application/javascript','.wasm':'application/wasm','.mp4':'video/mp4','.jpg':'image/jpeg',
  '.png':'image/png','.glb':'model/gltf-binary','.txt':'text/plain'}
 const server=createServer(async (req,res)=>{
   const filename=req.url==='/'?'index.html':req.url.slice(1)
-  if(!/^(assets\/)?[\w-]+\.(html|js|jpg|png|glb|txt)$/.test(filename)){
+  if(!/^(assets\/)?[\w-]+\.(html|js|wasm|mp4|jpg|png|glb|txt)$/.test(filename)){
     res.writeHead(404);res.end();return
   }
   try{
@@ -41,6 +41,9 @@ try{
  await page.screenshot({path:dest('mobile.png'),fullPage:true})
  await page.locator('[data-tab="model"]').tap()
  await page.waitForSelector('#model[data-ready=true]',{timeout:25000})
+ assert.equal(await page.locator('#model').getAttribute('data-textures'),'3')
+ assert.equal(await page.locator('#model').getAttribute('data-camera'),'2')
+ await page.locator('#tour').fill('62')
  await page.screenshot({path:dest('model.png'),fullPage:true})
  await page.locator('#reset').tap()
  await page.locator('[data-tab="plan"]').tap()

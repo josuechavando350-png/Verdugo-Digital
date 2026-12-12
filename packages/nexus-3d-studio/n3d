@@ -11,7 +11,7 @@ from spec import read
 
 ROOT = Path(__file__).resolve().parent
 app = typer.Typer(no_args_is_help=True, add_completion=False)
-deps = {"model":[], "scene":["model"], "render":["scene"], "web":["model","scene","render","plan-out"],
+deps = {"model":[], "scene":["model"], "render":["scene"], "video":["scene"], "web":["model","scene","render","plan-out"],
         "plan-out":["model"], "sheet":["plan-out","render"],"check":["model","scene","web","plan-out","sheet","render"]}
 
 
@@ -31,11 +31,15 @@ def assets(fetch=False):
     import urllib.request
     base=ROOT/"assets"
     base.mkdir(exist_ok=True)
-    for entry in json.loads((ROOT/"assets.json").read_text()):
+    entries=json.loads((ROOT/"assets.json").read_text())
+    if fetch:
+        entries.extend(json.loads((ROOT/"encoder.json").read_text()))
+    for entry in entries:
         target=base/entry["name"]
         if fetch and not target.exists():
             url=entry["url"]
-            if not url.startswith("https://dl.polyhaven.org/file/ph-assets/"):
+            if not url.startswith(("https://dl.polyhaven.org/file/ph-assets/",
+                                   "https://raw.githubusercontent.com/BinomialLLC/basis_universal/")):
                 raise ValueError("Fuente fuera del catálogo")
             with urllib.request.urlopen(url,timeout=60) as res:
                 data=res.read(5_000_000)
@@ -56,12 +60,16 @@ def run(name,source,done):
     source=source.resolve()
     s=read(source)
     base=ROOT/"out"/s.project
+    deps["web"]=["model","scene","render","plan-out"]+(["video"] if "video" in s.outputs else [])
+    deps["check"]=["model","scene","web","plan-out","sheet","render"]+(["video"] if "video" in s.outputs else [])
     if name in done:
         return
     if name=="check":
         for stage_name in deps["check"]:
             folder=base/stage_name
             manifest=json.loads((folder/"manifest.json").read_bytes())
+            if manifest["stage"]!=stage_name or set(manifest["inputs"])!=set(deps[stage_name]) or not manifest["sha256"]:
+                raise ValueError("Manifiesto incompleto")
             if manifest["scene_sha256"]!=digest(source):
                 raise ValueError("Escena modificada. Regenerar entregas")
             for file,sha in manifest["sha256"].items():
@@ -102,6 +110,10 @@ def run(name,source,done):
             assets()
             execute("blender","--background","--disable-autoexec",base/"scene/studio.blend","-t","8",
                     "--python-exit-code","1","-P","film.py","--",out)
+        elif name=="video":
+            from travel import render_clip
+            assets()
+            meta=render_clip(base,out)
         elif name=="web":
             execute("node","web.mjs",source,base,out)
         elif name=="plan-out":
@@ -123,7 +135,7 @@ def run(name,source,done):
         if not files:
             raise ValueError("Etapa sin resultados")
         write(out/"manifest.json",dict(stage=name,project=s.project,scene_sha256=initial,inputs=inputs,
-              toolchain={p:digest(ROOT/p) for p in ("uv.lock","package-lock.json","assets.json","THIRD_PARTY.md")},
+              toolchain={p:digest(ROOT/p) for p in ("uv.lock","package-lock.json","assets.json","encoder.json","THIRD_PARTY.md")},
               licenses="THIRD_PARTY.md",versions={p:version(p) for p in ["cadquery","ezdxf","pydantic","typer","pvlib"]},
               utc=datetime.now(timezone.utc).isoformat(),seconds=round(monotonic()-start,3),sha256=files,result=meta))
         dest=base/name
@@ -149,8 +161,46 @@ def build_all(scene:Path=typer.Argument(Path("scene.yaml"),exists=True,dir_okay=
     s=read(scene)
     done=set()
     for name in deps:
-        if name in s.outputs or (name=="check" and set(s.outputs)==set(deps)-{"check"}):
+        if name in s.outputs or (name=="check" and set(s.outputs)>=(set(deps)-{"check","video"})):
             run(name,scene,done)
+
+
+def directory(project):
+    import re
+    if not re.fullmatch(r"[a-z][a-z0-9-]{0,47}",project):
+        raise typer.BadParameter("Identificador de proyecto inválido")
+    dest=ROOT/"out"/project
+    if dest.is_symlink() or dest.parent.is_symlink():
+        raise typer.BadParameter("Destino externo")
+    return dest
+
+
+@app.command("plan-in")
+def import_plan(source:Path=typer.Argument(...,exists=True,dir_okay=False),
+                project:str=typer.Option(...),page:int=1,scale:int|None=None):
+    """Generar una propuesta de revisión local. Nunca crea planos técnicos."""
+    from intake import prepare
+    print(prepare(source,directory(project),page,scale)/"revisar.html")
+
+
+@app.command("confirm-plan")
+def confirm_plan(source:Path=typer.Argument(...,exists=True,dir_okay=False),
+                 decision:Path=typer.Argument(...,exists=True,dir_okay=False),
+                 project:str=typer.Option(...),template:Path=Path("scene.yaml")):
+    """Validar dos medidas introducidas a mano y conservar su procedencia."""
+    from intake import confirm
+    print(confirm(source,decision,directory(project),template))
+
+
+@app.command("capture")
+def check_capture(source:Path=typer.Argument(...,exists=True,dir_okay=False),
+                  project:str=typer.Option(...),distance:float|None=None):
+    """Revisar localmente dos minutos de video. No sube ni reconstruye el lugar."""
+    from capture import inspect_capture
+    report=inspect_capture(source,directory(project),distance)
+    print(json.dumps(report,ensure_ascii=False,indent=2))
+    if report["reasons"]:
+        raise typer.Exit(2)
 
 
 if __name__=="__main__":

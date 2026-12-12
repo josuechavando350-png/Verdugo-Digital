@@ -25,6 +25,18 @@ dt{color:#5e645c}dd{margin:7px 0;font:normal clamp(20px,3vw,31px) Georgia,serif}
 footer{border-top:1px solid #d0d0c6;padding:16px 0;letter-spacing:.05em;line-height:1.5}
 a{font-weight:bold;text-underline-offset:4px;white-space:nowrap;padding:10px 0}#note{color:#52625d;font-size:14px;line-height:1.4;min-height:1.5em;margin:12px 0}
 @media(max-width:690px){body{padding:0 16px 18px}header{padding:20px 0}header,.meta{font-size:10px}section{align-items:start;flex-direction:column;gap:17px;margin:23px 0 14px}nav{width:100%}nav button{flex:1;padding:8px 5px}figure{aspect-ratio:1.19}#hero{object-position:46% 50%}dl{grid-template-columns:1fr 1fr;gap:14px}dd{font-size:24px}footer{font-size:10px}#note{min-height:2.8em}}
+
+#guide{display:flex;align-items:center;gap:16px;font-size:13px;margin-top:14px}
+input[type=range]{width:100%;height:32px;accent-color:#95401c}
+#tour{flex:1}
+video{width:100%;display:block;background:#192928;aspect-ratio:16/9}
+#clip{margin:0 0 18px}
+@media(prefers-reduced-motion:no-preference) and (min-height:540px){
+#clip{min-height:164vh} #clip section{position:sticky;top:8vh}
+#clip video{max-height:60vh;object-fit:contain}
+}
+#clip h2{font:normal 30px Georgia,serif;margin:8px 0 12px}
+#clip p{font-size:14px;color:#52625d}
 </style>
 </head>
 <body>
@@ -42,8 +54,14 @@ a{font-weight:bold;text-underline-offset:4px;white-space:nowrap;padding:10px 0}#
 <img id="plan" hidden alt="Planta acotada de la envolvente">
 <div id="msg" role="status"></div><button hidden id="reset">Centrar</button>
 </figure>
+<label hidden id="guide" for="tour">Cámara<input id="tour" type="range" min="0" max="100" value="0"></label>
 <p id="note" aria-live="polite">Vista de ambientación con terraza y alberca frente al mar.</p>
 <dl><div><dt>Niveles</dt><dd>_LEVELS_</dd></div><div><dt>Frente</dt><dd>_WIDTH_ m</dd></div><div><dt>Fondo</dt><dd>_DEPTH_ m</dd></div><div><dt>Altura</dt><dd>_HEIGHT_ m</dd></div></dl>
+<div id="clip" hidden><section>
+<h2>Recorrido</h2><video muted playsinline controls preload="none" poster="./cover.jpg"></video>
+<p>Desplázate o usa la barra para recorrer la fachada.</p>
+<input id="seek" aria-label="Recorrer la fachada" type="range" min="0" max="95" value="0">
+</section></div>
 </main>
 <footer><span>Proyecto ficticio<br>Sin validez constructiva</span><a id="download" href="./building.glb" download="Casa-Marea.glb">Descargar GLB ↓</a></footer>
 <script type="module" src="./main.ts"></script>

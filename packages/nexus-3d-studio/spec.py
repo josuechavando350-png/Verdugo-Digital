@@ -57,7 +57,30 @@ class Materials(Strict):
     rock: Literal["rocky_terrain_02"]
 
 
+class Review(Strict):
+    source_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    proposal_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    polygon: int = Field(gt=0)
+    width: float
+    depth: float
+    confirmed: bool
+
+    @model_validator(mode="after")
+    def approval(self):
+        if not self.confirmed:
+            raise ValueError("Falta confirmación explícita")
+        return self
+
+
 class Scene(Strict):
+    review: Review | None = None
+
+    @model_validator(mode="after")
+    def approval(self):
+        if self.review and (self.review.width, self.review.depth) != (self.building.width, self.building.depth):
+            raise ValueError("Las cotas cambiaron. Se requiere otra revisión")
+        return self
+
     project: str = Field(pattern=r"^[a-z][a-z0-9-]{0,47}$")
     units: Literal["m"]
     site: Site
@@ -66,7 +89,7 @@ class Scene(Strict):
     materials: Materials
     sky: Literal["kloofendal_48d_partly_cloudy_puresky"]
     palms: int = Field(ge=0, le=5)
-    outputs: list[Literal["model", "scene", "render", "web", "plan-out", "sheet"]] = Field(min_length=1)
+    outputs: list[Literal["model", "scene", "render", "video", "web", "plan-out", "sheet"]] = Field(min_length=1)
 
 
 def read(path=Path("scene.yaml")):

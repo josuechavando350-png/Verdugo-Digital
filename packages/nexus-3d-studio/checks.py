@@ -15,7 +15,7 @@ def glb_dims(path):
     if (magic,v,length,tag)!=(b"glTF",2,len(raw),b"JSON"):
         raise ValueError("Cabecera GLB incorrecta")
     doc=json.loads(raw[20:20+n])
-    if any(set(node)&{"translation","rotation","matrix","scale","children"} for node in doc["nodes"]):
+    if any(set(node)&{"translation","rotation","matrix","scale","children"} for node in doc["nodes"] if not ("camera" in node and "mesh" not in node and "children" not in node)):
         raise ValueError("El perfil métrico exige nodos en coordenadas globales")
     pts=[]
     for m in doc["meshes"]:

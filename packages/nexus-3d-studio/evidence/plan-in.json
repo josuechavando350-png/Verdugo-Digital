@@ -1,0 +1,62 @@
+[
+  {
+    "name": "base.dxf",
+    "format": "dxf",
+    "source_sha256": "109ed796628f933e7d154372328941e487699a66873ed4d933f3e18f1b1d437c",
+    "proposal_sha256": "e1efbc4b767c389a486c99bf962439b020cb05378a297adfd8ad2815c348ae25",
+    "size_m": [
+      21.6,
+      10.8
+    ],
+    "status": "inferida",
+    "calibration": "INSUNITS 6"
+  },
+  {
+    "name": "base.dwg",
+    "format": "dwg",
+    "source_sha256": "b7845cb50525b99e6283a7d3bba910de1c9c4678fb567e3dc6e708a5e2aa2d87",
+    "proposal_sha256": "9e30b727f642ef56e2d3a4696d4fba7ea31d9ee6d7c988b5307e7ebcb0f9cacf",
+    "size_m": [
+      21.6,
+      10.8
+    ],
+    "status": "inferida",
+    "calibration": "INSUNITS 6"
+  },
+  {
+    "name": "base.ifc",
+    "format": "ifc",
+    "source_sha256": "d626077b2f9e61ce96eb35105b430389ec4f217003c3f6fd99a362d646b205d0",
+    "proposal_sha256": "11910b6b20e1f51e3a534e004c08bc1fa393646caa7ce81ce5e408f7f31d090d",
+    "size_m": [
+      21.6,
+      10.8
+    ],
+    "status": "inferida",
+    "calibration": "IfcOpenShell · proyección en metros"
+  },
+  {
+    "name": "base.pdf",
+    "format": "pdf-vectorial",
+    "source_sha256": "12a05e3a3018ce509fe14a34ea9a12ff3a5fc072c131cd27c0617f716e3f0f7b",
+    "proposal_sha256": "363af3f6835f7f6f5aec112f9854637d72dded840e2f29df538f1438a73a4a55",
+    "size_m": [
+      21.600001,
+      10.8
+    ],
+    "status": "inferida",
+    "calibration": "escala leída 1:100"
+  },
+  {
+    "name": "scan.pdf",
+    "format": "pdf-raster",
+    "source_sha256": "94044ef88436c861b4db2f18d86d2d6ecf71cd7b4831e9e19d071d09fbd5d936",
+    "proposal_sha256": "7088a622396c7b4ffa5a1a61e85fd8619755565e6e89f67a75fb02ef9ab7aa9e",
+    "size_m": [
+      21.626732,
+      10.832123
+    ],
+    "status": "inferida",
+    "calibration": "escala declarada 1:100"
+  }
+]

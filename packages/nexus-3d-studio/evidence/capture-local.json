@@ -1,0 +1,90 @@
+[
+  {
+    "synthetic": "breve",
+    "stage": "capture-preflight",
+    "source_sha256": "66b09cf2f7e1e221441d711f24a0335e7e8890355f830d644ca19c6b3a663a67",
+    "duration_s": 8.0,
+    "width": 128,
+    "height": 72,
+    "codec": "h264",
+    "distance_m": null,
+    "frames_sampled": 16,
+    "sample_hz": 2,
+    "near_static_fraction": 0.0,
+    "large_changes_s": [],
+    "status": "incompleto",
+    "reasons": [
+      "Falta una toma continua de dos minutos",
+      "Falta la distancia medida entre dos puntos visibles",
+      "Muestras insuficientes tras la decodificación"
+    ],
+    "overlap": "sin medir",
+    "scale": "sin aplicar",
+    "reconstructed": false,
+    "uploaded": false
+  },
+  {
+    "synthetic": "fijo",
+    "stage": "capture-preflight",
+    "source_sha256": "3c8b9c1f188edeb2e27da105fce093f6771e152f204b6b39716c3ac4502aac91",
+    "duration_s": 120.0,
+    "width": 128,
+    "height": 72,
+    "codec": "h264",
+    "distance_m": 2.0,
+    "frames_sampled": 240,
+    "sample_hz": 2,
+    "near_static_fraction": 1.0,
+    "large_changes_s": [],
+    "status": "incompleto",
+    "reasons": [
+      "Predominan cuadros casi inmóviles"
+    ],
+    "overlap": "sin medir",
+    "scale": "sin aplicar",
+    "reconstructed": false,
+    "uploaded": false
+  },
+  {
+    "synthetic": "sin-escala",
+    "stage": "capture-preflight",
+    "source_sha256": "8a540eb1efaaae92326839de7b33c2757ef4f9573a578536952cbbac3eb65792",
+    "duration_s": 120.0,
+    "width": 128,
+    "height": 72,
+    "codec": "h264",
+    "distance_m": null,
+    "frames_sampled": 240,
+    "sample_hz": 2,
+    "near_static_fraction": 0.0,
+    "large_changes_s": [],
+    "status": "incompleto",
+    "reasons": [
+      "Falta la distancia medida entre dos puntos visibles"
+    ],
+    "overlap": "sin medir",
+    "scale": "sin aplicar",
+    "reconstructed": false,
+    "uploaded": false
+  },
+  {
+    "synthetic": "movimiento",
+    "stage": "capture-preflight",
+    "source_sha256": "8a540eb1efaaae92326839de7b33c2757ef4f9573a578536952cbbac3eb65792",
+    "duration_s": 120.0,
+    "width": 128,
+    "height": 72,
+    "codec": "h264",
+    "distance_m": 2.0,
+    "frames_sampled": 240,
+    "sample_hz": 2,
+    "near_static_fraction": 0.0,
+    "large_changes_s": [],
+    "status": "requiere revisión visual",
+    "reasons": [],
+    "overlap": "sin medir",
+    "scale": "sin aplicar",
+    "reconstructed": false,
+    "uploaded": false
+  }
+]

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es-MX">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Revisión de planta · Nexus 3D Studio</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f4ee;color:#1d302e;font:16px/1.45 system-ui,sans-serif;margin:0}
+main{max-width:680px;padding:24px 5% 48px;margin:auto}header,dl,.measure{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{letter-spacing:.12em;font-size:11px;font-weight:700;border-bottom:1px solid #bcc5bd;padding-bottom:16px}
+h1{font:normal 38px/1.1 Georgia,serif;margin:24px 0 8px}p{margin:8px 0 14px;font-size:14px;color:#4c625f}
+mark{background:#ffe3c7;color:#7b3510;padding:5px 10px;border-radius:3px;letter-spacing:.03em}
+svg{width:100%;max-height:290px;background:#193531;margin-top:14px;border-radius:7px;display:block}
+polygon{stroke:#8ca99d;stroke-width:1;vector-effect:non-scaling-stroke;fill:none}
+.active{stroke:#ffac64;stroke-width:2;fill:#ffaf6618}select,input,button{font:inherit;background:white;color:inherit;border-radius:6px;border:1px solid #a1b1a9;padding:12px;width:100%}
+input[type=checkbox]{height:22px;flex:none;width:22px;accent-color:#21504a}dl{border-bottom:1px solid #bcc5bd;margin:14px 0 20px;padding-bottom:14px}dd{margin:0;font-size:22px}
+dt,label{font-size:14px}.measure label{flex:1}input{margin-top:5px;font-size:16px}
+.consent{display:flex;gap:10px;align-items:start;margin:18px 0}button{background:#183d38;color:white;font-weight:600;border:none}
+button:disabled{background:#c4cdc7;color:#435953}small{font-size:12px;display:block;margin-top:14px;word-break:break-all}
+</style>
+<main>
+<header>NEXUS / 3D STUDIO <mark>Sin confirmar</mark></header>
+<h1>Revisar planta</h1>
+<p id="source"></p>
+<select aria-label="Contorno seleccionado"></select>
+<svg viewBox="0 0 360 205" role="img" aria-label="Contornos del plano en vista superior"></svg>
+<dl><div><dt>Frente inferido</dt><dd>—</dd></div><div><dt>Fondo inferido</dt><dd>—</dd></div></dl>
+<p id="labels"></p>
+<form>
+<b>Cotas verificadas en metros</b>
+<p>Contrasta los datos con el original y escribe las medidas reales. Se usará una envolvente rectangular, sin importar muros interiores ni huecos.</p>
+<div class="measure">
+<label>Frente · 16 a 30<input required type="number" min="16" max="30" step=".001" inputmode="decimal" name="width"></label>
+<label>Fondo · 8 a 16<input required type="number" min="8" max="16" step=".001" inputmode="decimal" name="depth"></label>
+</div>
+<label class="consent"><input required type="checkbox" name="confirmed">Verifiqué ambas cotas y autorizo usarlas en la plantilla de la maqueta.</label>
+<button disabled>Descargar confirmación</button>
+<p role="status">Los datos se quedan en el dispositivo. Envía el archivo JSON junto al plano para continuar.</p>
+</form>
+<small></small>
+</main>
+<script>
+const doc=__PROPOSAL__
+const el=selector=>document.querySelector(selector)
+const form=el('form'), select=el('select'), svg=el('svg')
+el('#source').textContent=doc.format.toUpperCase()+' · '+doc.calibration+' · '+doc.polygons.length+' contornos'
+el('small').textContent='SHA-256 del original · '+doc.source_sha256
+el('#labels').textContent=doc.dimensions.length?'Cotas detectadas sin confirmar · '+doc.dimensions.slice(0,8).map(x=>x.value_m+' m').join(' / '):'Verifica la escala y las dimensiones con el plano original.'
+const all=doc.polygons.flatMap(p=>p.outline)
+const range=i=>all.reduce(([a,b],p)=>[Math.min(a,p[i]),Math.max(b,p[i])],[Infinity,-Infinity])
+const [x,X]=range(0), [y,Y]=range(1), s=Math.min(320/(X-x),170/(Y-y))
+for (const p of doc.polygons) {
+ select.add(new Option(p.id+' · '+p.label,p.id))
+ const poly=document.createElementNS('http://www.w3.org/2000/svg','polygon')
+ poly.setAttribute('points',p.outline.map(([a,b])=>[180+s*(a-(X+x)/2),102.5-s*(b-(Y+y)/2)].join(',')).join(' '))
+ svg.appendChild(poly)
+}
+function redraw(){
+ const index=select.selectedIndex
+ Array.from(svg.children).forEach((node,i)=>node.classList.toggle('active',i===index))
+ const dims=doc.polygons[index].size_m
+ document.querySelectorAll('dd').forEach((node,i)=>node.textContent=dims?dims[i].toFixed(3)+' m':'Sin escala')
+ form.reset()
+ el('button').disabled=true
+}
+select.onchange=redraw
+redraw()
+form.oninput=e=>{
+ if(e.target.name!=='confirmed') form.elements.confirmed.checked=false
+ el('button').disabled=!form.checkValidity()
+}
+form.onsubmit=event=>{
+ event.preventDefault()
+ if(!form.reportValidity()) return
+ const decision={source_sha256:doc.source_sha256,proposal_sha256:doc.proposal_sha256,
+   polygon:Number(select.value),width:form.elements.width.valueAsNumber,depth:form.elements.depth.valueAsNumber,
+   confirmed:form.elements.confirmed.checked}
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(decision,null,2)],{type:'application/json'}))
+ a.download='confirmacion.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ el('[role=status]').textContent='Confirmación preparada. Conserva el JSON y el archivo original. No se han enviado datos.'
+}
+</script>
+</html>

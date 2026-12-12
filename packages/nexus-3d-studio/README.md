@@ -11,18 +11,18 @@ Una única escena genera dos representaciones del mismo edificio. CadQuery hace 
 - [Componentes y licencias](THIRD_PARTY.md) y [mapas de Poly Haven](assets.json)
 - [Dos listas de 100 referencias](sources.csv)
 
-El campo `canonical_id` remite a la primera aparición de cada repositorio. Hay 33 coincidencias por propietario y nombre sin distinguir mayúsculas, 67 incorporaciones y 167 proyectos únicos. Mapbox Earcut y su envoltorio de Python tienen repositorios distintos. El campo `old_reference_sha` identifica la revisión documental anterior, no una dependencia instalada. Las referencias de la primera lista ausentes de la segunda quedan en reserva, salvo el filtro OIDN usado en la prueba. Las restricciones del encargo prevalecen sobre la selección inicial. No se ejecuta el inventario ni se contabiliza como integración.
+El campo `canonical_id` remite a la primera aparición de cada repositorio. Hay 33 coincidencias por propietario y nombre sin distinguir mayúsculas, 67 incorporaciones y 167 proyectos únicos. Mapbox Earcut y su envoltorio de Python tienen repositorios distintos. El campo `old_reference_sha` identifica la revisión documental anterior, no una dependencia instalada. La mayoría de las referencias exclusivas de la primera lista quedan en reserva. OIDN y Basis Universal se usan en la demostración. Las restricciones del encargo prevalecen sobre la selección inicial. No se ejecuta el inventario ni se contabiliza como integración.
 
 ## Reproducir en un entorno de agente Linux x86-64
 
-Se probaron Python 3.12, uv 0.13.13, Node 24, Blender 4.3.2 con Cycles y su importador glTF, Open Image Denoise 2.3.3 y Typst 0.15.1. Los tres ejecutables externos se resuelven por PATH. Usar un navegador Chromium compatible mediante CHROME_PATH o la instalación de Playwright. Los binarios nativos no se ejecutan en el teléfono.
+Se probaron Python 3.12, uv 0.13.13, Node 24, Blender 4.3.2 con Cycles y su importador glTF, Open Image Denoise 2.3.3 y Typst 0.15.1. También se necesitan FFmpeg y ffprobe 7.1.6 para texturas, video y captura, además de LibreDWG 0.15 para el formato DWG. Los programas externos se resuelven por PATH. Usar un navegador Chromium compatible mediante CHROME_PATH o la instalación de Playwright. Los binarios nativos no se ejecutan en el teléfono.
 
 ```sh
 cd packages/nexus-3d-studio
 uv sync --locked
 npm ci --ignore-scripts --no-audit --no-fund
 uv run --locked python n3d assets
-uv run --locked python -m unittest -v test_studio
+uv run --locked python -m unittest -v test_studio test_intake test_capture
 uv run --locked python n3d all
 uv run --locked python n3d all variante.yaml
 uv run --locked python compare.py
@@ -40,6 +40,48 @@ Cada comando escribe en `out/<proyecto>/<etapa>/`. El manifiesto incluye hashes 
 
 La comprobación geométrica abarca ancho y fondo de la envolvente. Se leen sólidos STEP, posiciones binarias GLB, polilíneas y cotas DXF, y segmentos vectoriales de la planta PDF A3 a 1:100. En documentos planos, la altura se lee como rótulo. La lámina no es un plano de obra. El mar, las plantas y el mobiliario pertenecen a la ambientación, no al sólido técnico. Lighthouse mide la entrada al sitio, no la tasa de cuadros 3D. La prueba portátil es independiente de la del sitio.
 
-## Límites
+## Recorrido y texturas
 
-La fase 1 sigue abierta para revisión visual. El sombreado web es una aproximación de visibilidad solar por vértice. Faltan texturas KTX2 y UV métricas del visor, cámara de recorrido, terreno y vegetación de producción, prueba en el Android real y revisión de dependencias transitivas. Sin referencia fotográfica, la fidelidad a un lugar real queda sin medir. No se han iniciado las fases 2–6 de importación de planos, captura, generación con IA, operación remota y control avanzado. El control local de esta prueba no publica ni certifica entregas.
+Para regenerar el paquete con recorrido en una sola ejecución, añadir `"video"` al arreglo `outputs` de una copia de la escena y ejecutar `n3d all` con esa copia. Conservar el nombre del proyecto solo si se van a reemplazar sus salidas locales. El comando `video` por separado regenera también el modelo y la escena, por lo que obliga a regenerar las salidas dependientes antes del control. El MP4 se obtiene de 96 cuadros de Cycles al 50 % de la resolución del render, con 9 muestras por cuadro, OIDN y FFmpeg. No usa interpolación.
+
+El GLB contiene la cámara animada, dos pistas y tres mapas KTX2 con escala métrica. El visor permite orbitar o recorrer la trayectoria de la cámara. En la página que lleva video, Lenis sincroniza el desplazamiento vertical con el MP4 y se respeta la preferencia de movimiento reducido. El control deslizante funciona por separado. Se cargan los datos de detect-gpu desde el paquete local. El codificador de Basis Universal se descarga solo con `n3d assets` y se verifican sus dos SHA-256 antes de usarlo. No se empaqueta el codificador en el visor.
+
+## Entrada de planos y revisión
+
+Desde la carpeta del módulo, con LibreDWG en PATH, estos comandos reproducen la revisión sintética. Para una revisión real, la persona responsable abre el HTML, comprueba el plano original y escribe las dos cotas en metros. El JSON de pruebas es exclusivo de la maqueta ficticia y se genera con Playwright.
+
+```sh
+uv run --locked python n3d plan-in out/costa-demo/plan-out/planta.pdf --project revision-verificada
+mkdir -p out/review-test
+node verify-review.mjs out/revision-verificada/plan-in/revisar.html out/review-test
+uv run --locked python n3d confirm-plan out/costa-demo/plan-out/planta.pdf out/review-test/test-approval.json --project revision-verificada
+uv run --locked python n3d plan-out out/revision-verificada/confirmado/*.yaml
+```
+
+La propuesta permanece separada del modelo. Contiene los contornos exteriores, sus dimensiones de envolvente y las cotas detectadas. Todas las medidas entran como inferidas. El archivo de decisión vincula el original y la propuesta por SHA-256, identifica el contorno y aporta las cotas confirmadas a mano. La escena generada conserva la decisión. Si se cambia el frente o el fondo, esa escena se rechaza hasta volver a confirmar. El JSON registra una acción explícita local, sin firma digital ni verificación de identidad. Cada nueva confirmación produce un archivo distinto. En un directorio con varias revisiones se debe pasar el nombre de archivo exacto a la siguiente etapa.
+
+| Formato probado | Qué se extrae | Límite |
+| --- | --- | --- |
+| PDF vectorial | Trazados rectos cerrados, cotas rotuladas en metros y escala | Una página por vez con `--page`. Sin resolver curvas, vistas mixtas ni detalles anidados |
+| PDF escaneado | Rectángulos de componentes de tinta | Usar `--scale 100` para 1 a 100 si se conoce. Sin escala no se inventan metros. Sin OCR |
+| DXF | Polilíneas cerradas y anillos de segmentos LINE por capa, cotas lineales y unidades | Sin resolver bloques anidados ni corregir trazos abiertos |
+| DWG | Conversión en carpeta temporal con dwg2dxf y lector DXF | Probado con R2010. Una conversión vacía se rechaza |
+| IFC | Proyección horizontal de losas, espacios y cimentaciones representados | No reconstruye automáticamente muros ni huecos |
+
+Para compilar los ejecutables externos de prueba se usó el archivo de fuentes de [LibreDWG 0.15](https://github.com/LibreDWG/libredwg/releases/download/0.15/libredwg-0.15.tar.xz) con la huella registrada en THIRD_PARTY.md.
+
+```sh
+./configure --disable-bindings --disable-docs --disable-python --disable-werror --disable-json --disable-shared CFLAGS='-O1 -g0'
+make -j3 -C src
+make -j3 -C programs dwg2dxf dxf2dwg
+```
+
+## Prueba de captura local
+
+`uv run --locked python n3d capture toma.mp4 --project sitio --distance 2.4` sirve de ejemplo cuando existe una distancia real de 2.4 m entre dos puntos identificables. Se muestrean hasta dos minutos a dos cuadros por segundo. El control detecta falta de duración o escala, estima inmovilidad e informa cambios fuertes de luminancia. La salida se guarda en `out/sitio/capture-preflight`. El código de salida 2 indica que falta material. Si pasa, todavía se requiere revisar visualmente el solapamiento y marcar las referencias. No se envían imágenes a terceros.
+
+## Límites y evidencia
+
+La [prueba inicial](evidence/cpu.md) y el [informe de esta revisión](evidence/local.md) documentan alcance, mediciones y comandos. La operación en el teléfono cubre la revisión y consulta de resultados. Los cálculos de producción se ejecutan en el entorno de un agente. El sombreado por vértice, el terreno y la vegetación son aproximaciones. La plantilla se limita a una envolvente rectangular con terraza, frente de 16 a 30 m y fondo de 8 a 16 m. Las plantas son conceptuales. Se requieren más casos reales, revisión profesional y control de licencias transitivas antes de vender un plano técnico.
+
+Quedan pendientes la reconstrucción de un sitio real en Kaggle, el entrenamiento de gaussianas, el terreno a escala, la generación con IA, el panel integral, las herramientas MCP y los controles visuales avanzados. La demostración no publica servicios ni incluye credenciales.

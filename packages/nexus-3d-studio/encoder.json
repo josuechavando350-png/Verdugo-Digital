@@ -1,0 +1,12 @@
+[
+  {
+    "name": "basis_encoder.cjs",
+    "url": "https://raw.githubusercontent.com/BinomialLLC/basis_universal/c9891ef68870d5e9e46b4ba73a9d7be960e2a019/webgl/encoder/build/basis_encoder.js",
+    "sha256": "9244d4b6b277ab4f2b4a411e6b19e9e6fdf15a1df0b0da171c4b4b542019d888"
+  },
+  {
+    "name": "basis_encoder.wasm",
+    "url": "https://raw.githubusercontent.com/BinomialLLC/basis_universal/c9891ef68870d5e9e46b4ba73a9d7be960e2a019/webgl/encoder/build/basis_encoder.wasm",
+    "sha256": "360b23bb28f9fe08e7078dfaaed7a3eaef3966e659942bab7137d99fa5291cc5"
+  }
+]

@@ -66,7 +66,7 @@ class StudioTests(unittest.TestCase):
                 compare(read().building.dimensions(),glb_dims(path/"master.glb"))
 
     def test_no_disallowed_downloads(self):
-        for filename in ["uv.lock","package-lock.json","assets.json"]:
+        for filename in ["uv.lock","package-lock.json","assets.json","encoder.json"]:
             txt=Path(filename).read_text().lower()
             for blocked in ("nvdiffrast","nvdiffrec","rmbg","pymupdf","gsap","comfyui"):
                 self.assertNotIn(blocked,txt)

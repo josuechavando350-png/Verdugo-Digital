@@ -94,7 +94,7 @@ mats = {
     "stucco":material("Cal",(1,.93,.82),scan=scans["stucco"],scale=2.5),
     "timber":material("Madera",(1.1,.68,.41),scan=scans["timber"],scale=3.2),
     "rock":material("Piedra",(1.3,1.19,1.1),scan=scans["rock"],scale=4),
-    "glass":material("Ventana",(.073,.135,.15),.11,.54,trans=.13),
+    "glass":material("Ventana",(.55,.65,.7),.07,.16,trans=.75),
     "rail":material("Barandal",(.68,.84,.89),.055,trans=.95),
     "bronze":material("Bronce",(.145,.09,.055),.29,.69)
 }
@@ -195,7 +195,7 @@ def plant(origin,height,palm=False):
         for i in range(41):
             a=i/40
             center=o+lean*a*a+V((0,0,height*a))
-            rad=.12+.11*(1-a)**4+.018*(i%2)
+            rad=.093+.095*(1-a)**4+.018*(i%2)
             for j in range(10):
                 verts.append(center+V((rad*cos(j*pi/5),rad*sin(j*pi/5),0)))
                 n=i*10+j
@@ -250,6 +250,57 @@ for level in range(b["levels"]):
         block(a,1,z+.21,1.62,.73,.42,mats["stucco"])
         for j in range(5):
             plant((a+r(-.55,.55),1+r(-.28,.28),z+.41),r(.52,1.12))
+# The half-height joinery, linen and lighting are staging, excluded from CAD.
+linen=material("Lino",(.85,.76,.61),scan=scans["stucco"],scale=.55)
+lamp=material("Luminaria",(.98,.73,.42))
+ls=lamp.node_tree.nodes["Principled BSDF"]
+ls.inputs["Emission Color"].default_value=(1,.55,.23,1)
+ls.inputs["Emission Strength"].default_value=4.2
+for level in range(b["levels"]):
+    floor=level*b["storey"]+.42
+    for bay in range(3):
+        span=(w-2.42)/3
+        u=-x+1.21+bay*span
+        # Warm ceiling slats and individual recessed strip lights.
+        block(u+span/2,1.8,floor+b["storey"]-.54,span-.45,.037,.027,lamp,.006)
+        for offset in (0,1):
+            a=u+(.2 if offset==0 else span-1.45)
+            curtain_width=(.78 if (bay+level+offset)%2 else 1.21)
+            vv=[]
+            for i in range(67):
+                y=b["terrace"]+.51+.052*sin(i*1.14)
+                for h in (floor+.085,floor+b["storey"]-.55):
+                    vv.append((a+i*curtain_width/66,y,h))
+            mesh("Cortina",vv,[(j,j+1,j+3,j+2) for j in range(0,132,2)],linen)
+        if level:
+            # Low timber frame with upholstered cushions and a coffee table.
+            a=u+span*.55
+            block(a,1.48,floor+.17,1.95,.76,.13,mats["timber"])
+            block(a,1.48,floor+.31,1.88,.71,.18,linen,.07)
+            block(a,1.79,floor+.52,1.91,.17,.43,linen,.075)
+            block(a-1.45,1.34,floor+.19,.44,.44,.38,mats["timber"],.068)
+
+# A continuous, irregular shoreline behind the sun deck.
+for side in (-1,1):
+    verts=[]
+    grid=64
+    for row in range(grid+1):
+        for col in range(grid+1):
+            a=col/grid
+            dist=row/grid
+            y=-18+34*dist
+            wave=.18*sin(15*a+10*dist)+.08*sin(37*dist+11*a)+.05*sin(9*dist+51*a)
+            z=-.45-4.4*a+wave+.57*sin(5.4*dist)**2-2.0*dist**4
+            verts.append((side*(x+.6+12*a),y,z))
+    faces=[]
+    for row in range(grid):
+        for col in range(grid):
+            j=row*(grid+1)+col
+            faces.append((j,j+1,j+grid+2,j+grid+1)[::side])
+    shore=mesh("Dunas",verts,faces,sand)
+    for face in shore.data.polygons:
+        face.use_smooth=True
+
 cam=spec["camera"]
 pos=V(cam["position"])
 aim=V(cam["aim"])
@@ -264,6 +315,39 @@ camera.data.dof.use_dof=True
 camera.data.dof.focus_distance=direction.length
 camera.data.dof.aperture_fstop=7.1
 camera.data.clip_end=5000
+# Sample a true dolly from the original viewpoint. The same transforms travel in GLB.
+from mathutils import Matrix
+frames=96
+scene.render.fps=24
+scene.frame_start=1
+scene.frame_end=frames
+path_xyz=[]
+path_rot=[]
+axis=Matrix.Rotation(-pi/2,4,'X')
+for frame in range(1,frames+1):
+    t=(frame-1)/(frames-1)
+    f=t*t*(3-2*t)
+    angle=.42*f
+    radius=1-.16*f
+    offset=pos-aim
+    location=aim+V((radius*(offset.x*cos(angle)-offset.y*sin(angle)),
+                    radius*(offset.x*sin(angle)+offset.y*cos(angle)),offset.z-1.65*f))
+    ray=aim-location
+    ray.z=0
+    camera.location=location
+    camera.rotation_euler=ray.to_track_quat("-Z","Y").to_euler()
+    camera.data.shift_y=(aim.z-location.z)*camera.data.lens/(36*ray.length)
+    camera.data.dof.focus_distance=ray.length
+    camera.keyframe_insert("location",frame=frame)
+    camera.keyframe_insert("rotation_euler",frame=frame)
+    camera.data.keyframe_insert("shift_y",frame=frame)
+    camera.data.dof.keyframe_insert("focus_distance",frame=frame)
+    path_xyz.append(list(axis@location))
+    # glTF has no shift_y. Track the same subject using a perspective rotation.
+    q=axis.to_quaternion() @ (aim-location).to_track_quat("-Z","Y")
+    path_rot.append([q.x,q.y,q.z,q.w])
+scene.frame_set(1)
+
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(output).resolve()),compress=True)
 
 
@@ -314,6 +398,26 @@ def bake_sun():
                                      normalized=True,count=len(positions),type="VEC4"))
         doc["bufferViews"].append(dict(buffer=0,byteOffset=len(blob),byteLength=len(colors),target=34962))
         blob.extend(colors)
+    def add_data(values,kind):
+        data=np.asarray(values,dtype="<f4")
+        index=len(doc["accessors"])
+        doc["accessors"].append(dict(bufferView=len(doc["bufferViews"]),count=len(values),
+            componentType=5126,type=kind,min=data.min(axis=0).tolist(),max=data.max(axis=0).tolist()))
+        doc["bufferViews"].append(dict(buffer=0,byteOffset=len(blob),byteLength=data.nbytes))
+        blob.extend(data.tobytes())
+        return index
+    node=len(doc["nodes"])
+    doc["nodes"].append(dict(camera=0,name="Recorrido",translation=path_xyz[0],rotation=path_rot[0]))
+    doc["scenes"][0]["nodes"].append(node)
+    import math
+    doc["cameras"]=[dict(name="Recorrido",type="perspective",perspective=dict(znear=.05,zfar=5000,
+        aspectRatio=16/9,yfov=2*math.atan(36*9/(32*camera.data.lens))))]
+    anim=dict(name="Costa",samplers=[],channels=[])
+    time=add_data([[i/24] for i in range(frames)],"SCALAR")
+    for key,values,kind in [("translation",path_xyz,"VEC3"),("rotation",path_rot,"VEC4")]:
+        anim["channels"].append(dict(sampler=len(anim["samplers"]),target=dict(node=node,path=key)))
+        anim["samplers"].append(dict(input=time,output=add_data(values,kind),interpolation="LINEAR"))
+    doc["animations"]=[anim]
     doc["buffers"][0]["byteLength"]=len(blob)
     header=json.dumps(doc,separators=(",",":")).encode()
     header+=b" "*(-len(header)%4)
