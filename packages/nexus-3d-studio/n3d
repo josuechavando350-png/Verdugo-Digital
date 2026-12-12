@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Local CLI. Commands never load untrusted code from the project file."""
+from pathlib import Path
+from hashlib import sha256
+from importlib.metadata import version
+from time import monotonic
+from datetime import datetime, timezone
+import json, subprocess, tempfile, shutil
+import typer
+from spec import read
+
+ROOT = Path(__file__).resolve().parent
+app = typer.Typer(no_args_is_help=True, add_completion=False)
+deps = {"model":[], "scene":["model"], "render":["scene"], "web":["model","scene","render","plan-out"],
+        "plan-out":["model"], "sheet":["plan-out","render"],"check":["model","scene","web","plan-out","sheet","render"]}
+
+
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def write(path, obj):
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2,allow_nan=False)+"\n")
+
+
+def execute(*args):
+    subprocess.run([str(x) for x in args], check=True, timeout=1800, cwd=ROOT)
+
+
+def assets(fetch=False):
+    import urllib.request
+    base=ROOT/"assets"
+    base.mkdir(exist_ok=True)
+    for entry in json.loads((ROOT/"assets.json").read_text()):
+        target=base/entry["name"]
+        if fetch and not target.exists():
+            url=entry["url"]
+            if not url.startswith("https://dl.polyhaven.org/file/ph-assets/"):
+                raise ValueError("Fuente fuera del catálogo")
+            with urllib.request.urlopen(url,timeout=60) as res:
+                data=res.read(5_000_000)
+            if sha256(data).hexdigest()!=entry["sha256"]:
+                raise ValueError("SHA-256 incorrecto")
+            target.write_bytes(data)
+        if not target.is_file() or digest(target)!=entry["sha256"]:
+            raise typer.BadParameter(f"Falta o cambió {target.name}. Ejecuta n3d assets")
+
+
+@app.command("assets")
+def download_assets():
+    """Descargar mapas CC0 del inventario fijado y verificar sus hashes."""
+    assets(True)
+
+
+def run(name,source,done):
+    source=source.resolve()
+    s=read(source)
+    base=ROOT/"out"/s.project
+    if name in done:
+        return
+    if name=="check":
+        for stage_name in deps["check"]:
+            folder=base/stage_name
+            manifest=json.loads((folder/"manifest.json").read_bytes())
+            if manifest["scene_sha256"]!=digest(source):
+                raise ValueError("Escena modificada. Regenerar entregas")
+            for file,sha in manifest["sha256"].items():
+                path=folder/file
+                if not path.resolve().is_relative_to(folder.resolve()) or digest(path)!=sha:
+                    raise ValueError("Archivo modificado o externo")
+            for parent,sha in manifest["inputs"].items():
+                if parent not in deps[stage_name] or digest(base/parent/"manifest.json")!=sha:
+                    raise ValueError("Entrada desactualizada")
+    for dep in deps[name]:
+        if dep not in done and name!="check":
+            run(dep,source,done)
+    base.mkdir(parents=True,exist_ok=True)
+    if base.is_symlink() or base.parent.is_symlink():
+        raise ValueError("No se permiten enlaces en la carpeta de salida")
+    initial=digest(source)
+    if any(json.loads((base/d/"manifest.json").read_bytes())["scene_sha256"]!=initial for d in deps[name]):
+        raise ValueError("Etapas de distintas revisiones. Vuelve a ejecutar all")
+    start=monotonic()
+    print(f"n3d {name} · {s.project}",flush=True)
+    meta={}
+    with tempfile.TemporaryDirectory(dir=base) as tmp:
+        out=Path(tmp)
+        if name=="model":
+            from model import build
+            meta=build(s.building,out)
+        elif name=="scene":
+            import pvlib
+            import pandas as pd
+            assets()
+            pos=pvlib.solarposition.get_solarposition(pd.DatetimeIndex([s.site.sun]),s.site.lat,s.site.lon).iloc[0]
+            if pos.apparent_elevation <= 0:
+                raise ValueError("El sol está bajo el horizonte")
+            meta={"azimuth":pos.azimuth,"elevation":pos.apparent_elevation}
+            execute("blender","--background","--factory-startup","-t","8","--python-exit-code","1","-P","coast.py","--",
+                    source,base/"model/master.glb",out/"studio.blend",pos.apparent_elevation,pos.azimuth)
+        elif name=="render":
+            assets()
+            execute("blender","--background","--disable-autoexec",base/"scene/studio.blend","-t","8",
+                    "--python-exit-code","1","-P","film.py","--",out)
+        elif name=="web":
+            execute("node","web.mjs",source,base,out)
+        elif name=="plan-out":
+            from plans import plan
+            meta=plan(s,base,out)
+        elif name=="sheet":
+            from plans import sheet
+            sheet(s,base,out)
+        elif name=="check":
+            from checks import check
+            meta=check(s,base)
+            write(out/"measurements.json",meta)
+            execute("node","mobile.mjs",base/"web/site",out)
+            meta["mobile"]=json.loads((out/"mobile.json").read_bytes())
+        if digest(source)!=initial:
+            raise ValueError("Cambió la escena durante la ejecución")
+        inputs={k:digest(base/k/"manifest.json") for k in deps[name]}
+        files={str(p.relative_to(out)):digest(p) for p in sorted(out.rglob("*")) if p.is_file()}
+        if not files:
+            raise ValueError("Etapa sin resultados")
+        write(out/"manifest.json",dict(stage=name,project=s.project,scene_sha256=initial,inputs=inputs,
+              toolchain={p:digest(ROOT/p) for p in ("uv.lock","package-lock.json","assets.json","THIRD_PARTY.md")},
+              licenses="THIRD_PARTY.md",versions={p:version(p) for p in ["cadquery","ezdxf","pydantic","typer","pvlib"]},
+              utc=datetime.now(timezone.utc).isoformat(),seconds=round(monotonic()-start,3),sha256=files,result=meta))
+        dest=base/name
+        if dest.exists():
+            shutil.rmtree(dest)
+        out.rename(dest)
+        done.add(name)
+
+
+def stage(name):
+    def cmd(scene:Path=typer.Argument(Path("scene.yaml"),exists=True,dir_okay=False)):
+        run(name,scene,set())
+    app.command(name)(cmd)
+
+
+for key in deps:
+    stage(key)
+
+
+@app.command("all")
+def build_all(scene:Path=typer.Argument(Path("scene.yaml"),exists=True,dir_okay=False)):
+    """Ejecutar las salidas seleccionadas con sus dependencias, sin publicar."""
+    s=read(scene)
+    done=set()
+    for name in deps:
+        if name in s.outputs or (name=="check" and set(s.outputs)==set(deps)-{"check"}):
+            run(name,scene,done)
+
+
+if __name__=="__main__":
+    app()

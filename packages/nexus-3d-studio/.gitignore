@@ -1,0 +1,6 @@
+out/
+node_modules/
+assets/
+.venv/
+.cache/
+Casa-Marea.html

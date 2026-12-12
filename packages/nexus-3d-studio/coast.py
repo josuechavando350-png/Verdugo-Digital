@@ -1,0 +1,325 @@
+"""Blender entry point. Invoked only as an independent CLI process."""
+import bpy
+import sys
+import json
+import random
+from pathlib import Path
+from math import pi, sin, cos, radians, sqrt
+from mathutils import Vector as V
+
+args = sys.argv[sys.argv.index("--")+1:]
+source, model, output, elevation, azimuth = args[:5]
+spec = json.loads(Path(source).read_bytes())
+b = spec["building"]
+root = Path(__file__).resolve().parent
+rng = random.Random(7346)
+r = rng.uniform
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+scene.render.engine = "CYCLES"
+scene.render.resolution_x, scene.render.resolution_y = 1920, 1080
+scene.render.resolution_percentage = 100
+scene.render.image_settings.file_format = "OPEN_EXR"
+scene.render.image_settings.color_depth = "16"
+scene.cycles.samples = 48
+scene.cycles.use_adaptive_sampling = True
+scene.cycles.adaptive_threshold = .038
+scene.cycles.max_bounces = 5
+scene.cycles.diffuse_bounces = 2
+scene.cycles.glossy_bounces = 3
+scene.cycles.transmission_bounces = 4
+scene.cycles.sample_clamp_indirect = 4
+scene.cycles.use_denoising = False  # separate OIDN step
+scene.view_settings.view_transform = "AgX"
+scene.view_settings.look = "AgX - Medium High Contrast"
+scene.view_settings.exposure = -.15
+scene.render.use_file_extension = True
+scene.world = bpy.data.worlds.new("Cielo")
+scene.world.use_nodes = True
+world = scene.world.node_tree
+env = world.nodes.new("ShaderNodeTexEnvironment")
+env.image = bpy.data.images.load(str(root/"assets"/(spec["sky"]+"_1k.hdr")))
+world.links.new(env.outputs[0],world.nodes["Background"].inputs[0])
+world.nodes["Background"].inputs[1].default_value = 1.0
+bpy.ops.object.light_add(type="SUN")
+sun = bpy.context.object
+el,az = radians(float(elevation)), radians(float(azimuth))
+sun.rotation_euler = V((-cos(el)*sin(az),-cos(el)*cos(az),-sin(el))).to_track_quat("-Z","Y").to_euler()
+sun.data.energy = 6.25
+sun.data.color = (1,.77,.5)
+sun.data.angle = .022
+
+
+def material(name,color,rough=.56,metal=0,scan=None,scale=2,trans=0):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    t = m.node_tree
+    shader = t.nodes["Principled BSDF"]
+    for key,value in [("Base Color",(*color,1)),("Roughness",rough),
+                      ("Metallic",metal),("Transmission Weight",trans)]:
+        shader.inputs[key].default_value = value
+    if scan:
+        coords = t.nodes.new("ShaderNodeTexCoord")
+        uv = t.nodes.new("ShaderNodeVectorMath")
+        uv.operation = "SCALE"
+        uv.inputs[3].default_value = 1/scale
+        t.links.new(coords.outputs["Object"],uv.inputs[0])
+        for kind in ("diff","rough","nor_gl"):
+            tex = t.nodes.new("ShaderNodeTexImage")
+            tex.image = bpy.data.images.load(str(root/"assets"/f"{scan}_{kind}_1k.jpg"),check_existing=True)
+            tex.projection = "BOX"
+            tex.projection_blend = .14
+            t.links.new(uv.outputs[0],tex.inputs[0])
+            if kind!="diff":
+                tex.image.colorspace_settings.name="Non-Color"
+            if kind=="diff":
+                mix=t.nodes.new("ShaderNodeMixRGB")
+                mix.blend_type="MULTIPLY"
+                mix.inputs[0].default_value=1
+                mix.inputs[2].default_value=(*color,1)
+                t.links.new(tex.outputs[0],mix.inputs[1])
+                t.links.new(mix.outputs[0],shader.inputs["Base Color"])
+            if kind=="rough":
+                t.links.new(tex.outputs[0],shader.inputs["Roughness"])
+            if kind=="nor_gl":
+                normal = t.nodes.new("ShaderNodeNormalMap")
+                normal.inputs[0].default_value = .33
+                t.links.new(tex.outputs[0],normal.inputs[1])
+                t.links.new(normal.outputs[0],shader.inputs["Normal"])
+    return m
+
+
+scans = spec["materials"]
+mats = {
+    "stucco":material("Cal",(1,.93,.82),scan=scans["stucco"],scale=2.5),
+    "timber":material("Madera",(1.1,.68,.41),scan=scans["timber"],scale=3.2),
+    "rock":material("Piedra",(1.3,1.19,1.1),scan=scans["rock"],scale=4),
+    "glass":material("Ventana",(.073,.135,.15),.11,.54,trans=.13),
+    "rail":material("Barandal",(.68,.84,.89),.055,trans=.95),
+    "bronze":material("Bronce",(.145,.09,.055),.29,.69)
+}
+sand=material("Arena",(1,.99,.87),scan=scans["sand"],scale=5)
+bpy.ops.import_scene.gltf(filepath=str(Path(model).resolve()),merge_vertices=True)
+
+
+def soften(o,width=.012):
+    bevel=o.modifiers.new("Bisel","BEVEL")
+    bevel.width=width
+    bevel.segments=3
+    bevel.limit_method="ANGLE"
+    bevel.harden_normals=True
+
+
+for obj in list(scene.objects):
+    if obj.type!="MESH":
+        continue
+    key=obj.name
+    obj.data.materials.clear()
+    obj.data.materials.append(mats[key])
+    soften(obj,.019 if key=="stucco" else .006)
+
+
+def mesh(name,verts,faces,mat):
+    data=bpy.data.meshes.new(name)
+    data.from_pydata(verts,[],faces)
+    data.update()
+    o=bpy.data.objects.new(name,data)
+    scene.collection.objects.link(o)
+    data.materials.append(mat)
+    return o
+
+
+def block(x,y,z,w,d,h,mat,bevel=.025):
+    v=[(x+i*w/2,y+j*d/2,z+k*h/2) for k in (-1,1) for i,j in [(-1,-1),(1,-1),(1,1),(-1,1)]]
+    f=[(3,2,1,0),(4,5,6,7)]+[(i,(i+1)%4,4+(i+1)%4,i+4) for i in range(4)]
+    o=mesh(mat.name,v,f,mat)
+    soften(o,bevel)
+    return o
+
+
+def water(name,frequency,strength):
+    m=material(name,(.028,.13,.14),.085,.18,trans=.18)
+    t=m.node_tree
+    bs=t.nodes["Principled BSDF"]
+    bs.inputs["IOR"].default_value=1.333
+    tex=t.nodes.new("ShaderNodeTexNoise")
+    tex.inputs["Scale"].default_value=frequency
+    tex.inputs["Detail"].default_value=3.5
+    t.links.new(t.nodes.new("ShaderNodeTexCoord").outputs["Object"],tex.inputs[0])
+    bump=t.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value=strength
+    bump.inputs["Distance"].default_value=.035
+    t.links.new(tex.outputs[0],bump.inputs["Height"])
+    t.links.new(bump.outputs[0],bs.inputs["Normal"])
+    return m
+
+
+w=b["width"]
+x=w/2
+block(0,0,-1.75,4000,4000,.45,water("Mar",1.7,.64))
+block(0,-3,-.35,w+4,34,.69,sand)
+block(0,4,.12,w+2,11,.43,mats["stucco"])
+block(.8,-7,.105,w-2,8,.46,mats["stucco"])
+block(.8,-7,.343,w-2.5,7.5,.012,water("Alberca",2.45,.28),.003)
+block(-x-.2,-6,.195,1.75,12,.38,mats["timber"])
+# Edge bands, sun deck and stepping stones.
+for j in range(34):
+    block(-x+1.7+(w-2.55)/34*(j+.5),-10.98,.35,(w-2.55)/34-.009,.42,.064,mats["stucco"],.005)
+for j in range(7):
+    block(-x+1.14,-7+j*.81,.36,.94,.73,.075,mats["stucco"],.007)
+for j in range(8):
+    block(-x+.65,-9+j*.88,.347,1.45,.86,.065,mats["stucco"],.009)
+for j in range(3):
+    a=j*2.65-2.65
+    block(a,-1.73,.49,1.75,1.1,.16,mats["timber"])
+    block(a,-1.73,.68,1.67,1.04,.23,mats["stucco"],.085)
+    block(a,-1.34,.9,1.67,.27,.39,mats["stucco"],.08)
+for side in [-1,1]:
+    for j in range(38):
+        a=r(.33,1.36)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=a,
+            location=(side*(x+r(1.1,4.0)),r(-14,14),r(-1.4,-.56)))
+        stone=bpy.context.object
+        stone.scale=(r(.75,1.3),r(.6,1.5),r(.66,1.2))
+        stone.rotation_euler=(r(0,3),r(0,3),r(0,3))
+        stone.data.materials.append(mats["rock"])
+greens=[material("Hoja"+str(i),c,.58) for i,c in enumerate([(.056,.112,.018),(.11,.19,.036),(.028,.076,.021),(.19,.27,.048)])]
+
+
+def plant(origin,height,palm=False):
+    groups=[([],[]) for _ in greens]
+    o=V(origin)
+    if palm:
+        verts,faces=[],[]
+        lean=V((r(-1.5,1.5),r(-1.2,1.2),0))
+        for i in range(41):
+            a=i/40
+            center=o+lean*a*a+V((0,0,height*a))
+            rad=.12+.11*(1-a)**4+.018*(i%2)
+            for j in range(10):
+                verts.append(center+V((rad*cos(j*pi/5),rad*sin(j*pi/5),0)))
+                n=i*10+j
+                if i:
+                    nxt=i*10+(j+1)%10
+                    faces.append((n-10,nxt-10,nxt,n))
+        mesh("Tronco",verts,faces,mats["timber"])
+        o=center
+    for j in range(24 if palm else 14):
+        a=j*2.4+r(-.2,.2)
+        e=V((cos(a),sin(a),0))
+        side=V((-sin(a),cos(a),0))
+        up=V((0,0,1))
+        length=r(2.1,3.15) if palm else r(.7,1.1)*height
+        incline=r(.25,1.42)
+        v,f=rng.choice(groups)
+        def strip(p,q,d):
+            n=len(v)
+            v.extend((p-d,p+d,q))
+            f.append((n,n+1,n+2))
+        for i in range(1,26 if palm else 8):
+            t=i/(25 if palm else 7)
+            mid=o+length*(e*t*(1.2-incline*.56)+up*(incline*t-(.99 if palm else .33)*t*t))
+            if i==1:
+                prev=o
+            span=(sin(t*pi)**.56)*length*(.14 if palm else .105)
+            n=len(v)
+            s=side*(.023 if palm else span)
+            v.extend((prev-s,prev+s,mid+s,mid-s))
+            f.append((n,n+1,n+2,n+3))
+            if palm:
+                for sign in [-1,1]:
+                    tip=mid+span*(side*sign+e*.69-up*r(.28,1.17))
+                    strip(mid,tip,e*r(.035,.085))
+            prev=mid
+    for i,(v,f) in enumerate(groups):
+        if v:
+            mesh("Palma" if palm else "Agave",v,f,greens[i])
+
+
+for xyz,h in [((x+1,-3,.1),10.6),((-x-1,5.5,0),7.2),((x+1.3,4,0),7.4),((-x-2.3,-7,.05),6.25),((x,-8,0),6.6)][:spec["palms"]]:
+    plant(xyz,h,True)
+for side in (-1,1):
+    for j in range(24):
+        plant((side*(x+r(.7,1.73)),r(-13,9),.1),r(.62,1.6))
+for j in range(70):
+    plant((r(-x,x),r(-15,-12),.07),r(.36,1.17))
+for level in range(b["levels"]):
+    for s in (-1,1):
+        z=level*b["storey"]+.42
+        a=s*(x-1.75)
+        block(a,1,z+.21,1.62,.73,.42,mats["stucco"])
+        for j in range(5):
+            plant((a+r(-.55,.55),1+r(-.28,.28),z+.41),r(.52,1.12))
+cam=spec["camera"]
+pos=V(cam["position"])
+aim=V(cam["aim"])
+bpy.ops.object.camera_add(location=pos)
+scene.camera=camera=bpy.context.object
+camera.data.lens=cam["lens_mm"]
+direction=aim-pos
+direction.z=0
+camera.rotation_euler=direction.to_track_quat("-Z","Y").to_euler()
+camera.data.shift_y=(aim.z-pos.z)*camera.data.lens/(36*direction.length)
+camera.data.dof.use_dof=True
+camera.data.dof.focus_distance=direction.length
+camera.data.dof.aperture_fstop=7.1
+camera.data.clip_end=5000
+bpy.ops.wm.save_as_mainfile(filepath=str(Path(output).resolve()),compress=True)
+
+
+def bake_sun():
+    """Bake static sun visibility into glTF COLOR_0. Preserve metric coordinates."""
+    import struct
+    from mathutils.bvhtree import BVHTree
+    import numpy as np
+    raw=Path(model).read_bytes()
+    size=struct.unpack_from("<I",raw,12)[0]
+    doc=json.loads(raw[20:20+size])
+    blob=bytearray(raw[28+size:])
+    points=[]
+    tris=[]
+    primitive_data=[]
+    # CAD writer emits linear, non-indexed triangles with identity node transforms.
+    for piece in doc["meshes"]:
+        primitive=piece["primitives"][0]
+        def values(key):
+            a=doc["accessors"][primitive["attributes"][key]]
+            off=doc["bufferViews"][a["bufferView"]]["byteOffset"]
+            return np.frombuffer(blob,dtype="<f4",count=a["count"]*3,offset=off).reshape(-1,3).copy()
+        positions=values("POSITION")
+        normals=values("NORMAL")
+        primitive_data.append((primitive,positions,normals))
+        if piece["name"]=="rail":
+            continue
+        start=len(points)
+        points.extend(positions.tolist())
+        tris.extend((i,i+1,i+2) for i in range(start,len(points),3))
+    tree=BVHTree.FromPolygons(points,tris,all_triangles=True)
+    light=V((cos(el)*sin(az),sin(el),-cos(el)*cos(az)))
+    for primitive,positions,normals in primitive_data:
+        colors=bytearray()
+        for pt,n in zip(positions,normals):
+            normal=V(n)
+            dot=normal.dot(light)
+            blocked=dot>0 and tree.ray_cast(V(pt)+normal*.002,light,100)[0] is not None
+            shade=.82+.13*normal.y
+            if blocked:
+                shade*=.51
+            elif dot>0:
+                shade+=dot*.20
+            v=max(0,min(255,round(shade*255)))
+            colors.extend((v,v,v,255))
+        primitive["attributes"]["COLOR_0"]=len(doc["accessors"])
+        doc["accessors"].append(dict(bufferView=len(doc["bufferViews"]),componentType=5121,
+                                     normalized=True,count=len(positions),type="VEC4"))
+        doc["bufferViews"].append(dict(buffer=0,byteOffset=len(blob),byteLength=len(colors),target=34962))
+        blob.extend(colors)
+    doc["buffers"][0]["byteLength"]=len(blob)
+    header=json.dumps(doc,separators=(",",":")).encode()
+    header+=b" "*(-len(header)%4)
+    Path(output).with_name("sun.glb").write_bytes(
+        struct.pack("<4sIII4s",b"glTF",2,len(header)+len(blob)+28,len(header),b"JSON")
+        +header+struct.pack("<I4s",len(blob),b"BIN\0")+blob)
+
+
+bake_sun()

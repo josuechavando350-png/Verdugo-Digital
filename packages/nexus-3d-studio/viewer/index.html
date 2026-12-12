@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5ef">
+<title>Casa Marea · Nexus 3D Studio</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#1e302f;font-family:Arial,sans-serif}
+header,footer,nav,section{display:flex;justify-content:space-between;align-items:center;gap:18px}
+body{max-width:1250px;padding:0 5vw 28px;margin:auto}header{padding:25px 0;border-bottom:1px solid #d0d0c6}
+header,footer,.meta,dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+b:before{content:"";display:inline-block;width:10px;height:10px;background:#b94818;margin-right:10px}
+h1{font:normal clamp(40px,6vw,76px)/1 Georgia,serif;letter-spacing:-.045em;margin:0}section{margin:26px 0 20px}
+nav{gap:3px;border:1px solid #d6d6cc;border-radius:40px;padding:4px}button,a{font:inherit;color:inherit}
+button{cursor:pointer;border:0;padding:12px 19px;background:transparent;border-radius:28px;font-size:14px;min-height:44px}
+button[aria-pressed=true],button:hover{background:#1e3837;color:white}
+figure{margin:0;position:relative;background:#ebe9e2;aspect-ratio:16/9;overflow:hidden;border-radius:3px}
+img,canvas{width:100%;height:100%;object-fit:cover;display:block}canvas{touch-action:none}#plan{object-fit:contain;background:white}
+[hidden]{display:none!important}#msg{position:absolute;top:45%;left:10%;right:10%;text-align:center;font-size:16px}
+#reset{position:absolute;right:12px;bottom:12px;background:white;color:#1e3837;box-shadow:0 3px 16px #182c3220}
+dl{margin:22px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+dt{color:#5e645c}dd{margin:7px 0;font:normal clamp(20px,3vw,31px) Georgia,serif}
+footer{border-top:1px solid #d0d0c6;padding:16px 0;letter-spacing:.05em;line-height:1.5}
+a{font-weight:bold;text-underline-offset:4px;white-space:nowrap;padding:10px 0}#note{color:#52625d;font-size:14px;line-height:1.4;min-height:1.5em;margin:12px 0}
+@media(max-width:690px){body{padding:0 16px 18px}header{padding:20px 0}header,.meta{font-size:10px}section{align-items:start;flex-direction:column;gap:17px;margin:23px 0 14px}nav{width:100%}nav button{flex:1;padding:8px 5px}figure{aspect-ratio:1.19}#hero{object-position:46% 50%}dl{grid-template-columns:1fr 1fr;gap:14px}dd{font-size:24px}footer{font-size:10px}#note{min-height:2.8em}}
+</style>
+</head>
+<body>
+<header><b>Nexus 3D Studio</b><span class="meta">Costa &nbsp; / &nbsp; 01</span></header>
+<main>
+<section><h1>Casa Marea</h1>
+<nav aria-label="Vistas del proyecto">
+<button data-tab="hero" aria-pressed="true">Render</button>
+<button data-tab="model" aria-pressed="false">Modelo 3D</button>
+<button data-tab="plan" aria-pressed="false">Planta</button>
+</nav></section>
+<figure>
+<img id="hero" src="./cover.jpg" width="1280" height="720" fetchpriority="high" alt="Edificio con terrazas y alberca frente al mar">
+<canvas id="model" hidden aria-label="Maqueta 3D interactiva del edificio"></canvas>
+<img id="plan" hidden alt="Planta acotada de la envolvente">
+<div id="msg" role="status"></div><button hidden id="reset">Centrar</button>
+</figure>
+<p id="note" aria-live="polite">Vista de ambientación con terraza y alberca frente al mar.</p>
+<dl><div><dt>Niveles</dt><dd>_LEVELS_</dd></div><div><dt>Frente</dt><dd>_WIDTH_ m</dd></div><div><dt>Fondo</dt><dd>_DEPTH_ m</dd></div><div><dt>Altura</dt><dd>_HEIGHT_ m</dd></div></dl>
+</main>
+<footer><span>Proyecto ficticio<br>Sin validez constructiva</span><a id="download" href="./building.glb" download="Casa-Marea.glb">Descargar GLB ↓</a></footer>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

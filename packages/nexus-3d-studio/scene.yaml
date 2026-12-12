@@ -1,0 +1,11 @@
+{
+  "project": "costa-demo",
+  "units": "m",
+  "site": {"lat": 15.7, "lon": -96.4, "sun": "2026-02-10T16:40:00-06:00"},
+  "building": {"width": 21.6, "depth": 10.8, "levels": 4, "storey": 3.25, "terrace": 2.6},
+  "camera": {"position": [-17,-31,5.8], "aim": [0,3.8,6.1], "lens_mm": 32},
+  "materials": {"stucco": "white_plaster_02", "timber": "wood_floor_deck", "sand": "coast_sand_01", "rock": "rocky_terrain_02"},
+  "sky": "kloofendal_48d_partly_cloudy_puresky",
+  "palms": 5,
+  "outputs": ["model","scene","render","web","plan-out","sheet"]
+}
