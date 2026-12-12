@@ -19,3 +19,21 @@ dependencies = [
 [tool.uv]
 package = false
 environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[dependency-groups]
+survey = [
+    "manifold3d==4.0.0",
+    "nbformat==5.11.1",
+    "open3d-cpu==0.20.0",
+    "opencv-python-headless==5.1.0.95",
+    "pint==0.26.2",
+    "pycolmap==4.2.1",
+    "trimesh==5.2.5",
+]
+fit = [
+    {include-group = "survey"},
+    "gsplat==1.5.3",
+    "torch==2.14.1+cpu",
+]
+[tool.uv.sources]
+torch = { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl" }

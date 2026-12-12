@@ -1,21 +1,10 @@
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
-import { getGPUTier } from 'detect-gpu'
-
-const local = import.meta.glob('../node_modules/detect-gpu/dist/benchmarks/*.json',
-  {eager:true,import:'default'}) as Record<string,any[]>
+import {loadBuilding} from './building'
 
 export async function openModel(canvas: HTMLCanvasElement){
   const renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:false})
-  const {tier} = await getGPUTier({glContext:renderer.getContext(),override:{
-    loadBenchmarks: async file => local['../node_modules/detect-gpu/dist/benchmarks/'+file] ?? []
-  }})
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,[1,1.2,1.5,2][tier] || 1))
-  const decoder=new KTX2Loader().setWorkerLimit(2).detectSupport(renderer)
-  const loader=new GLTFLoader().setKTX2Loader(decoder)
-  const gltf=await loader.loadAsync('./building.glb').finally(()=>decoder.dispose())
+  const {gltf,tier}=await loadBuilding(renderer,'./building.glb')
   const model=gltf.scene
   const scene=new THREE.Scene()
   scene.background=new THREE.Color(0xe3e9e7)

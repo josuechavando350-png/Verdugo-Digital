@@ -49,3 +49,26 @@ El archivo de fuentes de LibreDWG 0.15 utilizado para compilar los dos ejecutabl
 Los 13 mapas e iluminación de Poly Haven son recursos [CC0](https://polyhaven.com/license) fijados por SHA-256 y URL directa en [assets.json](assets.json). Se almacenan fuera de Git. Solo los productos derivados se entregan con la demostración.
 
 La prueba se ejecuta con herramientas de desarrollo locales. Las licencias especiales de Python y Matplotlib están identificadas por separado a petición del encargo. Queda pendiente auditar todas las dependencias transitivas y avisos antes de cualquier distribución comercial. Ninguna entrada da de alta un proveedor ni otorga una excepción en Verdugo.
+
+## Levantamiento local y ajuste de color
+
+En esta etapa se utilizó exclusivamente código y el video generado por el estudio. No se descargaron pesos de IA. Los nombres de paquete, versiones y hashes de distribución están en los archivos de bloqueo. Las licencias de las ruedas Python se leyeron en sus carpetas dist-info y los avisos de JavaScript en los paquetes npm. Las versiones de los repositorios de referencia pueden diferir de los artefactos instalados.
+
+| Proyecto | Versión | Licencia o aviso | Uso |
+| --- | --- | --- | --- |
+| OpenCV | opencv-python-headless 5.1.0.95 | [Apache-2.0](https://github.com/opencv/opencv/blob/5.1.0/LICENSE) y [envoltorio MIT y avisos](https://pypi.org/project/opencv-python-headless/5.1.0.95/) | Fotogramas calibrados, flujo óptico y proyección |
+| COLMAP | pycolmap 4.2.1 | [BSD-3](licenses/pycolmap-4.2.1-COPYING.txt) y COPYING.txt de la [rueda](https://pypi.org/project/pycolmap/4.2.1/) | Reconstrucción dispersa en CPU |
+| Open3D | open3d-cpu 0.20.0 | [MIT](https://github.com/isl-org/Open3D/blob/v0.20.0/LICENSE) | Filtrado de puntos |
+| gsplat | 1.5.3 | [Apache-2.0](https://github.com/nerfstudio-project/gsplat/blob/v1.5.3/LICENSE) | Proyección de gaussianas con implementación PyTorch en CPU |
+| PyTorch | 2.14.1+cpu | [BSD y avisos](https://github.com/pytorch/pytorch/blob/v2.14.1/LICENSE) | Ajuste local de color con Adam. Rueda oficial solo CPU |
+| trimesh | 5.2.5 | [MIT](https://github.com/mikedh/trimesh/blob/5.2.5/LICENSE.md) | Construcción y lectura GLB |
+| Manifold | manifold3d 4.0.0 | [Apache-2.0](https://github.com/elalish/manifold/blob/v4.0.0/LICENSE) | Recorte de sólidos |
+| Pint | 0.26.2 | [BSD-3](https://github.com/hgrecco/pint/blob/0.26.2/LICENSE) | Referencias en m, cm y mm |
+| GDAL | 3.10.3 | [MIT y avisos](https://github.com/OSGeo/gdal/blob/v3.10.3/LICENSE.TXT) | CLI local de georreferencia y GeoTIFF |
+| PROJ | 9.6.0 | [MIT y avisos](https://github.com/OSGeo/PROJ/blob/9.6.0/COPYING) | Reproyección a UTM de GDAL con biblioteca del sistema |
+| PlayCanvas splat-transform | 3.13.1 | [MIT](https://unpkg.com/@playcanvas/splat-transform@3.13.1/LICENSE) | Conversión local PLY a SOG en CPU |
+| Spark | 2.4.0 | [MIT](https://unpkg.com/@sparkjsdev/spark@2.4.0/LICENSE) | Vista de gaussianas. Aviso en HTML |
+| three-mesh-bvh | 0.10.1 | [MIT](https://unpkg.com/three-mesh-bvh@0.10.1/LICENSE) | Intersección de rayos al medir. Aviso en HTML |
+| nbformat | 5.11.1 | [BSD-3](https://github.com/jupyter/nbformat/blob/v5.11.1/LICENSE) | Generación y validación del cuaderno de inspección |
+
+La rueda de PyTorch incluye además avisos Apache, BSD, BSL y MIT. Los programas Python y los componentes nativos del equipo de producción se mantienen fuera del visor. La verificación de los archivos de licencia de referencia no equivale a una auditoría de todas las bibliotecas enlazadas, patentes, matrices de pesos ni del producto distribuible. No se autorizó ningún servicio comercial nuevo.

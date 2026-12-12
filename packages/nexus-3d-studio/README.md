@@ -80,8 +80,28 @@ make -j3 -C programs dwg2dxf dxf2dwg
 
 `uv run --locked python n3d capture toma.mp4 --project sitio --distance 2.4` sirve de ejemplo cuando existe una distancia real de 2.4 m entre dos puntos identificables. Se muestrean hasta dos minutos a dos cuadros por segundo. El control detecta falta de duración o escala, estima inmovilidad e informa cambios fuertes de luminancia. La salida se guarda en `out/sitio/capture-preflight`. El código de salida 2 indica que falta material. Si pasa, todavía se requiere revisar visualmente el solapamiento y marcar las referencias. No se envían imágenes a terceros.
 
+## Terreno medible y gaussianas
+
+La [prueba de reconstrucción](evidence/terrain.md) incluye comandos reproducibles, requisitos de calibración y resultados de las dos ejecuciones. El flujo de CPU separa admisión, reconstrucción y ajuste RGB. El visor autónomo permite girar el edificio, alternar la superficie y sus gaussianas y medir en la malla con dos toques. El control en 21,901 nodos se hizo sobre terreno sintético.
+
+## Dos lotes, 200 entradas
+
+`uv run --locked python n3d inventory` resume el inventario. La opción `--full` devuelve el detalle y la evidencia de cada entrada. La [tabla de referencias](reference-lock.csv) conserva revisión, ruta de licencia, SHA-256 y familia identificada en el archivo de cada proyecto. [El registro de decisiones](inventory.py) vincula las operaciones con código y resultados de pruebas. Revisa que existan sus referencias y no vuelve a ejecutar cada prueba.
+
+| Estado | Número |
+| --- | ---: |
+| Proyectos con uso probado localmente | 45 |
+| Pendientes | 41 |
+| Reserva, incluidas alternativas de una función existente | 55 |
+| Revisión de pesos o requisitos de IA | 20 |
+| Excluidos de esta configuración | 6 |
+| Entradas repetidas de la segunda lista | 33 |
+| Total de entradas | 200 |
+
+Los 45 proyectos incluyen componentes de infraestructura y pruebas. No equivalen a 45 productos independientes ni a integraciones certificadas para producción. Dos lotes de 100 referencias se reducen a 167 proyectos únicos. El archivo de licencia de referencia puede cubrir solo un componente o una de varias opciones. Para versiones concretas de ejecución se debe consultar THIRD_PARTY.md y los archivos de bloqueo. No se han descargado modelos generativos ni autorizado excepciones comerciales.
+
 ## Límites y evidencia
 
 La [prueba inicial](evidence/cpu.md) y el [informe de esta revisión](evidence/local.md) documentan alcance, mediciones y comandos. La operación en el teléfono cubre la revisión y consulta de resultados. Los cálculos de producción se ejecutan en el entorno de un agente. El sombreado por vértice, el terreno y la vegetación son aproximaciones. La plantilla se limita a una envolvente rectangular con terraza, frente de 16 a 30 m y fondo de 8 a 16 m. Las plantas son conceptuales. Se requieren más casos reales, revisión profesional y control de licencias transitivas antes de vender un plano técnico.
 
-Quedan pendientes la reconstrucción de un sitio real en Kaggle, el entrenamiento de gaussianas, el terreno a escala, la generación con IA, el panel integral, las herramientas MCP y los controles visuales avanzados. La demostración no publica servicios ni incluye credenciales.
+Quedan pendientes la reconstrucción y validación de un sitio real en Kaggle, el entrenamiento volumétrico completo, la generación con IA, el panel integral, las herramientas MCP y los controles visuales avanzados. La demostración no publica servicios ni incluye credenciales.

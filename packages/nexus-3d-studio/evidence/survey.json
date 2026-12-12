@@ -1,0 +1,392 @@
+{
+  "synthetic": true,
+  "passed": true,
+  "runs": [
+    {
+      "quality": {
+        "fit_m": [
+          0.0011936750079527172,
+          0.0012010565164561659,
+          0.0008344385941550672,
+          0.0008255075919394695
+        ],
+        "check_m": [
+          0.001000249039481837,
+          0.001213792319067343
+        ],
+        "metres_per_unit": 3.247385874757928,
+        "rotation": [
+          [
+            0.9614773511472736,
+            -0.00028721837948120774,
+            0.27488401324272005
+          ],
+          [
+            -0.00934860806900417,
+            -0.9994551384665528,
+            0.031654853024073226
+          ],
+          [
+            0.2747251476621561,
+            -0.03300520714078338,
+            -0.9609561642154134
+          ]
+        ],
+        "translation": [
+          -0.02294641766836714,
+          4.985530173939643,
+          45.03393902004681
+        ],
+        "registered": 40,
+        "views": 40,
+        "sparse_points": 11879,
+        "reliable_tracks": 11860,
+        "reprojection_px": 0.17393378315198973,
+        "synthetic": true,
+        "filtered": 8361,
+        "max_gap_m": 1.090174984372241,
+        "flow": {
+          "stereo_pairs": 11,
+          "refined_nodes": 21894,
+          "coverage": 0.9996803798913292
+        },
+        "grid": {
+          "crs": "EPSG:32614",
+          "anchor_utm": [
+            778671.554100401,
+            1737463.32661599
+          ],
+          "size": [
+            181,
+            121
+          ],
+          "cell_m": 0.2,
+          "vertical": "altura local, sin datum vertical",
+          "orientation": "X este, Y norte"
+        },
+        "earthwork": {
+          "cut_m3": 16.907,
+          "fill_m3": 61.249,
+          "level_m": 0.0,
+          "scope": "Estimación conceptual bajo el rectángulo de la maqueta"
+        },
+        "mesh": {
+          "vertices": 21901,
+          "triangles": 43200,
+          "surface_area_m2": 870.814,
+          "splats": 21901,
+          "trained": false
+        },
+        "lower": [
+          -18.0,
+          -6.599999904632568
+        ],
+        "upper": [
+          18.0,
+          17.40000009536743
+        ],
+        "elevation_range_m": [
+          -1.0403690666743048,
+          1.8628194317856381
+        ],
+        "trained": false,
+        "uploaded": false,
+        "scene": "costa-demo"
+      },
+      "height": {
+        "nodes": 21901,
+        "median_mm": 7.852067443200439,
+        "p95_mm": 29.549744191562645,
+        "max_mm": 88.1644978479229,
+        "rmse_mm": 14.219114078458938
+      },
+      "max_glb_delta_mm": 0.0008583068868972532,
+      "max_tiff_delta_mm": 0.0005528420299327763,
+      "fit": {
+        "initial_psnr_db": 19.71838,
+        "fit_psnr_db": 19.80811,
+        "steps": 128,
+        "train_views": 35,
+        "validation_views": [
+          1,
+          9,
+          17,
+          25,
+          33
+        ],
+        "validation_samples": 103545,
+        "changed_colors": 21899,
+        "trained": "RGB",
+        "fixed": [
+          "position",
+          "rotation",
+          "opacity",
+          "scale"
+        ],
+        "device": "cpu",
+        "metric": "PSNR de muestras RGB antes de comprimir. Separación solo en ajuste de color.",
+        "accepted": true
+      },
+      "mobile": {
+        "colorFit": true,
+        "browser": "158.0.8127.0",
+        "viewport": [
+          390,
+          844
+        ],
+        "offline": true,
+        "measurement": "Distancia · 19.55 m",
+        "splats": 21901,
+        "errors": []
+      },
+      "inputs": {
+        "video": "f64ce372189b95466ddd6a69adfda556099d35b8260e7c51ccbdf6b0f9ca0dad",
+        "controls": "df6a67e4616c756aa06c54142644ca1fe68238b63bf9605e3914d9e3df0b3074",
+        "scene": "e4f8bea845823b3e03f1dd87cfc62db072297feccefd444bb56090180286f744",
+        "building": "db9037608105370aaa4b63134ae8f1eef74d665daf00768c98e9b8a46f46316e"
+      },
+      "timing_s": {
+        "survey": 67.82,
+        "fit": 17.408
+      },
+      "versions": {
+        "opencv-python-headless": "5.1.0.95",
+        "pycolmap": "4.2.1",
+        "open3d-cpu": "0.20.0",
+        "numpy": "2.3.5",
+        "scipy": "1.18.1",
+        "trimesh": "5.2.5",
+        "manifold3d": "4.0.0",
+        "pint": "0.26.2",
+        "splat-transform": "3.13.1",
+        "GDAL": "GDAL 3.10.3, released 2025/04/01",
+        "torch": "2.14.1+cpu",
+        "gsplat": "1.5.3",
+        "nbformat": "5.11.1"
+      },
+      "sha256": {
+        "costa-prueba/survey/manifest.json": "6bed26e7f15974abac3ad33e2a36192cec354d29a7c245faf01d6125e5710c00",
+        "costa-prueba/fit/manifest.json": "a688747b48fdb27e8b8a3e40f422bcfa3566cc0241055a9f0b4cc7a69ddb109f",
+        "costa-prueba/Control-terreno.ipynb": "70f336e872abff464bd74db482b43270fcc4cff41aceb8a064b24af67a7a2d66",
+        "Terreno-3D.html": "a9b5d9ba7a61744e8f2f2340122ff05ea23baf12cdf12b9afd68d3f65c6cb114",
+        "field-check/mobile.json": "453308566723191ba55076ae011314e975b027e77428b87ccb7768a5873d9ea2",
+        "field-check/gaussianas.png": "c4c8d296a2f1958f9d6d44ba67e3edc72db23c2a583009a8b472ecab52bd4172",
+        "field-check/medicion.png": "675ca5f45c1c77fb3117d534702ab79945bbaa96bdd78386eb74f13afb6c922d",
+        "field-check/relieve.png": "bc6e220e9b1ce2675d3f72fb3d4744fe4ac1dcded192b5bfcec8829588ea2c2c"
+      },
+      "survey_files": {
+        "muestras.ply": "70cb73239b730c78f1cfe447d649ca4fd9914b2590fdcaf5a7338146e97ab8cc",
+        "nube.ply": "c1590190940f118fdeadb934e19004756fcb172fb0a020dc26ad495152faf5ef",
+        "ortofoto.jpg": "349248df23cb1f95573de90f7ff3c0a77b7588b4d65f45c3ebeac6efca639f06",
+        "quality.json": "05a700aa9731b1d2327d320fea6a5445b0413e86a564cd98a41e362d860acf85",
+        "relieve.tif": "343155f198f916ae0760dff323208feb2910e365bf409b02dd07f9b8f0133e71",
+        "sparse/0/cameras.bin": "f702db0abf4f26ec28a232405add9b7358804704995aabc4e9c63538f9b2d1f4",
+        "sparse/0/frames.bin": "92900432a135659fded1cff0577cbcdf9f8caa8817a664fddb31986f08ef50ea",
+        "sparse/0/images.bin": "591bba13c83c20b535573cc7ffba246d10abac11e5f6f0b1b248e9490d977425",
+        "sparse/0/points3D.bin": "a35a49e7b16edccf36452b4a53460988a92e5ced067c49f4c37954b954f1642f",
+        "sparse/0/rigs.bin": "73e4d5f0da0a84a5711b46ae716a149f1532832f95bb09b4b01e73cf2c5afbe9",
+        "surface.npy": "0f92e632ada4edc80f88f0dee6ad1a6b19e820c14ab675b588fac95a44619b5f",
+        "terreno.glb": "83e30678574df3f73ee4dc1fdc5ff6db14e7101a743dac40be8566e9903388b8",
+        "terreno.sog": "59e5ebd688bd4574486c86303e997a2ca9687269eca51792073709abba587627"
+      },
+      "fit_files": {
+        "color.ply": "5f36fcfc0834b16b1e879b6b2cb6d22e6e3ad608c27d1fb0fee45c7761c59032",
+        "color.sog": "704053bac7f333e6a3ae7d3ab266b64d81241fc88a7c4688cb7244eddbaf3d9c",
+        "metrics.json": "87a2bdfc858fbe26e2331a4088904f813075b013ae19ad4622b660ae91f960a5"
+      }
+    },
+    {
+      "quality": {
+        "fit_m": [
+          0.001204873392958951,
+          0.001212273598121306,
+          0.0008475972752613287,
+          0.0008390555209818076
+        ],
+        "check_m": [
+          0.0010130271791816072,
+          0.001212296886689347
+        ],
+        "metres_per_unit": 3.2473343277522555,
+        "rotation": [
+          [
+            0.9614701078190315,
+            -0.0002984288259623114,
+            0.274909335437515
+          ],
+          [
+            -0.009356776674930381,
+            -0.9994555480773604,
+            0.03163950296131969
+          ],
+          [
+            0.27475021838156155,
+            -0.03299270158110281,
+            -0.9609494259021464
+          ]
+        ],
+        "translation": [
+          -0.02310950401354787,
+          4.985669738869627,
+          45.033915929391476
+        ],
+        "registered": 40,
+        "views": 40,
+        "sparse_points": 11881,
+        "reliable_tracks": 11861,
+        "reprojection_px": 0.17390405551728408,
+        "synthetic": true,
+        "filtered": 8360,
+        "max_gap_m": 1.0901399352345635,
+        "flow": {
+          "stereo_pairs": 11,
+          "refined_nodes": 21894,
+          "coverage": 0.9996803798913292
+        },
+        "grid": {
+          "crs": "EPSG:32614",
+          "anchor_utm": [
+            778671.554100401,
+            1737463.32661599
+          ],
+          "size": [
+            181,
+            121
+          ],
+          "cell_m": 0.2,
+          "vertical": "altura local, sin datum vertical",
+          "orientation": "X este, Y norte"
+        },
+        "earthwork": {
+          "cut_m3": 16.908,
+          "fill_m3": 61.256,
+          "level_m": 0.0,
+          "scope": "Estimación conceptual bajo el rectángulo de la maqueta"
+        },
+        "mesh": {
+          "vertices": 21901,
+          "triangles": 43200,
+          "surface_area_m2": 870.815,
+          "splats": 21901,
+          "trained": false
+        },
+        "lower": [
+          -18.0,
+          -6.599999904632568
+        ],
+        "upper": [
+          18.0,
+          17.40000009536743
+        ],
+        "elevation_range_m": [
+          -1.040368786109072,
+          1.8626269302872314
+        ],
+        "trained": false,
+        "uploaded": false,
+        "scene": "costa-demo"
+      },
+      "height": {
+        "nodes": 21901,
+        "median_mm": 7.894447227055748,
+        "p95_mm": 29.577328192859078,
+        "max_mm": 88.08865977328028,
+        "rmse_mm": 14.252184136241857
+      },
+      "max_glb_delta_mm": 0.0008583068868972532,
+      "max_tiff_delta_mm": 0.0005443407142813328,
+      "fit": {
+        "initial_psnr_db": 19.7167,
+        "fit_psnr_db": 19.80565,
+        "steps": 128,
+        "train_views": 35,
+        "validation_views": [
+          1,
+          9,
+          17,
+          25,
+          33
+        ],
+        "validation_samples": 103545,
+        "changed_colors": 21899,
+        "trained": "RGB",
+        "fixed": [
+          "position",
+          "rotation",
+          "opacity",
+          "scale"
+        ],
+        "device": "cpu",
+        "metric": "PSNR de muestras RGB antes de comprimir. Separación solo en ajuste de color.",
+        "accepted": true
+      },
+      "mobile": {
+        "colorFit": true,
+        "browser": "158.0.8127.0",
+        "viewport": [
+          390,
+          844
+        ],
+        "offline": true,
+        "measurement": "Distancia · 19.55 m",
+        "splats": 21901,
+        "errors": []
+      },
+      "inputs": {
+        "video": "f64ce372189b95466ddd6a69adfda556099d35b8260e7c51ccbdf6b0f9ca0dad",
+        "controls": "df6a67e4616c756aa06c54142644ca1fe68238b63bf9605e3914d9e3df0b3074",
+        "scene": "e4f8bea845823b3e03f1dd87cfc62db072297feccefd444bb56090180286f744",
+        "building": "db9037608105370aaa4b63134ae8f1eef74d665daf00768c98e9b8a46f46316e"
+      },
+      "timing_s": {
+        "survey": 67.01,
+        "fit": 17.065
+      },
+      "versions": {
+        "opencv-python-headless": "5.1.0.95",
+        "pycolmap": "4.2.1",
+        "open3d-cpu": "0.20.0",
+        "numpy": "2.3.5",
+        "scipy": "1.18.1",
+        "trimesh": "5.2.5",
+        "manifold3d": "4.0.0",
+        "pint": "0.26.2",
+        "splat-transform": "3.13.1",
+        "GDAL": "GDAL 3.10.3, released 2025/04/01",
+        "torch": "2.14.1+cpu",
+        "gsplat": "1.5.3",
+        "nbformat": "5.11.1"
+      },
+      "sha256": {
+        "segunda-prueba/survey/manifest.json": "bb6c2d4d77173267d3729e84f8ea1d6e38022f61a92aae78c1d4f42e2f506421",
+        "segunda-prueba/fit/manifest.json": "a82b1f0f4e3ff36cee1d70eecfed9e6b97c4c468b443b0fc0749a36a87a417a8",
+        "segunda-prueba/Control-terreno.ipynb": "b0b97e721fac7a197d1b71746a732b79afb70a21bdec0a25cd479a422ee48774",
+        "Repeticion.html": "21b371443b0ad3a3819c20baa5cf6c5692060024b676eeb14fab90f33cb48d54",
+        "repeat-check/mobile.json": "453308566723191ba55076ae011314e975b027e77428b87ccb7768a5873d9ea2",
+        "repeat-check/gaussianas.png": "0e63b9e9f7697029ead9e2e05507be6399dbeafa6e6c790d568bd48bf273e857",
+        "repeat-check/medicion.png": "f2eaf08d99783891d15e88cb4d748c3233e7a8747bdfb9493027ba6655acaa94",
+        "repeat-check/relieve.png": "10de6e0b5efba760de8b770c61400c2b2691c909b6fe65fdc0a787d7ec27bb56"
+      },
+      "survey_files": {
+        "muestras.ply": "4fbecbf475a918dc542f1c52d43a4e4e713c230cba16814921e9a3099602aa81",
+        "nube.ply": "a091041607562d5b6a87b57b673c11554c825c28866b9b1d64c16d63ebb228e5",
+        "ortofoto.jpg": "9f538b74383e49b5bcaf84691bc9cb4246ab5df833b8326ed3f6a8cd046f70ac",
+        "quality.json": "b019f50143544cdb02e225aec2d9655e13207aaa8250784ac80a229b390c1d71",
+        "relieve.tif": "43cfecae4ec8a4dee0dc4b9783dd3ee1e9f6e194522bc9cc6c65dfaef2bab600",
+        "sparse/0/cameras.bin": "f702db0abf4f26ec28a232405add9b7358804704995aabc4e9c63538f9b2d1f4",
+        "sparse/0/frames.bin": "86103fe1a4cadb56275f565e01f009e7e803099d55f7347e714d8848741bd47a",
+        "sparse/0/images.bin": "33fd968d36a9a121e82e3eee5b98fe83802665e9fe15c2872a00411255adbf16",
+        "sparse/0/points3D.bin": "e772196bf3e3359a07675c0cf87a6272c572d3dee39d0c74293fcdd35534c2c5",
+        "sparse/0/rigs.bin": "73e4d5f0da0a84a5711b46ae716a149f1532832f95bb09b4b01e73cf2c5afbe9",
+        "surface.npy": "8d5155ca5c75bd7ea364136b0e76f24203e28415d9aef2483fc70072731b83a7",
+        "terreno.glb": "e3a438e05a0491276bf7910c927ef5951c1b803c955f0954cc06e70c4ed4c7bc",
+        "terreno.sog": "753b7cd081c2b1d6ff3e0c6ff3e25721532895d97dad35beb10a01fd82aa0de2"
+      },
+      "fit_files": {
+        "color.ply": "21079751a1a241fe31a5824e9db7acde835091bdac155f0fb72951fce543fa3b",
+        "color.sog": "17b173e87ee9d98bda032f239781d4c74037fe099e6c1fb268c60a16199c1aa7",
+        "metrics.json": "b2e95683ec81431782797c62fbf43de15a75b8fcfd5279a0c3cac82807552f44"
+      }
+    }
+  ]
+}

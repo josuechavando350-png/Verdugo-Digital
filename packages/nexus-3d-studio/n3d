@@ -203,5 +203,33 @@ def check_capture(source:Path=typer.Argument(...,exists=True,dir_okay=False),
         raise typer.Exit(2)
 
 
+@app.command("survey")
+def survey_terrain(video:Path=typer.Argument(...,exists=True,dir_okay=False),
+                   control:Path=typer.Argument(...,exists=True,dir_okay=False),
+                   project:str=typer.Option(...),scene:Path=Path("scene.yaml")):
+    """Reconstruir en CPU con el grupo survey y controles métricos explícitos."""
+    from survey import run_survey
+    print(run_survey(video,control,scene,directory(project)))
+
+
+@app.command("fit")
+def fit_colors(video:Path=typer.Argument(...,exists=True,dir_okay=False),
+               control:Path=typer.Argument(...,exists=True,dir_okay=False),
+               project:str=typer.Option(...)):
+    """Ajustar los colores con PyTorch y gsplat sobre la malla de un levantamiento local."""
+    from fitting import fit
+    print(json.dumps(fit(video,control,directory(project)),ensure_ascii=False,indent=2))
+
+
+@app.command("inventory")
+def review_inventory(full:bool=False):
+    """Ver decisiones y evidencia del inventario, sin instalar proyectos."""
+    from inventory import inventory
+    result=inventory()
+    if not full:
+        result.pop("rows")
+    print(json.dumps(result,ensure_ascii=False,indent=2))
+
+
 if __name__=="__main__":
     app()

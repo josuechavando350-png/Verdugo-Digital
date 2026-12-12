@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es-MX">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f5ee">
+<title>Relieve · Nexus 3D Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#1e3532;font:15px/1.35 system-ui,sans-serif}
+main{max-width:1150px;margin:auto;padding:0 clamp(14px,4vw,42px) 24px}
+header,nav,footer,.row,dl{display:flex;justify-content:space-between;align-items:center;gap:6px}
+header,footer{font-size:11px;letter-spacing:.09em;padding:18px 0;text-transform:uppercase}
+header{border-bottom:1px solid #bdc7bb}header strong:before{content:"";display:inline-block;background:#bd501f;width:10px;height:10px;margin-right:9px}
+h1{margin:19px 0;font:normal clamp(36px,5vw,62px)/1.04 Georgia,serif;letter-spacing:-.04em}
+button{font:inherit;border:0;background:#fff;color:inherit;cursor:pointer;border-radius:30px;font-weight:500;min-height:44px;padding:10px 14px}
+button[aria-pressed=true]{background:#1e3936;color:#fff}button:disabled{opacity:.6}#measure[aria-pressed=true]{background:#b8440c}
+figure{margin:0;position:relative;height:clamp(355px,55vh,620px);overflow:hidden;border-radius:10px;background:#e6e8df}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+nav{position:absolute;top:12px;left:12px;right:12px;justify-content:start;flex-wrap:wrap;pointer-events:none}
+nav button{pointer-events:auto;font-size:14px;box-shadow:0 1px 6px #14372e0d}
+#start{position:absolute;inset:auto 14px 14px auto;box-shadow:0 2px 8px #183b3620}
+aside{position:absolute;left:15px;bottom:15px;pointer-events:none;max-width:61%;font-size:12px;line-height:1.55;background:#fcfcf3ec;border-radius:4px;padding:7px 11px}
+aside b{display:block;font-weight:600}#tip{margin:13px 0;font-size:14px;min-height:38px;color:#425b54}
+dl{margin:6px 0 0;padding:16px 0 20px;border-block:1px solid #bdc7bb;justify-content:space-around}
+dt{font-size:11px;letter-spacing:.07em;text-transform:uppercase}dd{font:normal clamp(23px,3.5vw,32px) Georgia,serif;margin:4px 0 0}
+footer{letter-spacing:0;font-size:12px;text-transform:none;gap:18px;align-items:start}footer a{color:inherit;white-space:nowrap;text-underline-offset:4px}
+#lab{color:#91421d}.row button{border:1px solid #b8c1b7}
+[hidden]{display:none!important}@media(max-width:500px){nav button{padding:8px 11px;font-size:13px}figure{height:clamp(330px,51svh,480px)}dt{font-size:10px}header{font-size:10px}}
+</style>
+<main>
+<header><strong>Nexus / 3D Studio</strong><span id="lab">Prueba sintética</span></header>
+<div class="row"><h1>Casa Marea</h1><button id="measure" aria-pressed="false" disabled>Medir</button></div>
+<figure>
+<canvas aria-label="Relieve reconstruido y maqueta del edificio"></canvas>
+<nav aria-label="Capas"><button id="mesh" aria-pressed="true" disabled>Relieve</button><button id="sog" aria-pressed="false" disabled>Gaussianas</button><button id="house" aria-pressed="true" disabled>Edificio</button></nav>
+<aside hidden><b id="reading"></b><span id="dz"></span></aside>
+<button id="start" disabled>Centrar</button>
+</figure>
+<p id="tip" role="status">Preparando la maqueta…</p>
+<dl><div><dt>Vistas</dt><dd id="views">—</dd></div><div><dt>Superficie</dt><dd id="area">—</dd></div><div><dt>Desnivel</dt><dd id="rise">—</dd></div></dl>
+<footer><span id="scope">El terreno es una simulación. Las distancias son aproximadas y no tienen validez topográfica.</span><a id="download" download="terreno.glb">Bajar terreno ↓</a></footer>
+</main>
+<script type="application/json" id="assets">__FILES__</script>
+</html>
