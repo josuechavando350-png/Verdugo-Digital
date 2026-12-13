@@ -2,6 +2,30 @@
 
 Prueba de producción en CPU, separada del catálogo comercial y SQLite de Verdugo Digital, con una herramienta de previsualización en el MCP existente. La demostración base usa **Casa Marea**, un edificio ficticio de cuatro niveles. No contiene planos ni información de clientes. No despliega servicios, compra cómputo o activa cuentas.
 
+## Taller de piezas y maqueta conectada
+
+El [registro de la prueba](evidence/finish.json) distingue 137 orígenes usados por la cadena anterior y 24 componentes adicionales. En las dos listas hay otras 33 referencias duplicadas y seis excluidas. Para conocer la operación exacta de cada repositorio usa `n3d inventory --finish --full`. La consulta sin esta opción conserva el inventario histórico del visor. El recuento de componentes no acredita 161 modelos de IA ni una plataforma general de generación 3D.
+
+La salida principal es `out/<proyecto>/finish/Taller-3D.html`. Se puede abrir en un navegador con WebGL 2 sin servidor. La pestaña Pieza crea sólidos de revolución a partir de una silueta. Ajusta altura, diámetro, estrías y material. Usa una foto frontal de una pieza sin asas con fondo uniforme o transparente. La muestra inicial se preparó en CPU con BiRefNet. La carga de una foto nueva en el teléfono usa contraste con el fondo y detección de bordes por filas. La boca y la base se cierran. La exportación DXF representa la sección exterior sin estrías, en milímetros.
+
+**Colocar en las terrazas** incorpora copias del modelo a la geometría del jardín en memoria. Las copias conservan el tamaño real de la pieza. Revisa posibles cruces con muebles y vegetación. Abre el panel de Maqueta y guarda una copia portátil para conservar el jardín y las modificaciones de ventas. La copia es privada. El JSON de Pieza guarda los ajustes del editor. En Archivos se descargan los resultados originales del proceso de CPU.
+
+### Ejecutar y comprobar
+
+Se requieren las instalaciones de la cadena de estudio y del visor ampliado, Linux x86-64, Go 1.27.5, g++ con C++17, libtesseract.so.5 de Tesseract 5.5.0, FFmpeg con libx264 y Chromium. Configura CHROME_PATH si se utiliza un ejecutable local. La instalación de fuentes públicas se ejecuta antes de abrir la escena. La ejecución sobre el proyecto bloquea los sockets de red. El taller usa el perfil de Python `uv sync --locked --group chain` y las dependencias de `npm ci --ignore-scripts` ya instaladas.
+
+~~~sh
+.venv/bin/python n3d forge-assets
+.venv/bin/python n3d estate out/private/site.json --project estudio-04 --demo-terrain --finish
+.venv/bin/python n3d finish-check --project estudio-04
+.venv/bin/python n3d inventory --finish
+.venv/bin/python n3d finish-report > out/integraciones.html
+~~~
+
+En un proyecto que ya tenga una salida `plus` verificada, ejecutar únicamente `.venv/bin/python n3d finish --project estudio-03` y la verificación correspondiente. La salida se crea de forma atómica y se rechaza sobrescribir versiones. Para cambiar a una captura propia se sustituye `--demo-terrain` por `--capture` y el directorio de la captura calibrada. En modo plano se omiten las operaciones que dependen de la superficie levantada. El informe de inventario muestra el estudio de prueba documentado. Cada ejecución nueva tiene su propio comprobante y manifiesto.
+
+La [bitácora del taller](evidence/finish.md) describe las pruebas y los límites. Las referencias a pesos pendientes del inventario histórico siguen aplicando a los modelos completos. El listado de [componentes y licencias](THIRD_PARTY.md) distingue estos modelos de las funciones parciales.
+
 ## Visor ampliado para estudios inmobiliarios
 
 La [evidencia de la ampliación](evidence/plus.json) registra 137 orígenes distintos. Los 127 de la cadena base se verificaron otra vez a partir de sus manifiestos y archivos. Se ejecutaron diez integraciones adicionales sobre esas salidas, sin volver a renderizar la escena original. Faltan 24 proyectos. Esta cobertura incluye componentes concretos y pruebas. No acredita 137 programas completos en el teléfono, ni generación 3D general a partir de texto o fotos.
@@ -112,7 +136,7 @@ make -j3 -C programs dwg2dxf dxf2dwg
 
 La [prueba de reconstrucción](evidence/terrain.md) incluye comandos reproducibles, requisitos de calibración y resultados de las dos ejecuciones. El flujo de CPU separa admisión, reconstrucción y ajuste RGB. El visor autónomo permite girar el edificio, alternar la superficie y sus gaussianas y medir en la malla con dos toques. El control en 21,901 nodos se hizo sobre terreno sintético.
 
-## Dos lotes, 200 entradas
+## Inventario histórico del visor ampliado, antes del taller
 
 `uv run --locked python n3d inventory` resume el inventario. La opción `--full` devuelve el detalle y la evidencia de cada entrada. La [tabla de referencias](reference-lock.csv) conserva revisión, ruta de licencia, SHA-256 y familia identificada en el archivo de cada proyecto. [El registro de decisiones](inventory.py) vincula las operaciones con código y resultados de pruebas. Revisa que existan sus referencias y no vuelve a ejecutar cada prueba.
 

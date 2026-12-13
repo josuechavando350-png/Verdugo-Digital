@@ -222,10 +222,13 @@ def fit_colors(video:Path=typer.Argument(...,exists=True,dir_okay=False),
 
 
 @app.command("inventory")
-def review_inventory(full:bool=False):
+def review_inventory(full:bool=False,finish:bool=False):
     """Ver decisiones y evidencia del inventario, sin instalar proyectos."""
     from inventory import inventory
     result=inventory()
+    if finish:
+        from forge.report import augment
+        result=augment(result)
     if not full:
         result.pop("rows")
     print(json.dumps(result,ensure_ascii=False,indent=2))
@@ -283,9 +286,11 @@ def generate(image:Path=typer.Argument(...,exists=True,dir_okay=False),project:s
 @app.command("estate")
 def estate(source:Path=typer.Argument(...,exists=True,dir_okay=False),project:str=typer.Option(...),
            chain:bool=typer.Option(False,"--chain"),plus:bool=typer.Option(False,"--plus"),
+           finish:bool=typer.Option(False,"--finish"),
            demo_terrain:bool=typer.Option(False,"--demo-terrain"),
            capture:Path|None=typer.Option(None,"--capture",exists=True,file_okay=False)):
     """Crear un estudio local del conjunto a partir de un JSON privado."""
+    plus = plus or finish
     chain = chain or plus
     if (demo_terrain and capture) or ((demo_terrain or capture) and not chain):
         raise typer.BadParameter("Usa --chain y una sola fuente de terreno")
@@ -305,6 +310,9 @@ def estate(source:Path=typer.Argument(...,exists=True,dir_okay=False),project:st
         if plus:
             from plus.run import build
             print(json.dumps(build(location),indent=2))
+            if finish:
+                from forge.run import build as finish_build
+                print(json.dumps(finish_build(location),indent=2))
 
 
 @app.command("chain-assets")
@@ -347,6 +355,34 @@ def plus_check(project:str=typer.Option(...)):
     """Verificar la cadena base y los resultados del visor ampliado."""
     from plus.run import verify_project
     print(json.dumps(verify_project(directory(project)),indent=2,ensure_ascii=False))
+
+
+@app.command("forge-assets")
+def forge_assets():
+    """Verificar fuentes y compilar herramientas de taller sin leer proyectos."""
+    from forge.setup import install
+    print(install())
+
+
+@app.command("finish")
+def finish(project:str=typer.Option(...)):
+    """Crear el taller de piezas sobre una maqueta plus verificada."""
+    from forge.run import build
+    print(json.dumps(build(directory(project)),indent=2,ensure_ascii=False))
+
+
+@app.command("finish-check")
+def finish_check(project:str=typer.Option(...)):
+    """Comprobar archivos, vínculos y pruebas móviles del taller."""
+    from forge.run import verify_project
+    print(json.dumps(verify_project(directory(project)),indent=2,ensure_ascii=False))
+
+
+@app.command("finish-report")
+def finish_report():
+    """Generar el informe HTML de la ejecución documentada, sin datos personales."""
+    from finish_report import render
+    print(render(json.loads((ROOT/"evidence/finish.json").read_bytes())))
 
 
 @app.command("chain-check")

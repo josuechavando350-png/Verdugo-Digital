@@ -1,0 +1,262 @@
+{
+  "1.license": {
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "url": "https://raw.githubusercontent.com/black-forest-labs/flux2/50fe5162777813d869182b139e83b10743caef15/LICENSE.md"
+  },
+  "1-sampling.py": {
+    "sha256": "f1a1e89651d450c05ab87840ed65011a2d25b83d811c61853ec6ed38e938d640",
+    "url": "https://raw.githubusercontent.com/black-forest-labs/flux2/50fe5162777813d869182b139e83b10743caef15/src/flux2/sampling.py"
+  },
+  "4.license": {
+    "sha256": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7",
+    "url": "https://raw.githubusercontent.com/facebookresearch/dinov2/7764ea0f912e53c92e82eb78a2a1631e92725fc8/LICENSE"
+  },
+  "4-knn.py": {
+    "sha256": "5f59977c5d697579d64b1acb19244d819c54a253cdcf1b023b818418bdf841e1",
+    "url": "https://raw.githubusercontent.com/facebookresearch/dinov2/7764ea0f912e53c92e82eb78a2a1631e92725fc8/dinov2/eval/knn.py"
+  },
+  "5.license": {
+    "sha256": "78446e29c48900cda82620a8df183cca61f0a595e05a49d0401a5fd604dd1870",
+    "url": "https://raw.githubusercontent.com/ByteDance-Seed/Depth-Anything-3/3d835ec1a5802d64a8b8b15f817a1ab54809bfe4/LICENSE"
+  },
+  "5-geometry.py": {
+    "sha256": "3d67391f2eeed57ee5d07387947dea7a5d99fc0ce0a63c6890485183c851c29b",
+    "url": "https://raw.githubusercontent.com/ByteDance-Seed/Depth-Anything-3/3d835ec1a5802d64a8b8b15f817a1ab54809bfe4/src/depth_anything_3/utils/geometry.py"
+  },
+  "6.license": {
+    "sha256": "ade0a66629bdd7e01e46b3296b3851cff0fd27989bca53da470ad6e96ed620fb",
+    "url": "https://raw.githubusercontent.com/VAST-AI-Research/TripoSR/107cefdc244c39106fa830359024f6a2f1c78871/LICENSE"
+  },
+  "6-utils.py": {
+    "sha256": "d9d1a645fef7ea489615bff3471fd01a4941a2c0e138c5dff5daae619563279b",
+    "url": "https://raw.githubusercontent.com/VAST-AI-Research/TripoSR/107cefdc244c39106fa830359024f6a2f1c78871/tsr/utils.py"
+  },
+  "7.license": {
+    "sha256": "0fc2acd0176b345d3da59f466861ad09b78698de4200739aeaa2ffc9ae7a6842",
+    "url": "https://raw.githubusercontent.com/VAST-AI-Research/TripoSG/fc5c40990181e2a756c4e0b1c2f4d6b5202faf8c/LICENSE"
+  },
+  "7-inference_utils.py": {
+    "sha256": "6ff6ed1fa064389913bf55b188f152ad8aae4f5bd15dfff6027ade7515dc8dca",
+    "url": "https://raw.githubusercontent.com/VAST-AI-Research/TripoSG/fc5c40990181e2a756c4e0b1c2f4d6b5202faf8c/triposg/inference_utils.py"
+  },
+  "8.license": {
+    "sha256": "ae8c80719a5c916e5fd99fd3da99f8cf74be1589e9e4a11d5754898967a54e1f",
+    "url": "https://raw.githubusercontent.com/wgsxm/PartCrafter/3d773bf02fad51c7ab31a5615573fec93b287b30/LICENSE"
+  },
+  "8-smoothing.py": {
+    "sha256": "434478ad1ff8fe1569eaab4e7ad4b84873ddf6213729bbc0c992ac31d6a43191",
+    "url": "https://raw.githubusercontent.com/wgsxm/PartCrafter/3d773bf02fad51c7ab31a5615573fec93b287b30/src/utils/smoothing.py"
+  },
+  "9.license": {
+    "sha256": "d6ee0be05753b9078358b9a5a2ff2e343ea94565749ddc44324f346050d9255c",
+    "url": "https://raw.githubusercontent.com/VAST-AI-Research/UniRig/6793c6640ff01c8fb389f3993434124bb43d2933/LICENSE"
+  },
+  "9-sampler.py": {
+    "sha256": "0b4cc15a0b2ac97f3bc360dfa02cc1f4dc154dee0579d2918eb4917b6c99af52",
+    "url": "https://raw.githubusercontent.com/VAST-AI-Research/UniRig/6793c6640ff01c8fb389f3993434124bb43d2933/src/data/sampler.py"
+  },
+  "45.license": {
+    "sha256": "179f37347fde9030609578b02539af12bc66b39c291de1c30d8525c6cd390036",
+    "url": "https://raw.githubusercontent.com/triton-inference-server/server/48cea53ff1bec002b0e7c1129b589427989f88c6/LICENSE"
+  },
+  "45-classification.cc": {
+    "sha256": "d621bc7bedc1147b7d169394e7bf6f42721e4f6c56e090ca8c37ef42cad4e21f",
+    "url": "https://raw.githubusercontent.com/triton-inference-server/server/48cea53ff1bec002b0e7c1129b589427989f88c6/src/classification.cc"
+  },
+  "47.license": {
+    "sha256": "6aab9afd99ceb1dcaf6a0d91386b46baef9bce17ae4006044e0f231e31430b69",
+    "url": "https://raw.githubusercontent.com/temporalio/temporal/4ee57f7a43b50e5aff4e98771e2805b7cd2dc6ab/LICENSE"
+  },
+  "47-interface.go": {
+    "sha256": "2c6c6b69a12fd69f4753dcc2929bed16c61444941ddd4c08cb4148d82c34c24a",
+    "url": "https://raw.githubusercontent.com/temporalio/temporal/4ee57f7a43b50e5aff4e98771e2805b7cd2dc6ab/common/collection/interface.go"
+  },
+  "47-priority_queue.go": {
+    "sha256": "4b42642f53765c957a0115c3d823a0139a09d7719af9c89f08cb74ae25b5f7fb",
+    "url": "https://raw.githubusercontent.com/temporalio/temporal/4ee57f7a43b50e5aff4e98771e2805b7cd2dc6ab/common/collection/priority_queue.go"
+  },
+  "59.license": {
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "url": "https://raw.githubusercontent.com/tesseract-ocr/tesseract/8feb892acb0eb7cb5d7763a0d4f9e578787c54eb/LICENSE"
+  },
+  "72.license": {
+    "sha256": "0e6031ed3e62dc91dc8b1c8f240abd200b1083f60773362e64e339fe01d1bf18",
+    "url": "https://raw.githubusercontent.com/cvg/LightGlue/5a650c444718caffc2669dc0094cde908f42dd73/LICENSE"
+  },
+  "72-sift.py": {
+    "sha256": "df01ab3252fa6296afaf6a773381f14951600c180ce2ef2c6318668515ce3c0b",
+    "url": "https://raw.githubusercontent.com/cvg/LightGlue/5a650c444718caffc2669dc0094cde908f42dd73/lightglue/sift.py"
+  },
+  "84.license": {
+    "sha256": "e71783cf069a74ccd462ced30e3b0220c0da3b6524b2acc6af2439150ad32b60",
+    "url": "https://raw.githubusercontent.com/AcademySoftwareFoundation/OpenShadingLanguage/81c6fa49dfa04e815876672465e1e1e5e6ad9138/LICENSE.md"
+  },
+  "84-metal.osl": {
+    "sha256": "03d0d9ac1a6385c3d8589149ad1fac10129386c5ac507c41d06823f959e93ca1",
+    "url": "https://raw.githubusercontent.com/AcademySoftwareFoundation/OpenShadingLanguage/81c6fa49dfa04e815876672465e1e1e5e6ad9138/src/shaders/metal.osl"
+  },
+  "85.license": {
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "url": "https://raw.githubusercontent.com/mmp/pbrt-v4/20e41fd83789f12550e2c31b2047898c9e20e46c/LICENSE.txt"
+  },
+  "85-spectrum.h": {
+    "sha256": "d55747a1fb39f62025006d58fe1462e5faed2414d456b94b05ec2bbd82f501f8",
+    "url": "https://raw.githubusercontent.com/mmp/pbrt-v4/20e41fd83789f12550e2c31b2047898c9e20e46c/src/pbrt/util/spectrum.h"
+  },
+  "85-spectrum.cpp": {
+    "sha256": "4c907c7655ad5431bd2797692b963ac34bc6a533c7a053a16e6988aea03c750b",
+    "url": "https://raw.githubusercontent.com/mmp/pbrt-v4/20e41fd83789f12550e2c31b2047898c9e20e46c/src/pbrt/util/spectrum.cpp"
+  },
+  "86.license": {
+    "sha256": "02d70b593dd8e9355dd8e1ca8d13c303bee5bcaf3065b66ff6e4f534e1e6a2c1",
+    "url": "https://raw.githubusercontent.com/google/filament/e0f90eb519105fa148c750c0f771fce2404043ed/LICENSE"
+  },
+  "87.license": {
+    "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+    "url": "https://raw.githubusercontent.com/microsoft/UVAtlas/3a7eaedb26dec6c1a5b5321692b6da2a6902cd4c/LICENSE"
+  },
+  "90.license": {
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "url": "https://raw.githubusercontent.com/KhronosGroup/OpenXR-SDK-Source/040046ba7934bf01265b6e95b8a2bd674a2f20f9/LICENSE"
+  },
+  "90-xr_linear.h": {
+    "sha256": "a6ce9694e45eb8ae866d22096899bce2ad47118d03e2b8e869a2e04ecb21ba6c",
+    "url": "https://raw.githubusercontent.com/KhronosGroup/OpenXR-SDK-Source/040046ba7934bf01265b6e95b8a2bd674a2f20f9/src/common/xr_linear.h"
+  },
+  "144.license": {
+    "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "url": "https://raw.githubusercontent.com/Kim2091/PBRify_Remix/190db5378909749bdbad0f951b5724ba066ea32d/LICENSE"
+  },
+  "144-chain.json": {
+    "sha256": "91657aff24147ffa65bff7a074bac92b5a62c3084ec137c8a927e100130f842d",
+    "url": "https://raw.githubusercontent.com/Kim2091/PBRify_Remix/190db5378909749bdbad0f951b5724ba066ea32d/PBR%20Upscale%20Chain.chn"
+  },
+  "146.license": {
+    "sha256": "d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb",
+    "url": "https://raw.githubusercontent.com/microsoft/TRELLIS.2/75fbf0183001ed9876c8dbb35de6b68552ee08bd/LICENSE"
+  },
+  "146-npz.py": {
+    "sha256": "485eba0857a65db8b4cd0825b2e76480ef14f0d08f6068657e85e42375cd9f82",
+    "url": "https://raw.githubusercontent.com/microsoft/TRELLIS.2/75fbf0183001ed9876c8dbb35de6b68552ee08bd/o-voxel/o_voxel/io/npz.py"
+  },
+  "152.license": {
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "url": "https://raw.githubusercontent.com/Wan-Video/Wan2.2/1ea34ff48f87168174e12956e200b1d908b1c5ff/LICENSE.txt"
+  },
+  "152-utils.py": {
+    "sha256": "905850d9814ac99222b4dbb28016abcd6306e5ca161493b498b1c4afb5a99e89",
+    "url": "https://raw.githubusercontent.com/Wan-Video/Wan2.2/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/utils/utils.py"
+  },
+  "153.license": {
+    "sha256": "4a699ec4863d96a91fc265948a0c90033f7e8735d515524dcf3444736406e0c2",
+    "url": "https://raw.githubusercontent.com/xinntao/Real-ESRGAN/a4abfb2979a7bbff3f69f58f58ae324608821e27/LICENSE"
+  },
+  "153-extract_subimages.py": {
+    "sha256": "290edeb618d27d4f79078ea5b0e5c2a419382fc5e358fdd90a9f254f491e47e5",
+    "url": "https://raw.githubusercontent.com/xinntao/Real-ESRGAN/a4abfb2979a7bbff3f69f58f58ae324608821e27/scripts/extract_subimages.py"
+  },
+  "154.license": {
+    "sha256": "7932fb49341512b959b1744a6d9cbb39e5a1ec89da438a34d0454d5d8df9fecd",
+    "url": "https://raw.githubusercontent.com/hzwer/Practical-RIFE/bbfd2ea90910789a860ea3e2b32a240cd577b75e/LICENSE"
+  },
+  "154-warplayer.py": {
+    "sha256": "feb3af9475b724749b023d1913c3b135431eff13d0045b8efb472a699058385f",
+    "url": "https://raw.githubusercontent.com/hzwer/Practical-RIFE/bbfd2ea90910789a860ea3e2b32a240cd577b75e/model/warplayer.py"
+  },
+  "155.license": {
+    "sha256": "b458637616125d96702f04666c7717d3a1ade0824f6ea6ccf512b4828f35c8d5",
+    "url": "https://raw.githubusercontent.com/cvg/GeoCalib/1dedb29f94fc11b896c5f572005978aeebccd67f/LICENSE"
+  },
+  "155-misc.py": {
+    "sha256": "1aedafacca78d0c2c0c36db2bf6eae643cca43f9faf133b3be8a54c456919b88",
+    "url": "https://raw.githubusercontent.com/cvg/GeoCalib/1dedb29f94fc11b896c5f572005978aeebccd67f/geocalib/misc.py"
+  },
+  "155-utils.py": {
+    "sha256": "2292fea1ad5f7a7011dacd4210dbd99f6eba003b677efd0cf389e157bcd4f5fd",
+    "url": "https://raw.githubusercontent.com/cvg/GeoCalib/1dedb29f94fc11b896c5f572005978aeebccd67f/geocalib/utils.py"
+  },
+  "155-gravity.py": {
+    "sha256": "2c518251171682c402d62e69bd63ae911c9ee89c29c34c3c6b3d9ef56b50f4a4",
+    "url": "https://raw.githubusercontent.com/cvg/GeoCalib/1dedb29f94fc11b896c5f572005978aeebccd67f/geocalib/gravity.py"
+  },
+  "155-camera.py": {
+    "sha256": "c82081ccd68c440cee8ff374638a86b2d1d94ec1d05c3e103fa8000770baa549",
+    "url": "https://raw.githubusercontent.com/cvg/GeoCalib/1dedb29f94fc11b896c5f572005978aeebccd67f/geocalib/camera.py"
+  },
+  "157.license": {
+    "sha256": "4ceeeac5a802e86c413c22b16cce8e9a22027b0250c97e6f8ac97c14cf0542c0",
+    "url": "https://raw.githubusercontent.com/advimman/lama/786f5936b27fb3dacd2b1ad799e4de968ea697e7/LICENSE"
+  },
+  "157-refinement.py": {
+    "sha256": "f0ba8121690c3d664fdf8478c3867a304bb1f0e2581e268fcd2cc3b1216f6baa",
+    "url": "https://raw.githubusercontent.com/advimman/lama/786f5936b27fb3dacd2b1ad799e4de968ea697e7/saicinpainting/evaluation/refinement.py"
+  },
+  "200.license": {
+    "sha256": "59d091d66b48f09a8a5107216f2007d9e775ffb4cc467a25733ec25f7c5c8fa1",
+    "url": "https://raw.githubusercontent.com/richzhang/PerceptualSimilarity/082bb24f84c091ea94de2867d34c4544f68e0963/LICENSE"
+  },
+  "200-__init__.py": {
+    "sha256": "eccfb23848beefe67bed3d0698e40c7e2f4ed43f7e92320e411681523a7a1776",
+    "url": "https://raw.githubusercontent.com/richzhang/PerceptualSimilarity/082bb24f84c091ea94de2867d34c4544f68e0963/lpips/__init__.py"
+  },
+  "fil.bin": {
+    "sha256": "393dcc066987345282f4b5c3f525ab053d9c21087141cdc8015f403cddf455f0",
+    "url": "https://github.com/google/filament/releases/download/v1.56.0/filament-v1.56.0-linux.tgz"
+  },
+  "fil.tag": {
+    "sha256": "02d70b593dd8e9355dd8e1ca8d13c303bee5bcaf3065b66ff6e4f534e1e6a2c1",
+    "url": "https://raw.githubusercontent.com/google/filament/v1.56.0/LICENSE"
+  },
+  "59.ltag": {
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "url": "https://raw.githubusercontent.com/tesseract-ocr/tesseract/5.5.0/LICENSE"
+  },
+  "xrh": {
+    "sha256": "6583dbced9d84b46f493d8de4f8500723eb72b0a01a385172e1ad43e0fc4b319",
+    "url": "https://raw.githubusercontent.com/KhronosGroup/OpenXR-SDK/release-1.1.53/include/openxr/openxr.h"
+  },
+  "xrp": {
+    "sha256": "59a5369c34013beeea505aa0465768acad558ac016bab3320780e2a653a07bfb",
+    "url": "https://raw.githubusercontent.com/KhronosGroup/OpenXR-SDK/release-1.1.53/include/openxr/openxr_platform_defines.h"
+  },
+  "xrl": {
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "url": "https://raw.githubusercontent.com/KhronosGroup/OpenXR-SDK/release-1.1.53/LICENSE"
+  },
+  "sal.h": {
+    "sha256": "7dae281adc3a09a691291fb90526f05e4f9ef8b16d7f33d716ba690f7241a492",
+    "url": "https://raw.githubusercontent.com/dotnet/runtime/v8.0.0/src/coreclr/pal/inc/rt/sal.h"
+  },
+  "sal.lic": {
+    "sha256": "cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310",
+    "url": "https://raw.githubusercontent.com/dotnet/runtime/v8.0.0/LICENSE.TXT"
+  },
+  "blend.gpl": {
+    "sha256": "f2703dec1b0118070caabd3302e21738c00211b0cc3260dbeb1168d6eda726b7",
+    "url": "https://raw.githubusercontent.com/blender/blender/v4.3.2/doc/license/GPL-license.txt"
+  },
+  "blend.tar.xz": {
+    "sha256": "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6",
+    "url": "https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz"
+  },
+  "direct.tar.gz": {
+    "sha256": "cb46002679b16a25fd11d0a2a13f6a7c7bf9c51bf04258fb5485e5b839da8474",
+    "url": "https://codeload.github.com/microsoft/DirectXMath/tar.gz/refs/tags/jun2026"
+  },
+  "direct.license": {
+    "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+    "url": "https://raw.githubusercontent.com/microsoft/DirectXMath/jun2026/LICENSE"
+  },
+  "headers.tar.gz": {
+    "sha256": "fbf062d3ab260a94661bbeb1309701061bb1c0e6017f7708f91a1b9a0812980b",
+    "url": "https://codeload.github.com/microsoft/DirectX-Headers/tar.gz/refs/tags/v1.621.0"
+  },
+  "headers.license": {
+    "sha256": "903df5512f7d02609fed0c780a9b704f5a3eeb6e4d84ebe42a29845c81899a3c",
+    "url": "https://raw.githubusercontent.com/microsoft/DirectX-Headers/v1.621.0/LICENSE"
+  },
+  "atlas.tgz": {
+    "sha256": "ce1fd047e7c2fe6a1eab703a5dd5b4803feb9d28b8a9b29a08a2848c19e5bc01",
+    "url": "https://codeload.github.com/microsoft/UVAtlas/tar.gz/3a7eaedb26dec6c1a5b5321692b6da2a6902cd4c"
+  }
+}

@@ -213,3 +213,47 @@ BiRefNet se ejecuta con el código de inferencia y los [pesos de la ficha MIT](h
 El perfil incluye las dependencias de ejecución timm 1.0.32 (Apache-2.0), einops 0.8.2 (MIT), torchvision 0.29.1+cpu (BSD-3-Clause) y .NET Runtime 8.0.34 (MIT). Los archivos LICENSE exactos se verifican dentro de [cada distribución fijada](plus/lock.json). El runtime de .NET incluye ThirdPartyNotices.txt. PyChrono y Chrono proceden de conda-forge para CPython 3.12. Se extraen únicamente las bibliotecas requeridas sin los datos y escenas de ejemplo.
 
 AutoRemesher se ejecuta como CLI independiente con sus bibliotecas Qt 5 e ICU sin modificar. El complemento offscreen lo aporta el sistema. El uso de Warp se limita a la ruta de intersección nativa de CPU. Se excluye el paquete de aceleración CUDA. No se incluye ninguno de estos motores ni sus binarios en la descarga del visor.
+
+## Componentes del taller de objetos
+
+El [registro del taller](forge/lock.json) fija cada descarga por SHA-256. Los 24 componentes se contabilizan por separado de la base. Las operaciones de inferencia conservan la instalación de BiRefNet de la etapa anterior. No se descargan pesos nuevos. Los archivos de configuración de terceros se interpretan con una lista explícita de funciones y se ignoran sus rutas de modelos. Las descargas de código y los binarios de compilación permanecen en el agente.
+
+| ID | Fuente y revisión | Código o datos utilizados | Licencia de referencia |
+| --- | --- | --- | --- |
+| 1 | black-forest-labs/flux2 50fe51627778 | Preparar el RGB para análisis. Sin síntesis de imágenes con FLUX. | [Apache-2.0](https://raw.githubusercontent.com/black-forest-labs/flux2/50fe5162777813d869182b139e83b10743caef15/LICENSE.md) |
+| 4 | facebookresearch/dinov2 7764ea0f912e | Votar por vecinos entre colores LAB. Sin el codificador DINOv2. | [Apache-2.0](https://raw.githubusercontent.com/facebookresearch/dinov2/7764ea0f912e53c92e82eb78a2a1631e92725fc8/LICENSE) |
+| 5 | ByteDance-Seed/Depth-Anything-3 3d835ec1a580 | Llevar píxeles a coordenadas 3D con profundidad relativa. Sin inferencia DA3. | [Apache-2.0](https://raw.githubusercontent.com/ByteDance-Seed/Depth-Anything-3/3d835ec1a5802d64a8b8b15f817a1ab54809bfe4/LICENSE) |
+| 6 | VAST-AI-Research/TripoSR 107cefdc244c | Generar rayos de cámaras orbitales. Sin red TripoSR. | [MIT](https://raw.githubusercontent.com/VAST-AI-Research/TripoSR/107cefdc244c39106fa830359024f6a2f1c78871/LICENSE) |
+| 7 | VAST-AI-Research/TripoSG fc5c40990181 | Extraer la frontera de ocupación. Sin inferencia TripoSG. | [MIT](https://raw.githubusercontent.com/VAST-AI-Research/TripoSG/fc5c40990181e2a756c4e0b1c2f4d6b5202faf8c/LICENSE) |
+| 8 | wgsxm/PartCrafter 3d773bf02fad | Filtrar el volumen en CPU. Sin segmentación semántica por partes. | [MIT](https://raw.githubusercontent.com/wgsxm/PartCrafter/3d773bf02fad51c7ab31a5615573fec93b287b30/LICENSE) |
+| 9 | VAST-AI-Research/UniRig 6793c6640ff0 | Muestrear 4096 puntos de la malla exportada. Sin esqueleto automático. | [MIT](https://raw.githubusercontent.com/VAST-AI-Research/UniRig/6793c6640ff01c8fb389f3993434124bb43d2933/LICENSE) |
+| 45 | triton-inference-server/server 48cea53ff1be | Ordenar tres puntuaciones con la rutina numérica de Triton. Sin servidor. | [BSD](https://raw.githubusercontent.com/triton-inference-server/server/48cea53ff1bec002b0e7c1129b589427989f88c6/LICENSE) |
+| 47 | temporalio/temporal 4ee57f7a43b5 | Ordenar tareas locales con la cola de Temporal. Sin servicio distribuido. | [MIT](https://raw.githubusercontent.com/temporalio/temporal/4ee57f7a43b50e5aff4e98771e2805b7cd2dc6ab/LICENSE) |
+| 59 | tesseract-ocr/tesseract 5.5.0 | Marcar regiones de la planta PDF para revisión visual. Sin transcribir cotas. | [Apache-2.0](https://raw.githubusercontent.com/tesseract-ocr/tesseract/5.5.0/LICENSE) |
+| 72 | cvg/LightGlue 5a650c444718 | Extraer RootSIFT para registrar dos versiones del render. Sin red LightGlue. | [Apache-2.0](https://raw.githubusercontent.com/cvg/LightGlue/5a650c444718caffc2669dc0094cde908f42dd73/LICENSE) |
+| 84 | AcademySoftwareFoundation/OpenShadingLanguage 81c6fa49dfa0 | Compilar y renderizar el cierre de reflexión OSL en los anillos de la muestra. | [BSD](https://raw.githubusercontent.com/AcademySoftwareFoundation/OpenShadingLanguage/81c6fa49dfa04e815876672465e1e1e5e6ad9138/LICENSE.md) |
+| 85 | mmp/pbrt-v4 20e41fd83789 | Usar radiancia espectral de cuerpo negro y curvas CIE para la luz principal. | [Apache-2.0](https://raw.githubusercontent.com/mmp/pbrt-v4/20e41fd83789f12550e2c31b2047898c9e20e46c/LICENSE.txt) |
+| 86 | google/filament v1.56.0 | Compilar un material Filament móvil OpenGL. Falta probarlo en hardware. | [Apache-2.0](https://raw.githubusercontent.com/google/filament/v1.56.0/LICENSE) |
+| 87 | microsoft/UVAtlas 3a7eaedb26de | Desplegar el sólido y comprobar las coordenadas UV antes de exportar. | [MIT](https://raw.githubusercontent.com/microsoft/UVAtlas/3a7eaedb26dec6c1a5b5321692b6da2a6902cd4c/LICENSE) |
+| 90 | KhronosGroup/OpenXR-SDK-Source 040046ba7934 | Calcular dos proyecciones para un par de vistas. Sin prueba en visor XR. | [Apache-2.0](https://raw.githubusercontent.com/KhronosGroup/OpenXR-SDK-Source/040046ba7934bf01265b6e95b8a2bd674a2f20f9/LICENSE) |
+| 144 | Kim2091/PBRify_Remix 190db5378909 | Interpretar parámetros de desenfoque, formato normal y sufijos del grafo. Texturas procedurales. | [CC0-1.0](https://raw.githubusercontent.com/Kim2091/PBRify_Remix/190db5378909749bdbad0f951b5724ba066ea32d/LICENSE) |
+| 146 | microsoft/TRELLIS.2 75fbf0183001 | Guardar y releer la piel de vóxeles con sus colores. Sin inferencia TRELLIS.2. | [MIT](https://raw.githubusercontent.com/microsoft/TRELLIS.2/75fbf0183001ed9876c8dbb35de6b68552ee08bd/LICENSE) |
+| 152 | Wan-Video/Wan2.2 1ea34ff48f87 | Dimensionar el video en múltiplos de 16. Sin generación neuronal Wan. | [Apache-2.0](https://raw.githubusercontent.com/Wan-Video/Wan2.2/1ea34ff48f87168174e12956e200b1d908b1c5ff/LICENSE.txt) |
+| 153 | xinntao/Real-ESRGAN a4abfb2979a7 | Dividir la imagen para tomar muestras por parche. Sin superresolución. | [BSD](https://raw.githubusercontent.com/xinntao/Real-ESRGAN/a4abfb2979a7bbff3f69f58f58ae324608821e27/LICENSE) |
+| 154 | hzwer/Practical-RIFE bbfd2ea90910 | Deformar vistas intermedias con flujo óptico de OpenCV. Sin pesos RIFE. | [MIT](https://raw.githubusercontent.com/hzwer/Practical-RIFE/bbfd2ea90910789a860ea3e2b32a240cd577b75e/LICENSE) |
+| 155 | cvg/GeoCalib 1dedb29f94fc | Comprobar la reproyección con la cámara ideal. Sin calibración neuronal. | [Apache-2.0](https://raw.githubusercontent.com/cvg/GeoCalib/1dedb29f94fc11b896c5f572005978aeebccd67f/LICENSE) |
+| 157 | advimman/lama 786f5936b27f | Reducir y erosionar la máscara antes de obtener el color. Sin relleno generativo. | [Apache-2.0](https://raw.githubusercontent.com/advimman/lama/786f5936b27fb3dacd2b1ad799e4de968ea697e7/LICENSE) |
+| 200 | richzhang/PerceptualSimilarity 082bb24f84c0 | Medir PSNR y L2 tras decodificar el video. Sin distancia LPIPS. | [BSD](https://raw.githubusercontent.com/richzhang/PerceptualSimilarity/082bb24f84c091ea94de2867d34c4544f68e0963/LICENSE) |
+
+El instalador extrae rutinas concretas mediante AST. Adapta aritmética de PBRT a funciones estándar de C++, votación k-NN a una sola CPU y clasificación de Triton a un vector en memoria. El sombreador integra la expresión de reflexión con una salida de cierre de Cycles. La función de filtrado de PartCrafter usa el núcleo uniforme de la fuente. La interpolación combina flujo de OpenCV con la deformación de Practical-RIFE. El grafo CC0 solo aporta parámetros de tratamiento de mapas. Los avisos y fuentes originales se mantienen en la caché local. Los materiales y las imágenes de prueba fueron generados por el taller.
+
+### Herramientas y cabeceras de compilación
+
+- Blender 4.3.2, programa externo de render con Cycles, OSL por CPU · [GPL](https://raw.githubusercontent.com/blender/blender/v4.3.2/doc/license/GPL-license.txt)
+- OpenXR SDK 1.1.53, cabeceras para las matrices · [Apache-2.0](https://raw.githubusercontent.com/KhronosGroup/OpenXR-SDK/release-1.1.53/LICENSE)
+- DirectXMath jun2026, cabeceras de UVAtlas · [MIT](https://raw.githubusercontent.com/microsoft/DirectXMath/jun2026/LICENSE)
+- DirectX-Headers v1.621.0, tipos para UVAtlas · [MIT](https://raw.githubusercontent.com/microsoft/DirectX-Headers/v1.621.0/LICENSE)
+- dotnet/runtime v8.0.0, cabecera sal.h · [MIT](https://raw.githubusercontent.com/dotnet/runtime/v8.0.0/LICENSE.TXT)
+- Go 1.27.5, compilador externo de la cola local · [BSD-3-Clause](https://github.com/golang/go/blob/go1.27.5/LICENSE)
+
+Las herramientas auxiliares son requisitos de construcción, sin entradas adicionales en el recuento. Blender y FFmpeg operan como procesos independientes. El visor conserva los avisos de Three.js y de la maqueta portable. El archivo de licencia de referencia no acredita por sí solo licencias de pesos ni autorización de distribución comercial de cualquier salida.
