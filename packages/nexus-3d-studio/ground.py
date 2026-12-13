@@ -35,11 +35,17 @@ def filter_cloud(xyz,rgb,out):
     return np.asarray(cloud.points).copy()
 
 
-def terrain_grid(pts,width,depth):
+def terrain_grid(pts,width,depth,plot=None):
     radius=np.ceil(width/2)+7
     half_y=np.ceil(depth/2)+6
     x=np.linspace(-radius,radius,round(radius*10)+1)
     y=depth/2+np.linspace(-half_y,half_y,round(half_y*10)+1)
+    if plot is not None:
+        lo=np.floor(np.min(plot,axis=0))-2
+        hi=np.ceil(np.max(plot,axis=0))+2
+        if np.prod((hi-lo)*5+1)>100000:
+            raise ValueError("Terreno demasiado grande para una toma")
+        x,y=[np.linspace(a,b,int((b-a)*5)+1) for a,b in zip(lo,hi)]
     X,Y=np.meshgrid(x,y)
     dist=cKDTree(pts[:,:2]).query(np.stack([X,Y],axis=-1))[0]
     if dist.max()>2.5:
@@ -83,7 +89,7 @@ def facets(h,w):
     return np.ascontiguousarray(faces)
 
 
-def earthwork(grid,width,depth):
+def earthwork(grid,width,depth,plot=None):
     """Closed, consistently wound terrain solid clipped by a conceptual footprint."""
     import manifold3d as mf
     h,w=grid.shape[:2]
@@ -101,7 +107,16 @@ def earthwork(grid,width,depth):
     if m.status()!=mf.Error.NoError or m.volume()<=0:
         raise ValueError("El terreno no cierra")
     bottom=float(base[0,2])
+    if plot is not None:
+        from shapely import Polygon
+        from shapely.geometry.polygon import orient
+        footprint=Polygon(plot)
+        section=mf.CrossSection(np.array(orient(footprint).exterior.coords[:-1]))
+        if not footprint.is_valid or not np.isclose(section.area(),footprint.area,atol=.001):
+            raise ValueError("No se pudo cerrar el lindero")
     def slab(z0,z1):
+        if plot is not None:
+            return section.extrude(z1-z0).translate((0,0,z0))
         return mf.Manifold.cube((width,depth,z1-z0)).translate((-width/2,0,z0))
     pad=slab(bottom,0.)
     fill=pad-m
@@ -109,7 +124,7 @@ def earthwork(grid,width,depth):
     if any(x.status()!=mf.Error.NoError for x in [fill,cut]):
         raise ValueError("Intersección no válida")
     return dict(cut_m3=round(cut.volume(),3),fill_m3=round(fill.volume(),3),level_m=0.,
-                scope="Estimación conceptual bajo el rectángulo de la maqueta")
+                scope="Plataforma conceptual dentro del lindero CAD" if plot is not None else "Estimación conceptual bajo el rectángulo de la maqueta")
 
 
 def ortho(grid,images,rec,alignment,out):

@@ -11,6 +11,7 @@ const options:State[]=['disponible','apartado','vendido']
 const number=(n:number)=>String(n).padStart(2,'0')
 const money=(price:number|null)=>price?'$'+price.toLocaleString('es-MX')+' MXN':'Precio por confirmar'
 const dataKey='n3d.local.v1.'+depth.inputs.image
+const localKey=dataKey+((window as any).INITIAL.edition??'')
 const statuses=(rows:Unit[])=>rows.map(({n,estatus,precio})=>({n,estatus,precio:precio??null}))
 function read(input:string):Unit[]{
   const model=JSON.parse(input)
@@ -23,13 +24,31 @@ function read(input:string):Unit[]{
   })
 }
 function restore(){
-  try{const raw=localStorage.getItem(dataKey);return raw?read(raw):p.condos}catch{return p.condos}
+  try{const raw=localStorage.getItem(localKey);return raw?read(raw):p.condos}catch{return p.condos}
 }
-function saveFile(text:string,name:string){
+function saveFile(text:string,name:string,type='application/json'){
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([text],{type:'application/json;charset=utf-8'}))
+  a.href=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}))
   a.download=name;document.body.append(a);a.click();a.remove()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+
+function portableEdition(rows){
+  // Keep only the compiled program and the revised data, never the live editing DOM.
+  const script=document.getElementById('studio-code')!
+  const credit=script.nextSibling
+  if(credit?.nodeType!==Node.COMMENT_NODE)throw Error('Faltan avisos de licencia')
+  const edition='.'+Array.from(crypto.getRandomValues(new Uint32Array(3))).join('-')
+  const payload={...(window as any).INITIAL,edition,project:{...p,condos:rows}}
+  const data=document.createElement('script')
+  const json=value=>JSON.stringify(value).replaceAll('<','\\u003c')
+  data.textContent='window.SCANS='+json((window as any).SCANS)+';window.INITIAL='+json(payload)
+  const output='<!doctype html><html lang="es-MX"><head><meta charset="utf-8">'+
+    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'+
+    '<title>Estudio del conjunto</title>'+document.querySelector('head style')!.outerHTML+
+    '</head><body><div id="root"></div>'+data.outerHTML+script.outerHTML+
+    '<!--'+credit.textContent+'--></body></html>'
+  saveFile(output,'estudio-actualizado.html','text/html')
 }
 
 function MapView({rows,selected,select}){
@@ -78,7 +97,7 @@ function Study(){
     setRows(next)
     const row=next.find(r=>r.n===n)
     set({status:row.estatus,price:String(row.precio??'')})
-    try{localStorage.setItem(dataKey,portable(next));say('Guardado en este navegador. Descarga una copia antes de cambiar de archivo.')}
+    try{localStorage.setItem(localKey,portable(next));say('Guardado en este navegador. Descarga una copia antes de cambiar de archivo.')}
     catch{say('Actualizado solo en esta sesión. Descarga el respaldo para conservar los cambios.')}
     prepare(null)
   }
@@ -132,7 +151,7 @@ function Study(){
     </div><button id="panel" aria-pressed={edit} onClick={()=>{panel(!edit);pick(n);if(!edit)requestAnimationFrame(()=>document.getElementById('editor')?.scrollIntoView({block:'center'}))}}>{edit?'Cerrar panel':'Panel local'}</button></header>
     <main>
       <section>
-        <nav>{['Vista','3D','Planta','IA',...(extra?['Detalle','Mapa']:[])].map(m=><button data-mode={m} disabled={m==='3D'&&failed} aria-pressed={mode===m} onClick={()=>change(m)}>{m==='IA'&&!extra?'Profundidad IA':m}</button>)}</nav>
+        <nav>{['Vista','3D','Planta','IA',...(extra?['Recorrido','Detalle','Mapa',...(extra.field?['Terreno']:[])]:[])].map(m=><button data-mode={m} disabled={m==='3D'&&failed} aria-pressed={mode===m} onClick={()=>change(m)}>{m==='IA'&&!extra?'Profundidad IA':m}</button>)}</nav>
         <div id="media">
           <figure hidden={mode!=='Vista'}>
             <img src={cover} alt="Estudio arquitectónico frente al mar"/>
@@ -147,9 +166,11 @@ function Study(){
           <figure hidden={mode!=='Planta'}><MapView rows={rows} selected={n} select={pick}/></figure>
           <figure hidden={mode!=='IA'}><img class="depth" src={depthImage} alt="Mapa de profundidad relativa del render"/></figure>
           {extra&&mode==='Detalle'&&<extra.Detail n={n}/>}
-          {extra&&mode==='Mapa'&&<extra.Plot n={n} pick={pick}/>}
-          <div id="hint"><span>{({'Vista':'Toca un número para ver la ficha','3D':'Gira, acerca o toca un módulo','Planta':'Planta aproximada · Toca un módulo','IA':'Tonos claros indican cercanía','Detalle':'Amplía con dos dedos · Máscara experimental','Mapa':'Plano local sin georreferencia'})[mode]}</span><span>Prueba local</span></div>
+          {extra&&mode==='Mapa'&&<extra.Plot n={n} pick={pick} rows={rows}/>}
+          {extra&&(mode==='Recorrido'||mode==='Terreno')&&<extra.Journey key={mode} n={n} rows={rows} pick={pick} showField={mode==='Terreno'} price={money(unit.precio)}/>}
+          <div id="hint"><span>{({'Vista':'Toca un número para ver la ficha','3D':'Gira, acerca o toca un módulo','Planta':'Planta aproximada · Toca un módulo','IA':'Tonos claros indican cercanía','Detalle':'Amplía con dos dedos · Máscara experimental','Mapa':'Plano local sin georreferencia','Terreno':extra?.field?.synthetic?'Simulación · Gira con un dedo':'Captura sin validar','Recorrido':'Desliza la barra o usa las flechas'})[mode]}</span><span>Prueba local</span></div>
         </div>
+        {mode==='Terreno'&&<extra.FieldNote n={n}/>}
         {mode==='IA'&&<div class="alert">Depth Anything V2 Small en CPU. Comparación de {depth.result.rays} puntos del render con la cámara 3D. Correlación de Spearman {depth.result.spearman.toFixed(3)}. Sin escala métrica ni validación en campo.</div>}
         <div id="info"><details><summary>Datos y observaciones del conjunto</summary>
           <p>{p.terreno.frente} m de frente · {audit.terreno_m2.toFixed(2)} m² de terreno · {levels} · {audit.altura_m.toFixed(2)} m de altura nominal.</p>
@@ -161,7 +182,7 @@ function Study(){
       <aside>
         <div class="row"><small>Inventario de prueba</small><small>{rows.length} módulos</small></div>
         <div class="legend">{['Disponibles','Apartados','Vendidos'].map((v,i)=><span class={options[i]}><i class="dot"/>{counts[i]} {v.toLowerCase()}</span>)}</div>
-        <div class="tabs">{rows.map(r=><button data-unit={r.n} class={r.estatus} aria-pressed={r.n===n} aria-label={'Condo '+r.n+' '+r.estatus} onClick={()=>pick(r.n)}>{number(r.n)}</button>)}</div>
+        <div class="tabs">{rows.map(r=><button data-unit={r.n} class={r.estatus} aria-pressed={r.n===n} aria-label={'Condo '+number(r.n)+' '+r.estatus} onClick={()=>pick(r.n)}>{number(r.n)}</button>)}</div>
         <div class="unit">
           <div class="row"><h2>{id}</h2><span id="status" class={'pill '+unit.estatus}><i class="dot"/>{unit.estatus}</span></div>
           <span class="price">{money(unit.precio)}</span>
@@ -184,7 +205,10 @@ function Study(){
         {notice&&<p class="muted" role="status">{notice}</p>}
         {edit&&<details id="backup"><summary>Respaldar o restaurar inventario</summary>
           <p>Solo incluye las unidades, los estatus y los precios de esta versión.</p>
+          {extra&&<><p>La copia HTML incluye el visor, los datos del proyecto, los precios y el contacto de ventas. Guárdala de forma privada. Los PDF ya descargados conservan sus datos anteriores.</p>
+            <button id="edition" class="cta" onClick={()=>portableEdition(rows)}>Guardar visor actualizado</button></>}
           <button id="export" onClick={()=>saveFile(portable(rows),'inventario.json')}>Descargar copia</button>
+          {extra&&<button id="source-save" onClick={()=>saveFile(JSON.stringify({...p,condos:rows},null,2),'proyecto.json')}>Guardar proyecto completo</button>}
           <button id="import" onClick={()=>document.getElementById('upload')!.click()}>Leer copia</button>
           <input id="upload" hidden type="file" accept=".json" onChange={async e=>{
             const file=e.currentTarget.files?.[0];e.currentTarget.value='';prepare(null)

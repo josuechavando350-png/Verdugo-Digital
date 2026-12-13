@@ -45,5 +45,50 @@ def test_layout(case):
 def test_offline(case):
     q=case('mobile')
     assert all(q[k] for k in ['offline','three','priceReload','statusReload','interactiveMap','mask','soundControl'])
-    assert not q['errors'] and not q['network'] and len(q['files'])==6 and q['difference']<330
+    assert not q['errors'] and not q['network'] and len(q['files'])==(9 if case('walk')['field'] else 7) and q['difference']<330
     assert case('notebook-request')['isPrivate']
+
+def test_plot_and_camera(case):
+    plot,camera,review,walk=map(case,['plot','camera','inspection','walk'])
+    assert plot['rings']>=2*len(walk['stops'])+1 and plot['units']=='m'
+    assert walk['plot']==plot['plot']
+    assert {int(n) for n in plot['modules']}=={r['n'] for r in case('units')}
+    assert camera['tracks']==2 and not camera['errors']
+    assert [s['pose'] for s in walk['stops']]==camera['stops']
+    assert all(u['keys'] for u in review['materials'])
+    assert case('mobile')['stops']==len(walk['stops'])
+
+def test_miniature(case):
+    shell=case('shell')
+    assert shell['volume_mm3']>0 and shell['scale']==200
+    assert not shell['boundaries'] and not shell['nonmanifold']
+    assert shell['triangles']==case('inspection')['triangles']>0
+    assert case('miniature')['openvdb'] and min(shell['mm'])>0
+
+def test_field_or_plan(case):
+    field=case('walk')['field']
+    if not field:
+        assert not case('mobile')['samples'] and not case('miniature')['gis']
+        return
+    survey=case('survey/quality')
+    fit=case('fit/metrics')
+    ref=case('reference')
+    assert fit['accepted'] and fit['fit_psnr_db']>fit['initial_psnr_db']
+    assert case('plot')['dwg']==ref['dwg']
+    assert survey['registered']>=30 and max(survey['check_m'])<=.15 and survey['max_gap_m']<=2.5
+    assert survey['synthetic']==case('miniature')['gis']['synthetic']==field['synthetic']==ref['synthetic']
+    assert not ref['validated'] and not survey['uploaded'] and case('miniature')['gis']['error_m']<=.001
+    assert field['samples']==survey['mesh']['vertices']==case('mobile')['samples']==sum(case('inspection')['splats']['bins'])
+    assert all(0<=s['patch']['degrees']<90 and s['patch']['surface_m2']>=s['patch']['plan_m2']
+               for s in case('walk')['stops'])
+
+def test_local_transfer(case):
+    from .setup import digest
+    folder=Path(os.environ['N3D_CONTRACT_DIR'])
+    assert case('shell')['sha256']==digest(folder/'maqueta-1-200.stl')
+    assert case('plot')['dwg']==digest(folder/'huellas.dwg')
+    timing=case('performance')
+    assert timing['sha256']==digest(folder/'studio.html') and timing['browserPipe'] and not timing['blocked']
+    assert 0<timing['performance']<=100 and timing['lcpMs']>0
+    assert case('mobile')['shared'] and case('mobile')['sourceSaved'] and case('mobile')['portableReload']
+    assert (folder/'sand.png').read_bytes()[:8]==bytes.fromhex('89504e470d0a1a0a')

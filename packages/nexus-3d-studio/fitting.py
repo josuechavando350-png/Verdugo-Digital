@@ -85,12 +85,15 @@ def optimize(rgb,samples,steps=128):
     stride=13 if math.gcd(13,len(train))==1 else 1
     initial=evaluate(rgb,samples,test)
     colors=torch.nn.Parameter(rgb.clone())
-    optim=torch.optim.Adam([colors],lr=.025)
+    optim=torch.optim.Adam([colors],lr=.012)
     for step in range(steps):
-        index,weights,truth=samples[train[(step*stride)%len(train)]]
-        batch=torch.randint(len(index),(4096,))
-        prediction=(colors[index[batch]]*weights[batch,:,None]).sum(1)
-        loss=(prediction-truth[batch]).square().mean()+.002*(colors-rgb).square().mean()
+        # Balance observations across viewpoints on larger footprints.
+        loss=.002*(colors-rgb).square().mean()
+        for j in range(4):
+            index,weights,truth=samples[train[((4*step+j)*stride)%len(train)]]
+            batch=torch.randint(len(index),(4096,))
+            prediction=(colors[index[batch]]*weights[batch,:,None]).sum(1)
+            loss=loss+.25*(prediction-truth[batch]).square().mean()
         if not torch.isfinite(loss):
             raise ValueError("Pérdida no finita")
         optim.zero_grad()
@@ -99,7 +102,7 @@ def optimize(rgb,samples,steps=128):
         with torch.no_grad():
             colors.clamp_(0.,1.)
         if step==steps*3//4:
-            optim.param_groups[0]["lr"]=.006
+            optim.param_groups[0]["lr"]=.003
     score=evaluate(colors.detach(),samples,test)
     return colors.detach(),dict(initial_psnr_db=initial,fit_psnr_db=score,steps=steps,
                train_views=len(train),validation_views=test,validation_samples=sum(len(samples[k][0]) for k in test))

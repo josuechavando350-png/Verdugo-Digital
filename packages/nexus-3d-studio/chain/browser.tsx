@@ -1,3 +1,4 @@
+import {Journey,FieldNote} from './journey'
 import {getGPUTier} from 'detect-gpu'
 import {Text,configureTextBuilder} from 'troika-three-text'
 import {h,Fragment} from 'preact'
@@ -104,7 +105,7 @@ function Detail({n}){
       <button id="overlay" onClick={()=>set(!show)} aria-pressed={show}>Silueta {n}</button>
     </div></figure>
 }
-function Plot({n,pick}){
+function Plot({n,pick,rows}){
   const root=useRef(null)
   const [fail,error]=useState(false)
   useEffect(()=>{
@@ -117,7 +118,8 @@ function Plot({n,pick}){
     const poly=(ring,num,color)=>({type:'Feature',properties:{num,color},
       geometry:{type:'Polygon',coordinates:[[...ring,ring[0]].map(xy)]}})
     const corners=r=>[[r.x[0],r.terraza_desde??r.y[0]],[r.x[1],r.terraza_desde??r.y[0]],[r.x[1],r.y[1]],[r.x[0],r.y[1]]]
-    const pieces=[poly(p.terreno.poligono,0,'#e8dfca'),...p.condos.map(u=>poly(corners(u),u.n,n===u.n?'#e48243':'#467876')),
+    const pieces=[poly(p.terreno.poligono,0,'#e8dfca'),...rows.map(u=>poly(corners(u),u.n,n===u.n?'#e48243':
+      ({disponible:'#467876',apartado:'#ae7737',vendido:'#7f5254'})[u.estatus])),
       ...p.alberca.map(r=>poly(corners(r),0,'#41acae')), ...[p.amenidades,p.lobby].map(r=>poly(corners(r),0,'#ad946b'))]
     for(const u of lab.units)for(const [x,y] of u.seats){
       pieces.push(poly(corners({x:[x-.25,x+.25],y:[y-.25,y+.25]}),u.n,'#feefce'))
@@ -137,7 +139,7 @@ function Plot({n,pick}){
       map.on('error',()=>error(true))
     }catch{error(true)}
     return ()=>map?.remove()
-  },[n])
+  },[n,rows])
   return <figure class="lab">{fail?<p>Mapa no disponible. Usa Planta.</p>:<div class="plot" ref={root}/>}</figure>
 }
 function tools({n,pick}){
@@ -151,10 +153,11 @@ function tools({n,pick}){
     <p class="muted">Prueba con rayos sobre la maqueta. Falta el entorno real. La silueta de IA coincide un {(u.iou*100).toFixed(1)} % con la proyección aproximada de este módulo.</p>
     {!!u.similar.length&&<><small>Medidas similares</small>{u.similar.map(id=><button data-like={id} onClick={()=>{pick(id);if(sound)tone(id)}}>Condo {id}</button>)}</>}
     <button id="sound" aria-pressed={sound} onClick={()=>{if(!sound)tone(n);enable(!sound)}}>Audio</button>
-    <p>Colores base de la maqueta</p><div class="swatches">{lab.palette.map(c=><i title={c.name+' '+c.hex} style={{backgroundColor:c.hex}}/>)}</div>
+    <p>Colores base de la maqueta</p><div class="swatches">{lab.palette.map(c=><i title={c.name+' · nodo '+c.keys.join(', ')+' · '+c.properties.join(' · ')} style={{backgroundColor:c.hex}}/>)}</div>
     <p>{lab.free.toFixed(2)} m² libres según el croquis. Alternativa conceptual de Verdugo para comparar volúmenes, {alt.width} × {alt.depth} m en {alt.levels} niveles.</p>
+    <p>Maqueta volumétrica a escala 1:{lab.inspection.scale} · {lab.inspection.dimensions.map(x=>x.toFixed(1)).join(' × ')} mm. El STL está en el paquete técnico.</p>
     <div class="downloads">{Object.entries(lab.files).map(([file,href])=><a href={href as string} download={file}>{file}</a>)}</div>
     <p class="muted">Archivos para estudio. El mobiliario es una capa de prueba independiente.</p>
   </details>
 }
-export default {effects,tools,furniture,Detail,Plot}
+export default {effects,tools,furniture,Detail,Plot,Journey,FieldNote,field:lab.walk.field}

@@ -90,15 +90,15 @@ La [prueba de reconstrucción](evidence/terrain.md) incluye comandos reproducibl
 
 | Estado | Número |
 | --- | ---: |
-| Proyectos con uso probado localmente | 119 |
-| Pendientes | 7 |
-| Reserva, incluidas alternativas de una función existente | 17 |
+| Proyectos con uso probado localmente | 127 |
+| Pendientes | 2 |
+| Reserva, incluidas alternativas de una función existente | 14 |
 | Revisión de pesos o requisitos de IA | 18 |
 | Excluidos de esta configuración | 6 |
 | Entradas repetidas de la segunda lista | 33 |
 | Total de entradas | 200 |
 
-El recuento de 119 incluye bibliotecas, herramientas, pruebas, enlaces nativos y pesos. Es una medida de cobertura local. La certificación de producción sigue abierta. Dos lotes de 100 referencias se reducen a 167 proyectos únicos. El archivo de licencia de referencia puede cubrir solo un componente o una de varias opciones. Para versiones concretas de ejecución se debe consultar THIRD_PARTY.md y los archivos de bloqueo. No se han descargado modelos generativos ni autorizado excepciones comerciales.
+El recuento de 127 incluye bibliotecas, herramientas, pruebas, enlaces nativos y pesos. Es una medida de cobertura local. La certificación de producción sigue abierta. Dos lotes de 100 referencias se reducen a 167 proyectos únicos. El archivo de licencia de referencia puede cubrir solo un componente o una de varias opciones. Para versiones concretas de ejecución se debe consultar THIRD_PARTY.md y los archivos de bloqueo. No se han descargado modelos generativos ni autorizado excepciones comerciales.
 
 ## Límites y evidencia
 
@@ -150,11 +150,13 @@ La prueba del panel usa una muestra privada con ocho módulos y mezcla conocida 
 
 ## Cadena de estudio con una escena privada
 
-La [evidencia](evidence/chain.json) registra 110 referencias del flujo conjunto, incluidas las herramientas de instalación, validación y los enlaces utilizados para ejecutar bibliotecas nativas. Entre las 119 referencias con pruebas locales, 63 se incorporaron en esta revisión. Las otras nueve que se probaron por separado corresponden a captura y gaussianas, geodesia, conversión DWG, navegación por desplazamiento y Lighthouse. La [tabla de rutas](chain/registry.py) separa las 42 sin prueba de las seis excluidas y las 33 entradas repetidas. El campo de ruta futura solo describe los datos que necesita el trabajo pendiente. Los controles rechazan recuentos duplicados y evidencia ausente.
+La [prueba registrada](evidence/chain.json) cubre 127 de los 161 orígenes candidatos. El recuento incluye bibliotecas, pesos, preparación del entorno, programas y herramientas de validación usados en 22 etapas, incluida la generación inicial del conjunto. No equivale a 127 modelos de IA. Los nueve componentes que requerían ensayos separados ya participan en esta ruta. Se incorporaron ocho operaciones de otros proyectos del catálogo, con el alcance indicado en [el inventario](chain/registry.py). Hay 34 orígenes sin prueba integrada. Las seis exclusiones y las 33 repeticiones se contabilizan aparte.
+
+El [orden de etapas](chain/graph.py) indica qué resultados consume cada operación. Cada etapa comprueba la integridad de las salidas anteriores y entrega archivos que se registran una sola vez. La edición de un precio en el visor actualiza el inventario y las vistas actuales. Para incorporar cambios a los archivos técnicos originales o modificar medidas se genera otra versión desde el JSON exportado. Las ediciones locales no se sincronizan entre vendedores.
 
 ### Preparación del agente
 
-Entorno Linux x86-64 con los requisitos del apartado de reproducción, GCC y G++ con C++17, libseccomp.so.2 y Chromium disponible en CHROME_PATH. Las dependencias y los recursos se preparan antes de leer el proyecto. Ejecutar desde la carpeta del paquete.
+Entorno Linux x86-64 con los requisitos del apartado de reproducción, GCC y G++ con C++20, Node 24, LibreDWG 0.15, GDAL, Blender 4.3.2 con OpenVDB, libseccomp.so.2 y Chromium disponible en CHROME_PATH. Las dependencias y los recursos se preparan antes de leer el proyecto. Ejecutar desde la carpeta del paquete.
 
 ~~~sh
 npm ci --ignore-scripts --no-fund --no-audit
@@ -162,7 +164,7 @@ uv sync --locked --group chain
 .venv/bin/python n3d assets
 .venv/bin/python n3d depth-assets
 .venv/bin/python n3d chain-assets
-.venv/bin/python n3d estate out/private/site.json --project estudio-02 --chain
+.venv/bin/python n3d estate out/private/site.json --project estudio-02 --chain --demo-terrain
 .venv/bin/python n3d chain-check --project estudio-02
 .venv/bin/python n3d chain-report --project estudio-02 > out/estudio-02/cobertura.html
 .venv/bin/python n3d inventory --full
@@ -171,10 +173,22 @@ uv sync --locked --group chain
 Si ya existe un resultado estate válido y aún no hay carpeta chain, ejecutar solamente la segunda parte con el identificador de ese proyecto.
 
 ~~~sh
-.venv/bin/python n3d chain --project estudio-02
+.venv/bin/python n3d chain --project estudio-02 --demo-terrain
 .venv/bin/python n3d chain-check --project estudio-02
 .venv/bin/python n3d chain-report --project estudio-02 > out/estudio-02/cobertura.html
 ~~~
+
+### Elegir los datos del terreno
+
+La opción `--demo-terrain` genera 120 segundos de video sintético con controles trasladados al centro del predio. Es una prueba de software con una referencia cartográfica de ejemplo. No representa un levantamiento de la propiedad. La toma temporal se elimina al cerrar el proceso. El comando `.venv/bin/python n3d chain-video --project estudio-02` abre la entrega ya verificada, graba el flujo móvil de prueba con un precio ficticio y guarda un MP4 privado y sus hashes en la carpeta demostracion. Se requiere una prueba sintética con al menos dos unidades.
+
+Para usar material propio, sustituir `--demo-terrain` por `--capture out/private/levantamiento`. La carpeta local incluye los siguientes archivos.
+
+- `video.mp4` con una toma de al menos 120 segundos y vistas solapadas.
+- `control.json` según [Calibration](survey.py), con `synthetic` en falso, SHA-256 del video, dimensiones, focal, unidades, al menos tres puntos no colineales de ajuste y uno de control independiente. Las vistas se numeran de 0 a 39 cada tres segundos. Las coordenadas deben referirse al origen y ejes del plano y la altura de referencia debe ser local.
+- `origin.json` con latitud y longitud numéricas en `lat` y `lon`, y `axes` igual a `east-north`. Solo usar si X apunta al este e Y al norte de la cuadrícula proyectada. Si no se cuenta con esa alineación todavía, conservar la modalidad sin captura.
+
+Sin ninguna de las dos opciones se omite el procesamiento de captura. La cadena de plano usa 117 orígenes y siete descargas. La tabla de estado usa la evidencia de la modalidad seleccionada. El uso de una grabación propia nunca marca una validación de campo automática.
 
 Cada ejecución conserva el estudio fuente. Se verifican su manifiesto, los archivos y las medidas. La cadena nueva se escribe en un directorio temporal y se mueve a su ubicación final después de los controles. Una versión existente se protege contra sobrescrituras. La carpeta chain contiene hashes SHA-256 de cada paso, las dependencias entre pasos y sus tiempos en manifest.json. El comando chain-check relee archivos y relaciones. Los hashes detectan modificaciones accidentales y no sustituyen una firma.
 
@@ -187,9 +201,17 @@ Cada ejecución conserva el estudio fuente. Se verifican su manifiesto, los arch
 | semantic | masks, mask-decoder.onnx | Segmentación guiada del render con SAM 2.1 Tiny y posprocesado sin pesos. Caché de características y entrada para edición, sin generación por difusión |
 | exchange | mobile.glb, focus.json, tileset.json, relief.glb, condo-*.pdf | Modelo texturizado, ajuste de cámara, mosaico local, profundidad y fichas individuales |
 | catalog y routes | review.pdf, units.json, alternative.json, review.ipynb | Datos de consulta, control de superficies, alternativa de volumen y cuaderno local |
-| web, offline, contract y delivery | delivery/studio.html, mobile.json, quality.xml | Panel sin servidor, prueba móvil en Chromium, cinco controles de consistencia y copia verificada |
+| plot | huellas.dwg, plot.json | Contornos en metros importados de vuelta. El DXF conserva las anotaciones |
+| survey y fit | terreno.glb, relieve.tif, color.sog, metrics.json | Reconstrucción y color de las muestras con validación en cinco vistas reservadas |
+| miniature | maqueta-1-200.stl, miniature.blend, shell.json | Maqueta de volúmenes en milímetros, malla cerrada y coordenadas del terreno si hay captura |
+| inspect y walk | recorrido.glb, camera.json, walk.json, parches.png | Pistas de cámara de Blender, materiales, pendientes y ventanas de ortofoto por ficha |
+| web, offline, performance, contract y delivery | delivery/studio.html, mobile.json, performance.json, quality.xml | Visor, prueba móvil en Chromium, Lighthouse, nueve controles y copia local verificada |
 
-El archivo studio.html incorpora las seis descargas del estudio y los avisos de interfaz. La pestaña Detalle permite acercar la imagen y ocultar la silueta. La selección comercial usa identificadores del plano. El mapa emplea un origen arbitrario y carece de cartografía externa. El modelo editable mantiene su atlas de UV y tangentes. El modelo móvil tiene otra proyección para tres texturas repetibles. Los cambios comerciales permanecen en el almacenamiento local del navegador. Usar la copia de inventario para moverlos entre dispositivos. Las fichas estáticas del libro corresponden a los datos de entrada. Para imprimir las modificaciones usar la ficha del panel.
+El archivo studio.html contiene los avisos de interfaz y nueve descargas en la modalidad con terreno. En Recorrido, el desplazamiento sigue las poses leídas del GLB. En Terreno, ocultar el edificio permite ver la malla o la nube de color. La plataforma se eleva solo para exhibir el edificio y la línea de contorno. Las pendientes son promedios por área de triángulos en ventanas locales. Los valores de corte y relleno se calculan aparte a cota cero dentro del perímetro. La prueba de color evalúa RGB antes de comprimir y conserva fijas la posición y la forma de cada muestra.
+
+En Panel local se puede guardar una nueva copia HTML que lleva incorporados los precios y estatus, además del contacto y la maqueta completa. El respaldo de inventario original se mantiene disponible. Los archivos privados se abren de forma local y nunca se incorporan al código de la rama. La prueba de copia usa un contexto sin datos de navegador compartidos.
+
+La medición de Lighthouse usa el HTML real servido por memoria sobre el canal de DevTools, sin puerto HTTP, ni limitación de velocidad de red. Es una medición de laboratorio en Chromium. El DWG R2000 de contornos produjo avisos de estilo y referencias internas en LibreDWG. Se verificaron los 21 anillos cerrados, sus capas, coordenadas y unidades al reimportarlo. La compatibilidad con el software del cliente y la fabricación física quedan por confirmar.
 
 El proceso local de la cadena limita la creación de sockets a AF_UNIX antes de abrir el proyecto. Si el filtro no puede instalarse, el proceso se detiene. Tras detectar un intento de telemetría en la primera ejecución se retiró ONNX Runtime 1.32.0 y se fijó 1.22.1 con telemetría desactivada y el filtro heredado por los subprocesos. Los instaladores de recursos tienen acceso a descargas verificadas por separado. El navegador se comprueba además en modo desconectado. La prueba de Worker se limita a compilación local y consultas en memoria. El MCP devuelve un volumen conceptual derivado del módulo medio y no ejecuta tareas externas. Los metadatos de Kaggle quedan como borrador local.
 

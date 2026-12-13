@@ -282,8 +282,12 @@ def generate(image:Path=typer.Argument(...,exists=True,dir_okay=False),project:s
 
 @app.command("estate")
 def estate(source:Path=typer.Argument(...,exists=True,dir_okay=False),project:str=typer.Option(...),
-           chain:bool=typer.Option(False,"--chain")):
+           chain:bool=typer.Option(False,"--chain"),
+           demo_terrain:bool=typer.Option(False,"--demo-terrain"),
+           capture:Path|None=typer.Option(None,"--capture",exists=True,file_okay=False)):
     """Crear un estudio local del conjunto a partir de un JSON privado."""
+    if (demo_terrain and capture) or ((demo_terrain or capture) and not chain):
+        raise typer.BadParameter("Usa --chain y una sola fuente de terreno")
     from estate import produce
     from depth import verify
     assets()
@@ -296,23 +300,26 @@ def estate(source:Path=typer.Argument(...,exists=True,dir_okay=False),project:st
         preflight()
     print(produce(source,location))
     if chain:
-        print(link(location))
+        print(link(location,demo_terrain,capture))
 
 
 @app.command("chain-assets")
 def chain_assets():
     """Preparar los binarios locales y los pesos verificados de la cadena."""
     from chain.setup import install
+    from chain.addons import prepare
     from chain.delivery import local_copy
     print(install())
+    print(prepare())
     local_copy(True)
 
 
 @app.command("chain")
-def connect(project:str=typer.Option(...)):
+def connect(project:str=typer.Option(...),demo_terrain:bool=typer.Option(False,"--demo-terrain"),
+            capture:Path|None=typer.Option(None,"--capture",exists=True,file_okay=False)):
     """Completar una maqueta estate previamente verificada."""
     from chain.pipeline import link
-    print(link(directory(project)))
+    print(link(directory(project),demo_terrain,capture))
 
 
 @app.command("chain-check")
@@ -320,6 +327,29 @@ def chain_check(project:str=typer.Option(...)):
     """Volver a leer y comprobar todas las salidas de la cadena local."""
     from chain.receipt import receipt
     print(json.dumps(receipt(directory(project)),indent=2,ensure_ascii=False))
+
+
+@app.command("chain-video")
+def chain_video(project:str=typer.Option(...)):
+    """Grabar el uso de una prueba sintética verificada con dos o más módulos."""
+    from chain.offline import isolate
+    isolate()
+    from chain.receipt import receipt
+    folder=directory(project)
+    report=receipt(folder)
+    if report["mode"]!="demo" or report["units"]<2:
+        raise ValueError("Se necesita una prueba sintética con al menos dos módulos")
+    target=folder/"demostracion"
+    if target.exists() or target.is_symlink():
+        raise FileExistsError("Demostración ya generada")
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        path=Path(tmp)
+        subprocess.run(["node","chain/showcase.mjs",folder/"chain/delivery/studio.html",path],
+                       cwd=ROOT,timeout=420,check=True)
+        data=json.loads((path/"showcase.json").read_bytes())
+        if data['input']!=report['transfer'] or digest(path/'demostracion.mp4')!=data['video']:
+            raise ValueError("La demostración no corresponde a la entrega")
+        path.rename(target)
 
 
 @app.command("chain-report")

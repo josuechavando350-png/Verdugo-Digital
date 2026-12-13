@@ -34,7 +34,7 @@ Los dos inventarios describen candidatos. Los componentes directos de esta prueb
 | Shapely | 2.2.0 | [BSD-3](https://github.com/shapely/shapely/blob/2.2.0/LICENSE.txt) | Código geométrico local |
 | GEOS | 3.14.1 | [LGPL-2.1](https://github.com/libgeos/geos/blob/3.14.1/COPYING) | Biblioteca sin cambios incluida por Shapely, aviso LICENSE_GEOS |
 | SciPy | 1.18.1 | [BSD-3 y avisos](https://github.com/scipy/scipy/blob/v1.18.1/LICENSE.txt) | Componentes conexos del escaneo |
-| LibreDWG | 0.15 | [GPL-3.0](https://github.com/LibreDWG/libredwg/blob/0.15/COPYING) | Solo ejecutables externos dwg2dxf y dxf2dwg. El segundo es para pruebas |
+| LibreDWG | 0.15 | [GPL-3.0](https://github.com/LibreDWG/libredwg/blob/0.15/COPYING) | Solo ejecutables externos dwg2dxf y dxf2dwg. Intercambio de contornos en R2000 y control de retorno |
 | FFmpeg y ffprobe | 7.1.6-0+deb13u1 | [GPL-2.0+ y avisos de Debian](https://sources.debian.org/src/ffmpeg/7%3A7.1.6-0%2Bdeb13u1/debian/copyright/) | Solo CLI externo de Debian, incluye codificación mediante libx264. Ningún ejecutable en la salida |
 | Basis Universal | c9891ef68870d5e9e46b4ba73a9d7be960e2a019 | [Apache-2.0](https://github.com/BinomialLLC/basis_universal/blob/c9891ef68870d5e9e46b4ba73a9d7be960e2a019/LICENSE) | Codificador WASM de KTX2 interno, fijado en encoder.json. El transcodificador web es el incluido en Three r187 |
 | detect-gpu | 5.0.70 | [MIT](https://unpkg.com/detect-gpu@5.0.70/LICENSE) | Clasificación con datos locales |
@@ -171,3 +171,22 @@ Perfil de ejecución local para Linux. Los artefactos exactos se fijan en uv.loc
 | rclone | 1.70.2 | [MIT](https://github.com/rclone/rclone/blob/v1.70.2/COPYING) | CLI separado, solo copia local |
 
 La conversión STEP de la plantilla usa un paquete WASM de OCCT, sin alterar ni incluir en el HTML. El panel incluye avisos de sus módulos de interfaz. La fuente numérica se genera con trazos propios. Wrangler solo compila en seco. Las pruebas emplean CPU y un navegador sin conexión. La configuración de SAM procede de la variante de video y se carga con la clase de imagen. Se rechazan claves faltantes y dimensiones incompatibles. No se probó el seguimiento de video.
+
+## Conjunto, terreno y recorrido
+
+La [lista de archivos](chain/addons.json) fija la revisión y el SHA-256 de las descargas y de cada licencia. Los programas externos trabajan en el agente. La entrega HTML incorpora los avisos de las dependencias de interfaz. Los siguientes usos corresponden a código o bibliotecas, sin pesos adicionales.
+
+| Fuente | Versión | Licencia | Uso en la ejecución |
+| --- | --- | --- | --- |
+| OpenVDB | 10.0.1 del sistema, ABI 10.0 de Blender | [MPL-2.0](https://github.com/AcademySoftwareFoundation/openvdb/blob/v10.0.1/LICENSE) | Biblioteca sin modificar para consolidar volúmenes dentro de Blender |
+| Eigen | 5.0.1 incluido en PMP | [MPL-2.0](https://github.com/pmp-library/pmp-library/blob/1c0820b19bfbd6eb1e92859f5194e477e044c848/external/eigen-5.0.1/COPYING.MPL2) | Cabeceras sin modificar con EIGEN_MPL2_ONLY |
+| texture-synthesis | 0.8.2 | [Apache-2.0](https://github.com/EmbarkStudios/texture-synthesis/blob/0.8.2/LICENSE-APACHE) | CLI de síntesis de arena en mosaico con textura CC0 |
+| puppeteer-core de Lighthouse | 24.43.1 | [Apache-2.0](https://github.com/puppeteer/puppeteer/blob/puppeteer-core-v24.43.1/LICENSE) | Transporte de DevTools por tubería local, sin servidor |
+| BrunoLevy/geogram | c8f827f0d43fb9ee185a0e1013272b2ad1ed67db | [BSD-3-Clause](https://github.com/BrunoLevy/geogram/blob/c8f827f0d43fb9ee185a0e1013272b2ad1ed67db/LICENSE) | Normales de caras y ángulos locales de inclinación |
+| pmp-library/pmp-library | 1c0820b19bfbd6eb1e92859f5194e477e044c848 | [MIT](https://github.com/pmp-library/pmp-library/blob/1c0820b19bfbd6eb1e92859f5194e477e044c848/LICENSE.txt) | Inspección de continuidad mediante semiaristas |
+| playcanvas/supersplat | ad944eb8aca6eb0eff8c8e9f0e1848b269761b13 | [MIT](https://github.com/playcanvas/supersplat/blob/ad944eb8aca6eb0eff8c8e9f0e1848b269761b13/LICENSE) | Módulo de histogramas de las alturas de las gaussianas |
+| domlysz/BlenderGIS | 2add45ffec547f419cc77563a7fe976fd6c8f0c4 | [GPL-3.0](https://github.com/domlysz/BlenderGIS/blob/2add45ffec547f419cc77563a7fe976fd6c8f0c4/LICENSE) | GeoScene se ejecuta únicamente dentro del proceso separado de Blender. Descargas de ImageIO deshabilitadas |
+| nmoehrle/mvs-texturing | f3374298ac959cb5afe47a14e4d35d2ac7fbdbb1 | [BSD-3-Clause](https://github.com/nmoehrle/mvs-texturing/blob/f3374298ac959cb5afe47a14e4d35d2ac7fbdbb1/LICENSE.txt) | Empaquetado de parches de ortofoto mediante RectangularBin |
+| KhronosGroup/glTF-Sample-Viewer | ff8138a7fde653099082a85ec1fb2044e0e3fe52 | [Apache-2.0](https://github.com/KhronosGroup/glTF-Sample-Viewer/blob/ff8138a7fde653099082a85ec1fb2044e0e3fe52/LICENSE.md) | Consulta del árbol de escena y nombres de propiedades de materiales |
+
+La versión de OpenVDB cargada desde el sistema usa la licencia MPL-2.0, distinta de la revisión de catálogo. El archivo LICENSE de v10.0.1 tiene SHA-256 1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5. Los hashes de la versión ejecutable de texture-synthesis y del archivo de distribución constan en [el instalador](chain/addons.py). El visor aplica el recurso generado a la costa conceptual. La textura no representa el sitio levantado.

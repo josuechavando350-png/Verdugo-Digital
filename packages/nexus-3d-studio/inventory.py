@@ -31,18 +31,18 @@ ROUTES={
  106:("n3d","typer","Exponer comandos locales"),
  107:("README.md","uv sync --locked","Instalar el entorno fijado"),
  117:("checks.py","pypdfium2","Medir vectores de PDF"),
- 123:("intake.py","dwg2dxf","Convertir DWG como proceso externo"),
+ 123:("chain/plot.py","dwg2dxf","Convertir DWG como proceso externo"),
  135:("n3d",'"blender"',"Generar escena y render con CLI externo"),
  136:("coast.py","gltf","Importar glTF en Blender"),
  141:("n3d","pvlib","Calcular posición solar"),
  164:("travel.py","ffmpeg","Codificar MP4 como proceso externo"),
- 170:("viewer/main.ts","lenis","Controlar el recorrido con desplazamiento"),
+ 170:("chain/journey.tsx","lenis","Controlar el recorrido con desplazamiento"),
  173:("viewer/building.ts","getGPUTier","Adaptar resolución"),
  179:("web.mjs","vite","Compilar el visor"),
  186:("plans.py","matplotlib","Dibujar la planta en PDF"),
  187:("plans.py","typst","Componer la lámina"),
  195:("mobile.mjs","playwright","Probar interacción móvil"),
- 196:("mobile.mjs","lighthouse","Medir la carga inicial")}
+ 196:("chain/performance.mjs","lighthouse","Medir la carga inicial")}
 FIELD={
  11:("ground.py","calcOpticalFlowPyrLK","Contrastar alturas entre fotogramas"),
  12:("survey.py","incremental_mapping","Estimar poses y correspondencias con PyCOLMAP"),
@@ -53,7 +53,7 @@ FIELD={
  41:("fitting.py","torch.optim.Adam","Ajustar colores con PyTorch CPU"),
  49:("field/terrain.ts","MeshBVH","Seleccionar puntos sobre la malla"),
  77:("ground.py","splat-transform","Empaquetar gaussianas en SOG"),
- 78:("field/terrain.ts","SparkRenderer","Mostrar SOG junto a la maqueta"),
+ 78:("chain/journey.tsx","SparkRenderer","Mostrar SOG junto a la maqueta"),
  79:("ground.py","gdal_translate","Generar modelo de elevación GeoTIFF"),
  80:("ground.py","gdaltransform","Proyectar el origen en UTM mediante GDAL y PROJ"),
  128:("survey.py","UnitRegistry","Convertir referencias métricas"),
@@ -78,7 +78,7 @@ REJECT={
  98:"Condiciones específicas de EnergyPlus pendientes de autorización",
  183:"Se excluyó el binario con etcdec. Se usa Basis Universal"}
 WEIGHTS={
- 1:"Solo FLUX.2 klein 4B, sin FLUX dev",
+ 1:"Solo FLUX.2 klein 4B, sin FLUX dev. El ensayo local no ejecutó generación con los pesos permitidos.",
  4:"Sin pesos autorizados de DINOv2",
  5:"Depth Anything 3 fuera de la lista",
  6:"Sin pesos autorizados para TripoSR",
@@ -99,30 +99,22 @@ WEIGHTS={
 }
 
 PENDING={
- 10:"Geometría diferenciable",
- 18:"Volúmenes dispersos",
- 34:"Cómputo físico acelerado",
- 35:"Animación esquelética",
- 45:"Servidor de inferencia",
- 47:"Orquestación de tareas",
- 55:"Auditoría de especificaciones IDS",
- 69:"Geometría computacional",
- 70:"Procesamiento de mallas",
- 74:"Importación LiDAR",
- 75:"Visor alternativo de nubes",
- 76:"Editor de gaussianas",
- 84:"Lenguaje de sombreado",
- 85:"Render de referencia",
- 86:"Render en tiempo real alternativo",
- 87:"Atlas UV alternativo",
- 90:"Interfaz de realidad extendida",
- 93:"Sistemas mecánicos",
- 134:"Retopología",
- 137:"Vegetación procedural",
- 138:"SIG como complemento dentro de Blender",
- 145:"Síntesis de texturas",
- 160:"Texturizado multivista externo",
- 198:"Visor Khronos de contraste",
+ 10:"Geometría diferenciable. Sin tarea de ajuste diferenciable asignada en esta escena.",
+ 34:"Cómputo físico acelerado. Sin un caso de cálculo acelerado validado junto al motor físico actual.",
+ 35:"Animación esquelética. La maqueta utiliza cámara y arquitectura estática. Falta un esqueleto de prueba.",
+ 45:"Servidor de inferencia. La inferencia se ejecuta dentro del proceso. No se levantó un servicio.",
+ 47:"Orquestación de tareas. La cadena usa procesos locales y carece de un servicio Temporal.",
+ 55:"Auditoría de especificaciones IDS. Se comprobaron las zonas IFC. Falta una especificación IDS de aceptación.",
+ 74:"Importación LiDAR. Falta una captura LiDAR propia para comprobar la conversión.",
+ 75:"Visor alternativo de nubes. Esta entrega visualiza la nube con Spark. Falta validar la ruta de Potree.",
+ 84:"Lenguaje de sombreado. Los acabados de la escena utilizan MaterialX y materiales de Blender.",
+ 85:"Render de referencia. Falta una escena común con un criterio de comparación para este motor.",
+ 86:"Render en tiempo real alternativo. El visor distribuido emplea Three.js. No se integró este motor alterno.",
+ 87:"Atlas UV alternativo. El modelo editable ya usa xatlas. Falta una comparación de UV y distorsión.",
+ 90:"Interfaz de realidad extendida. Falta una sesión de prueba con un dispositivo compatible.",
+ 93:"Sistemas mecánicos. Las pruebas de esta escena se limitan a mobiliario y una probeta. Falta un mecanismo definido.",
+ 134:"Retopología. La compilación de la revisión fijada requiere el entorno de desarrollo de Qt y TBB. Falta validar el ejecutable.",
+ 137:"Vegetación procedural. La revisión fijada pide Python 3.11 y bpy 4.2.0. El agente usa Python 3.12 y Blender 4.3.2. Requiere un entorno independiente y revisión de dependencias.",
 }
 
 def inventory(root=ROOT):
@@ -139,6 +131,10 @@ def inventory(root=ROOT):
     if (len(refs)!=len(pins) or sum(map(len,categories))!=len(pins)
             or set().union(*categories)!=set(pins)):
         raise ValueError("Decisiones incompletas o superpuestas")
+    chain_result=json.loads((root/'evidence/chain.json').read_bytes())
+    check(chain_result)
+    if set(chain_result['ids'])!=set(IN_RUN):
+        raise ValueError("La evidencia del catálogo requiere una ejecución completa")
     first={}
     ledger=[]
     results={}

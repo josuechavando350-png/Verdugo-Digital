@@ -71,24 +71,41 @@ GROUPS={
  174:('browser.tsx','audio.stereo','Posicionar aviso de sonido opcional por unidad'),
  175:('browser.tsx','OpenSeadragon(','Acercar el render con superposición vectorial'),
  176:('browser.tsx','new maplibregl.Map','Navegar el plano métrico con origen local')},
+ 'web':{145:('pack.mjs','texture-synthesis','Sintetizar textura continua de arena para el recorrido')},
+ 'miniature':{
+ 18:('miniature.py','voxel_remesh','Consolidar la maqueta a escala mediante OpenVDB en Blender'),
+ 70:('native/shell.cpp','is_manifold','Detectar bordes abiertos y vértices sin continuidad'),
+ 138:('miniature.py','GeoScene','Trasladar el perímetro a coordenadas proyectadas dentro de Blender')},
+ 'inspect':{
+ 69:('native/patches.cpp','Geom::triangle_normal','Medir pendientes ponderadas por área en la superficie local'),
+ 76:('inspect.mjs','histogramStats','Obtener la distribución de alturas del PLY con el módulo de SuperSplat'),
+ 160:('native/patches.cpp','RectangularBin','Empaquetar las texturas de la ortofoto por módulo'),
+ 198:('inspect.mjs','findEntryByFocus','Contrastar materiales y rutas de nodos del GLB con la lógica de Khronos')},
  'contract':{108:('contracts.py','pytest.approx','Verificar contratos sobre el proyecto recién procesado')},
  'delivery':{194:('delivery.py','copyto','Copiar entrega local y confirmar el hash')}}
 CHAIN={k:('chain/'+f,t,u) for group in GROUPS.values() for k,(f,t,u) in group.items()}
 
 # Existing operations also exercised by the full estate --chain invocation.
-# Survey, DWG and performance tests have separate inputs and separate evidence.
+# A plan-only invocation must exclude all capture-specific operations.
 REUSED={
  'estate':{11,29,31,41,43,44,56,61,65,101,102,103,104,105,106,107,113,117,135,136,141,156,180,186,188},
+ 'plot':{123},'survey':{12,77,79,80},'fit':{15},'performance':{196},
  'zones':{51},'terrain':{14,16,17,128},'exchange':{20,36,37,39,49,57,68,164},
- 'catalog':{187,193},'web':{40,67,178,179},'offline':{173,195,199}}
+ 'catalog':{187,193},'web':{40,67,178,179},'offline':{78,170,173,195,199}}
 IN_RUN={k:stage for mapping in (GROUPS,REUSED) for stage,ids in mapping.items() for k in ids}
-OTHER={'survey':{12,15,77,78,79,80},'plan-in':{123},'web-tour':{170,196}}
+OTHER={}
+FIELD_ONLY={12,15,69,76,77,78,79,80,138,160}
+
+def used(mode):
+    if mode not in ('demo','capture','plan'):
+        raise ValueError('Modalidad desconocida')
+    return set(IN_RUN)-(FIELD_ONLY if mode=='plan' else set())
 # These are data boundaries for future work, never an executable fallback.
 FUTURE={
- 'object':('texto o vistas propias','malla con atributos',{1,4,6,7,8,10,144,145,146,149,160}),
- 'scene':('malla y materiales','escena o sombreado de referencia',{18,69,70,84,85,86,87,134,137,198}),
+ 'object':('texto o vistas propias','malla con atributos',{1,4,6,7,8,10,144,146,149}),
+ 'scene':('malla y materiales','escena o sombreado de referencia',{84,85,86,87,134,137}),
  'animation':('escena o personaje propio','rig o secuencia',{9,35,90,152,154}),
- 'capture':('grabación calibrada o nube','poses, profundidad o terreno',{5,72,74,75,76,138,155}),
+ 'capture':('grabación calibrada o nube','poses, profundidad o terreno',{5,72,74,75,155}),
  'simulation':('zona o geometría de estudio','simulación de referencia',{34,93}),
  'inference':('modelo autorizado y solicitud','resultado de inferencia',{45,47}),
  'inspection':('plano, especificación o imagen','lectura o métrica',{55,59,200}),
@@ -107,12 +124,24 @@ def route(key):
     return 'excluido',''
 
 def check(result):
-    if (set(result['ids'])!=set(IN_RUN) or len(result['ids'])!=len(IN_RUN)
+    expected=used(result.get('mode'))
+    field=result.get('field')
+    if result['mode']=='plan':
+        if field is not None or result['verified_downloads']!=7:
+            raise ValueError('Datos de captura ajenos a la planta')
+    elif (not field or field['synthetic']!=(result['mode']=='demo') or field['registered']<30
+          or field['max_error_m']>.15 or field['gap_m']>2.5 or field['gain_db']<=0
+          or not field['samples'] or field['samples']!=field['displayed'] or result['verified_downloads']!=9):
+        raise ValueError('Falta la validación de superficie')
+    if (set(result['ids'])!=expected or len(result['ids'])!=len(expected)
+            or not result['shared'] or result['camera_stops']!=result['units']
+            or result['shell_errors'] or not result['shell_triangles'] or not result['cad_contours']
+            or not 0<result['performance']<=100 or result['lcp_ms']<=0
             or result['network']!='AF_UNIX only' or result['published'] or result['field_validated'] or result['errors']
-            or set(IN_RUN.values())-set(result['artifacts'])
+            or {IN_RUN[k] for k in expected}-set(result['artifacts'])
             or any(len(x)!=64 or set(x)-set('0123456789abcdef') for x in result['artifacts'].values())
             or not result['offline'] or result['units']!=result['pdfs'] or not result['units']
-            or result['zones']!=result['bim_rooms'] or result['contracts_passed']!=5
+            or result['zones']!=result['bim_rooms'] or result['contracts_passed']!=9
             or not 0<result['features']['cache']<result['features']['original']
             or result['conditioning']['generated'] or not 0<result['mean_iou']<=1 or result['transfer']!=result['artifacts']['web']):
         raise ValueError('Evidencia insuficiente de la cadena')

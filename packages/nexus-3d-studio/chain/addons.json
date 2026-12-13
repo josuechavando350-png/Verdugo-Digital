@@ -1,0 +1,38 @@
+{
+  "70": {
+    "url": "https://codeload.github.com/pmp-library/pmp-library/tar.gz/1c0820b19bfbd6eb1e92859f5194e477e044c848",
+    "sha256": "52425cd3b7c63adfda999d59563d6e5048cf1e742f2aa6b57aa5c623d131f53e",
+    "license": "LICENSE.txt",
+    "license_sha256": "4b8b37d2d39e5c0882df4c7632c6a238a5fefd1d0b34269a28544e7b2105aade"
+  },
+  "76": {
+    "url": "https://codeload.github.com/playcanvas/supersplat/tar.gz/ad944eb8aca6eb0eff8c8e9f0e1848b269761b13",
+    "sha256": "24e600bd6c3f64433411bb5c1403cb8ba086da9e82f56ed2ac59c7f63d7685b7",
+    "license": "LICENSE",
+    "license_sha256": "42fa51ddd556be151a29f381fb97ee975825dcc454e805ea3ea9c079cca04d34"
+  },
+  "138": {
+    "url": "https://codeload.github.com/domlysz/BlenderGIS/tar.gz/2add45ffec547f419cc77563a7fe976fd6c8f0c4",
+    "sha256": "e42277c4c681ff877a1455fb7c5ab573b7075395a1f70894142942ef2f858c16",
+    "license": "LICENSE",
+    "license_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  },
+  "198": {
+    "url": "https://codeload.github.com/KhronosGroup/glTF-Sample-Viewer/tar.gz/ff8138a7fde653099082a85ec1fb2044e0e3fe52",
+    "sha256": "b3f46adaf45d26f89b60d0cd404a8e84c2bef9d9a8bd31eb93e5cce10a407c3e",
+    "license": "LICENSE.md",
+    "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "69": {
+    "url": "https://codeload.github.com/BrunoLevy/geogram/tar.gz/c8f827f0d43fb9ee185a0e1013272b2ad1ed67db",
+    "sha256": "9af5584daf3024fd503ed73bc0402679450620f72375d8d45ab3c05aef58d3f2",
+    "license": "LICENSE",
+    "license_sha256": "0d0c1107470055650966ae919f732ebff14542f942db564df3b1a49e349b917b"
+  },
+  "160": {
+    "url": "https://codeload.github.com/nmoehrle/mvs-texturing/tar.gz/f3374298ac959cb5afe47a14e4d35d2ac7fbdbb1",
+    "sha256": "83228ec50b2ba7254718adc82e529e92280efc3e0466f4c8b326a221e90a04da",
+    "license": "LICENSE.txt",
+    "license_sha256": "7ce346c987cf9c06ee376a612b8a1a74e227fa22b54f14721230df76cc35567c"
+  }
+}

@@ -181,8 +181,6 @@ def recover(rec,cal):
 
 def run_survey(video,control_path,scene_path,base):
     import ground
-    import shutil
-    start=monotonic()
     if control_path.stat().st_size>500_000:
         raise ValueError("Archivo de referencia demasiado grande")
     scene=read(scene_path)
@@ -191,6 +189,16 @@ def run_survey(video,control_path,scene_path,base):
     site=json.loads((model_root/"web/manifest.json").read_bytes())
     if site["scene_sha256"]!=fingerprint(scene_path) or site["sha256"]["site/building.glb"]!=fingerprint(building):
         raise ValueError("Regenera primero el edificio")
+    w,h=ground.footprint(building,scene.building)
+    return reconstruct(video,control_path,scene_path,building,base,scene.site,scene.project,w,h)
+
+
+def reconstruct(video,control_path,scene_path,building,base,site,project,w,h,plot=None):
+    import ground
+    import shutil
+    start=monotonic()
+    if control_path.stat().st_size>500_000:
+        raise ValueError("Archivo de referencia demasiado grande")
     inputs=dict(video=fingerprint(video),controls=fingerprint(control_path),
                 scene=fingerprint(scene_path),building=fingerprint(building))
     cal=Calibration.model_validate_json(control_path.read_bytes())
@@ -201,7 +209,6 @@ def run_survey(video,control_path,scene_path,base):
     probe=inspect_capture(video,base,reference)
     if probe["reasons"]:
         raise ValueError(", ".join(probe["reasons"]))
-    w,h=ground.footprint(building,scene.building)
     with tempfile.TemporaryDirectory(dir=base) as path:
         temp=Path(path)
         out=temp/"survey"
@@ -211,14 +218,14 @@ def run_survey(video,control_path,scene_path,base):
         rec=solve(images,cal,temp,out/"sparse")
         xyz,rgb,report=recover(rec,cal)
         pts=ground.filter_cloud(xyz,rgb,out)
-        grid,gap=ground.terrain_grid(pts,w,h)
+        grid,gap=ground.terrain_grid(pts,w,h,plot)
         grid,flow=ground.refine(grid,images,rec,report)
         img=ground.ortho(grid,images,rec,report,out)
         report.update(synthetic=cal.synthetic,filtered=len(pts),max_gap_m=gap,flow=flow,
-            grid=ground.raster(grid,scene.site,out,temp),earthwork=ground.earthwork(grid,w,h),
+            grid=ground.raster(grid,site,out,temp),earthwork=ground.earthwork(grid,w,h,plot),
             mesh=ground.export_mesh(grid,img,out),lower=grid[0,0,:2].tolist(),upper=grid[-1,-1,:2].tolist(),
             elevation_range_m=[float(grid[:,:,2].min()),float(grid[:,:,2].max())],
-            trained=False,uploaded=False,scene=scene.project)
+            trained=False,uploaded=False,scene=project)
         np.save(out/"surface.npy",grid,allow_pickle=False)
         write(out/"quality.json",report)
         for k,src in zip(inputs,(video,control_path,scene_path,building)):

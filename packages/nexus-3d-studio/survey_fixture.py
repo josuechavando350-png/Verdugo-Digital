@@ -56,7 +56,7 @@ def pose(t):
     return center, np.stack([right,np.cross(look,right),look])
 
 
-def render(folder):
+def render(folder,center=(0.,5.)):
     folder.mkdir(parents=True,exist_ok=True)
     cv2.setNumThreads(3)
     heights,colors=terrain()
@@ -75,7 +75,9 @@ def render(folder):
             if not (0<=u<W and 0<=v<H):
                 raise ValueError("Marcador fuera de campo")
             views.append([k,round(float(u),4),round(float(v),4)])
-        controls.append(dict(xyz=xyz,views=views,check=i>=4))
+        # Translation of the entire synthetic world, cameras included.
+        # Rays and pixel coordinates are invariant to a shared translation.
+        controls.append(dict(xyz=[x+center[0],y+center[1]-5,xyz[2]],views=views,check=i>=4))
     video=folder/"laboratorio.mp4"
     x = (np.arange(W,dtype='f')[None,:]+.5-W/2)/F
     y = (np.arange(H,dtype='f')[:,None]+.5-H/2)/F

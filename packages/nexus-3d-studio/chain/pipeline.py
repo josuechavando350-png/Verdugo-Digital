@@ -11,6 +11,8 @@ from .setup import ROOT,NATIVE,binaries,weights,digest,pin,PBR,PBR_SHA
 from .delivery import local_copy,copy
 
 def preflight():
+    from .addons import check
+    check()
     binaries()
     weights()
     local_copy()
@@ -45,7 +47,12 @@ def verify(base):
 def files(root):
     return {str(p.relative_to(root)):digest(p) for p in sorted(root.rglob('*')) if p.is_file()}
 
-def link(project):
+def link(project,demo_terrain=False,capture=None):
+    from .graph import graph
+    if demo_terrain and capture:
+        raise ValueError('Selecciona una sola fuente de terreno')
+    mode='demo' if demo_terrain else 'capture' if capture else 'plan'
+    steps=graph(mode!='plan')
     from .offline import isolate
     isolate()
     project=project.absolute()
@@ -63,11 +70,14 @@ def link(project):
         out.mkdir()
         history={}
         hashes={}
-        def step(label,inputs,fn):
+        def step(label,fn):
+            inputs=steps[label]
             nonlocal hashes
             print('3D · '+label,flush=True)
             start=time.monotonic()
             refs={i:history[i]['sha256'] if i!='estate' else {'manifest.json':source} for i in inputs}
+            if files(out)!=hashes or ('estate' in inputs and verify(base)!=source):
+                raise ValueError('Las entradas cambiaron antes de '+label)
             fn()
             current=files(out)
             if any(current.get(k)!=v for k,v in hashes.items()):
@@ -77,30 +87,39 @@ def link(project):
                 raise ValueError('Etapa sin salidas')
             history[label]=dict(inputs=refs,sha256=produced,seconds=round(time.monotonic()-start,3))
             hashes=current
-        def run(label,inputs,*cmd):
-            step(label,inputs,lambda:subprocess.run(cmd,cwd=ROOT,env=env,timeout=480,check=True))
-        for name,parents in [('geometry',['estate']),('zones',['estate']),('layout',['zones']),
-                             ('light',['geometry']),('semantic',['estate']),('terrain',['geometry','semantic'])]:
-            run(name,parents,sys.executable,'-m','chain.pipeline',name,base,out)
-        run('exchange',['geometry','semantic','zones','layout'],'node','chain/exchange.mjs',base,out)
-        run('bim',['exchange','layout'],'node','chain/bim.cjs',out)
-        run('catalog',['exchange','bim','light','terrain'],sys.executable,'-m','chain.pipeline','catalog',base,out)
-        run('routes',['catalog'],'node','chain/connect.mjs',out)
-        run('web',['routes','semantic','geometry','light'],'node','bundle.mjs','estate',out/'studio.html',base/'site.json',base,out)
-        run('offline',['web'],'node','chain/verify.mjs',out)
+        def run(label,*cmd):
+            step(label,lambda:subprocess.run(cmd,cwd=ROOT,env=env,timeout=900,check=True))
+        for name in ('plot','geometry','zones','layout','light','semantic','terrain'):
+            run(name,sys.executable,'-m','chain.pipeline',name,base,out)
+        run('exchange','node','chain/exchange.mjs',base,out)
+        run('bim','node','chain/bim.cjs',out)
+        run('catalog',sys.executable,'-m','chain.pipeline','catalog',base,out)
+        run('routes','node','chain/connect.mjs',out)
+        if mode!='plan':
+            folder=Path(tmp)/'fixture' if demo_terrain else capture.resolve(strict=True)
+            for stage in ['survey','fit']:
+                run(stage,sys.executable,'-m','chain.flight',stage,base,out,mode,folder)
+        for stage in ('miniature','inspect'):
+            run(stage,sys.executable,'-m','chain.integrate',stage,base,out)
+        run('walk',sys.executable,'-m','chain.pipeline','walk',base,out)
+        run('web','node','bundle.mjs','estate',out/'studio.html',base/'site.json',base,out)
+        run('offline','node','chain/verify.mjs',out)
+        run('performance','node','chain/performance.mjs',out)
         env['N3D_CONTRACT_DIR']=str(out)
-        run('contract',['offline'],sys.executable,'-m','pytest','-q','chain/contracts.py',
+        run('contract',sys.executable,'-m','pytest','-q','chain/contracts.py',
             '--junitxml='+str(out/'quality.xml'),'-p','no:cacheprovider')
-        step('delivery',['contract'],lambda:copy(out/'studio.html',out/'delivery'/'studio.html'))
+        step('delivery',lambda:copy(out/'studio.html',out/'delivery'/'studio.html'))
+        if list(history)!=list(steps):
+            raise ValueError('Faltan etapas')
         if verify(base)!=source:
             raise ValueError('La maqueta cambió durante la ejecución')
         import importlib.metadata as meta
         result=read(out,'exchange.json')
         result.update(mobile=read(out,'mobile.json'),mean_iou=read(out,'masks/masks.json')['mean_iou'],
                       published=False,field_validated=False,network="AF_UNIX only")
-        write(out,'manifest.json',dict(stage='chain',seconds=round(time.monotonic()-started,2),
+        write(out,'manifest.json',dict(stage='chain',mode=mode,seconds=round(time.monotonic()-started,2),
             inputs={'estate':source},licenses='THIRD_PARTY.md',toolchain={k:digest(ROOT/k) for k in
-                ('uv.lock','package-lock.json','chain/assets.json','THIRD_PARTY.md')},
+                ('uv.lock','package-lock.json','chain/assets.json','chain/addons.json','THIRD_PARTY.md')},
             versions=dict(python=sys.version.split()[0],node=subprocess.check_output(['node','-v'],text=True).strip(),
                           packages={d.name:d.version for d in meta.distributions()},
                           javascript=read(ROOT,'package.json')['dependencies']),
@@ -113,7 +132,7 @@ if __name__=='__main__':
     name,src,dst=sys.argv[1:]
     from .offline import verify as verify_isolation
     verify_isolation()
-    if name not in {'geometry','semantic','light','zones','catalog','layout','terrain'}:
+    if name not in {'walk','plot','geometry','semantic','light','zones','catalog','layout','terrain'}:
         raise ValueError('Etapa no disponible')
     if name=='semantic':
         from .semantic import evaluate
