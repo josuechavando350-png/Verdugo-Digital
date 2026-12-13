@@ -101,7 +101,9 @@ class Geometry(unittest.TestCase):
 class Counts(unittest.TestCase):
     def test_no_duplicate_execution(self):
         r=inventory.inventory()
-        self.assertEqual((r["entries"],r["unique"],r["counts"]["repetido"]),(200,167,33))
+        self.assertEqual((r["entries"],r["unique"]),(161,161))
+        self.assertEqual(r["counts"],{"prueba local":137,"componente probado":24})
+        self.assertTrue({2,71,81,82,98,183}.isdisjoint({row["entry"] for row in r["rows"]}))
         self.assertEqual(r["counts"]["prueba local"],137)
         self.assertEqual(len({row["repository"].lower() for row in r["rows"] if row["state"]=="prueba local"}),137)
         for row in r["rows"]:

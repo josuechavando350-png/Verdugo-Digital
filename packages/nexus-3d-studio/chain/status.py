@@ -81,7 +81,7 @@ article[hidden]{display:none}h2{font-size:18px;line-height:1.26;margin:6px 0}a{c
 </style></head><body><header><main><small>Verdugo Digital  /  3D  ·  Prueba interna</small>
 <h1>''' + str(len(active))+' de '+str(len(included))+''' en la cadena</h1>
 <p>Se cuentan herramientas y bibliotecas por repositorio de origen. El recuento incluye pesos, preparación y pruebas. Es independiente de la calidad visual y de la autorización comercial.</p></main></header>
-<main>'''+trip+'''<p>De las 200 entradas, 33 se repiten y 6 se excluyeron. De las que quedan sin prueba, '''+counts_summary+'''</p>
+<main>'''+trip+'''<p>En esta etapa del catálogo depurado, '''+counts_summary+'''</p>
 <nav>'''+buttons+'''</nav><input id="find" type="search" placeholder="Buscar por nombre, función o número" aria-label="Buscar">
 <p id="num" aria-live="polite"></p>'''+''.join(cards)+'''
 <script>

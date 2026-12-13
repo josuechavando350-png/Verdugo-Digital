@@ -6,7 +6,7 @@ import puppeteer from 'puppeteer-core'
 import lighthouse from 'lighthouse'
 
 const folder=path.resolve(process.argv[2])
-const body=fs.readFileSync(path.join(folder,'studio.html'))
+const body=fs.readFileSync(path.join(folder,process.argv[3]==='product'?'Verdugo-3D.html':'studio.html'))
 const url='https://local.invalid/'
 const browser=await puppeteer.launch({pipe:true,executablePath:process.env.CHROME_PATH,
   args:['--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--disable-default-apps','--disable-sync']})

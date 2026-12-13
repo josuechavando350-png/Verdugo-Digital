@@ -15,14 +15,14 @@ class WorkshopTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.proof=read(ROOT,'evidence/finish.json')
-        cls.ledger=inventory()
+        cls.ledger=inventory(finish=False)
 
     def test_inventory_preserves_history(self):
         report=augment(self.ledger)
         self.assertEqual((report['chain'], report['components'], report['with_components']), (137,24,161))
-        self.assertEqual(len(report['rows']),200)
-        self.assertEqual(report['counts']['repetido'],33)
-        self.assertEqual(report['counts']['excluido'],6)
+        self.assertEqual(len(report['rows']),161)
+        self.assertNotIn('repetido',report['counts'])
+        self.assertNotIn('excluido',report['counts'])
         self.assertEqual(len(set(self.proof['ids'])),161)
         self.assertEqual(self.ledger['unverified'],24)
         actual={r['entry'] for r in report['rows'] if r['state']=='componente probado'}

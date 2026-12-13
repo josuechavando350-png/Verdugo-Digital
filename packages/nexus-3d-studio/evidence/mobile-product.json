@@ -1,0 +1,52 @@
+{
+  "sha256": "8e7c593b539565ea59f8a610875932cd53cb7e832a2a5b2cb02771c05334da9f",
+  "runs": [
+    {
+      "browserPipe": true,
+      "served": 2,
+      "blocked": [],
+      "bytes": 25256151,
+      "sha256": "8e7c593b539565ea59f8a610875932cd53cb7e832a2a5b2cb02771c05334da9f",
+      "version": "13.0.1",
+      "performance": 85,
+      "accessibility": 100,
+      "lcpMs": 2785,
+      "fcpMs": 1548,
+      "failed": [
+        "lcp-breakdown-insight"
+      ]
+    },
+    {
+      "browserPipe": true,
+      "served": 2,
+      "blocked": [],
+      "bytes": 25256151,
+      "sha256": "8e7c593b539565ea59f8a610875932cd53cb7e832a2a5b2cb02771c05334da9f",
+      "version": "13.0.1",
+      "performance": 89,
+      "accessibility": 100,
+      "lcpMs": 2414,
+      "fcpMs": 1367,
+      "failed": []
+    },
+    {
+      "browserPipe": true,
+      "served": 2,
+      "blocked": [],
+      "bytes": 25256151,
+      "sha256": "8e7c593b539565ea59f8a610875932cd53cb7e832a2a5b2cb02771c05334da9f",
+      "version": "13.0.1",
+      "performance": 87,
+      "accessibility": 100,
+      "lcpMs": 2661,
+      "fcpMs": 1463,
+      "failed": [
+        "forced-reflow-insight",
+        "lcp-breakdown-insight"
+      ]
+    }
+  ],
+  "median": 87,
+  "median_lcp": 2661,
+  "build": 81
+}

@@ -33,8 +33,8 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(self.proof['lock'],hashlib.sha256(Path('plus/lock.json').read_bytes()).hexdigest())
         expected = {str(i)+'.license' for i in OPS}
         self.assertEqual(expected, {f for f in LOCK['files'] if f.endswith('.license')})
-        ledger = inventory()
-        self.assertEqual((ledger['entries'],ledger['chain'],ledger['unverified']),(200,137,24))
+        ledger = inventory(finish=False)
+        self.assertEqual((ledger['entries'],ledger['chain'],ledger['unverified']),(161,137,24))
         self.assertEqual((ledger['counts']['reserva'],ledger['counts']['revisión de pesos']),(7,17))
         self.assertEqual(inventory(extended=False)['chain'],127)
         self.assertEqual(self.proof['ids'],[r['entry'] for r in ledger['rows'] if r['state']=='prueba local'])

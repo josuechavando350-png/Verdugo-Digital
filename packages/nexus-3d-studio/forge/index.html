@@ -1,8 +1,15 @@
 <!doctype html><html lang="es-MX"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f8f7f2"><title>Taller 3D · Verdugo Digital</title>
-<style>
-*{box-sizing:border-box}body{margin:0;color:#1d3331;font:15px/1.5 system-ui,sans-serif;background:#f8f7f2;font-variant-numeric:tabular-nums}button,summary,.import,input{font:inherit;color:inherit;cursor:pointer;accent-color:#97502b}
+<meta name="theme-color" content="#f8f7f2"><title>Verdugo Digital · 3D</title>
+<style id="map-style">__ESTATE__
+#root[hidden]{display:none!important}#root>header{border-top:1px solid #1f4b4322}
+#vd{display:block;background:#faf9f4}
+#opening{max-width:1140px;margin:0 auto;padding:6vh 4vw;text-align:center}
+#opening img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+#opening p{padding:15px;letter-spacing:.06em}
+</style></head><body><div id="opening"><img fetchpriority="high" alt="Vista del proyecto" src="__COVER__"><p>Abriendo la maqueta…</p></div><div id="vd"></div><div id="root"></div>
+<template id="tools"><style>
+*{box-sizing:border-box}:host{display:block;margin:0;color:#1d3331;font:15px/1.5 system-ui,sans-serif;background:#f8f7f2;font-variant-numeric:tabular-nums}button,summary,.import,input{font:inherit;color:inherit;cursor:pointer;accent-color:#97502b}
 button,.import{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #b6beb6;border-radius:10px;background:transparent;padding:8px 14px;font-size:14px;font-weight:550;touch-action:manipulation}
 button:hover,.import:hover{background:#ede9dc}button[aria-pressed=true],.primary,.primary:hover{color:#fff;background:#193b38;border-color:#193b38}
 :focus-visible{outline:3px solid #b54d1d;outline-offset:3px}button:disabled{opacity:.6}p,h1,h2{margin:0}h1,h2{font:normal clamp(35px,4vw,59px)/1.06 Georgia,serif;letter-spacing:-.04em}
@@ -17,15 +24,25 @@ canvas{height:100%;width:100%;display:block;touch-action:none;position:absolute;
 aside{padding:9px 0}aside p,article p,.hint{color:#576762;font-size:14px;margin:9px 0 14px}.choices{gap:7px;margin-top:14px}.choices>*{flex:1}hr{border:0;border-top:1px solid #d1d6cc;margin:18px 0}
 .rail label,.row label{font-weight:550}output{font:16px ui-monospace,monospace}input[type=range]{width:100%;height:29px;margin:0 0 8px}.actions{margin-top:10px;gap:7px;flex-wrap:wrap}.actions>*{flex:1;white-space:nowrap}
 .swatches{display:flex;gap:6px}.swatches button{background:var(--sw);border:3px solid #f8f7f2;min-height:35px;width:35px;padding:0;border-radius:50%;outline:1px solid #abab9f}.swatches [aria-pressed=true]{outline:2px solid #1b3933}
-#notice{color:#884219;min-height:20px;font-size:13px;margin:9px 0}#project{width:100%;height:calc(100dvh - 74px);display:block;border:0}#library{margin:auto;max-width:1110px;padding:38px 4vw}
+#notice{color:#884219;min-height:20px;font-size:13px;margin:9px 0}#library{margin:auto;max-width:1110px;padding:38px 4vw}
 article{border-top:1px solid #d2d6ca;padding:20px 0;margin-top:15px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6vw}article img,video{width:100%;max-height:325px;object-fit:contain;border-radius:13px;background:#eeeae0}article h2{font-size:32px}
 [hidden]{display:none!important}.hint{margin:6px 0}.wide{width:100%;margin-top:10px}summary{padding:10px 0}details{font-size:14px}#plan{background:#f8f7f2}#library button{margin-right:5px;margin-bottom:5px}
-@media(max-width:810px){header{padding:9px 14px;gap:0}.brand small{display:none}.brand{gap:6px;font-size:14px}.brand svg{width:28px}nav{gap:0}nav button{padding:8px;font-size:13px}main{display:block;padding:12px 15px 30px}.viewer{height:clamp(275px,41svh,460px);border-radius:14px}.tag{left:14px;top:13px}#source{width:55px;height:55px}.viewer .rail{left:14px;right:14px;bottom:10px;font-size:12px}.rail button{font-size:12px;min-height:38px;padding:6px 10px}aside{padding-top:19px}aside p{margin:6px 0}.choices{margin-top:10px}hr{margin:14px 0}.legend{font-size:12px}#project{height:calc(100dvh - 64px)}article{display:block}article h2{margin-top:12px}.actions>*{padding:8px}input[type=range]{height:26px}#library{padding:25px 15px}}
+@media(max-width:810px){header{padding:9px 14px;gap:0}.brand small{display:none}.brand{gap:6px;font-size:14px}.brand svg{width:28px}nav{gap:0}nav button{padding:8px;font-size:13px}main{display:block;padding:12px 15px 30px}.viewer{height:clamp(275px,41svh,460px);border-radius:14px}.tag{left:14px;top:13px}#source{width:55px;height:55px}.viewer .rail{left:14px;right:14px;bottom:10px;font-size:12px}.rail button{font-size:12px;min-height:38px;padding:6px 10px}aside{padding-top:19px}aside p{margin:6px 0}.choices{margin-top:10px}hr{margin:14px 0}.legend{font-size:12px}article{display:block}article h2{margin-top:12px}.actions>*{padding:8px}input[type=range]{height:26px}#library{padding:25px 15px}}
 @media(max-width:365px){.brand svg{display:none}.brand{font-size:13px}nav button{font-size:12px;padding:8px 6px}.swatches button{width:31px;min-height:31px}.choices button,.import{padding:6px}}
-</style></head><body>
-<header><div class="brand"><svg viewBox="0 0 36 40" aria-hidden="true"><path d="M18 2 34 11V29L18 38 2 29V11ZM2 11l16 9 16-9M18 20v18M9 7l16 9v18M27 7l-16 9v18"/></svg><div>Verdugo 3D<small>Taller local</small></div></div>
-<nav aria-label="Secciones"><button id="edit" aria-pressed="true">Pieza</button><button id="model">Maqueta</button><button id="docs">Archivos</button></nav></header>
-<main id="piece">
+header{background:#183b39;color:#faf9f4;padding-block:11px}.brand small{color:#c5d3c8}.brand svg{stroke:#ecad72}
+nav button:hover{background:#2b5150}nav button[aria-pressed=true]{color:#183b39;background:#f4eee0;border-color:#f4eee0}
+#deliver{background:#fffdf8;border:1px solid #d5dacf;border-radius:16px;padding:18px;margin:17px 0}
+#deliver h2{font-size:28px}#deliver p{margin:8px 0 15px}#deliver .actions button{margin:0}
+#release{font-weight:550;color:#724222;min-height:1.4em;font-size:14px}
+#stock{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0 20px}
+#stock span{border-bottom:1px solid #c2b7a1;padding:3px 0}
+#clear{font-size:13px;border:0;text-decoration:underline}#clear:disabled{display:none}
+#target{font-size:13px;color:#864723;margin:12px 0 0}
+@media(max-width:810px){header{padding:9px 14px}#deliver .actions button{flex:auto}#deliver{padding:15px}}
+</style>
+<header><div class="brand"><svg viewBox="0 0 36 40" aria-hidden="true"><path d="M18 2 34 11V29L18 38 2 29V11ZM2 11l16 9 16-9M18 20v18M9 7l16 9v18M27 7l-16 9v18"/></svg><div>Verdugo 3D<small>Estudio local</small></div></div>
+<nav aria-label="Secciones"><button id="model" aria-pressed="true">Maqueta</button><button id="edit">Crear</button><button id="docs">Entregar</button></nav></header>
+<main id="piece" hidden>
 <section>
 <div class="viewer"><div class="tag"><small id="kind">Estudio 01</small><div id="dimensions" class="legend"></div></div>
 <canvas id="viewport" aria-label="Pieza tridimensional, arrastra para girar"></canvas><img id="source" alt="Imagen de origen">
@@ -33,20 +50,37 @@ article{border-top:1px solid #d2d6ca;padding:20px 0;margin-top:15px;display:grid
 <div class="actions"><button data-export="glb" class="primary">GLB · 3D</button><button data-export="stl">STL · mm</button><button data-export="dxf">DXF · perfil</button></div>
 </section>
 <aside><h1 id="title">Jarrón estriado</h1><p>Gira el perfil de una foto para crear un sólido. Ajusta sus proporciones y llévalo a la maqueta.</p>
-<div class="choices"><button id="sample">Jarrón</button><button id="bowl">Cuenco</button><button id="upload">＋ Foto</button><input hidden id="image" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div class="choices"><button id="sample">Jarrón</button><button id="bowl">Cuenco</button><button id="photo-button">＋ Foto</button><input hidden id="image" type="file" accept="image/jpeg,image/png,image/webp"></div>
 <details id="help"><summary>Cómo tomar la foto</summary>Usa un objeto de contorno simétrico, sin asas ni huecos. Fotografía de frente con fondo liso y contrastante o transparente. Deja margen y fija la altura medida. Se aproxima el exterior, incluido el cierre de la boca. La imagen se procesa en el dispositivo.</details>
 <hr>
 <div id="sliders"></div><div class="row"><label id="paint">Acabado</label><div class="swatches" id="swatches" aria-labelledby="paint"></div></div>
-<button class="primary wide" id="place">Colocar en las terrazas ↗</button><p id="notice" role="status" aria-live="polite"></p>
-<details><summary>Guardar o recuperar ajustes</summary><button id="save">Guardar JSON</button> <button id="open">Abrir JSON</button><input hidden type="file" id="config" accept="application/json,.json"><p>El archivo conserva perfil, dimensiones y acabado. Las fotos quedan fuera del JSON. Para guardar el conjunto con la pieza, usa la copia portátil del panel de la maqueta.</p></details>
+<p id="target"></p><button class="primary wide" id="place">Colocar en todas las terrazas</button>
+<button class="wide" id="single">Solo en el condo seleccionado</button><button id="clear">Quitar las piezas colocadas</button><p id="notice" role="status" aria-live="polite"></p>
+<details><summary>Guardar o recuperar ajustes</summary><button id="save">Guardar JSON</button> <button id="open">Abrir JSON</button><input hidden type="file" id="config" accept="application/json,.json"><p>El archivo conserva perfil, dimensiones y acabado. Las fotos quedan fuera del JSON. Para conservar también la maqueta y sus precios, usa Guardar estudio en Entregar.</p></details>
 </aside>
 </main>
-<iframe id="project" hidden title="Maqueta interactiva y panel de ventas"></iframe>
-<section id="library" hidden><small>Prueba con medidas aproximadas</small><h1>Archivos del estudio</h1>
-<p class="hint">Las descargas de esta sección corresponden a la muestra original. Exporta tus cambios desde Pieza.</p>
+<section id="library" hidden><small>Proyecto privado · Medidas aproximadas</small><h1 id="client"></h1>
+<div id="deliver"><h2>Tu entrega</h2><div id="stock"></div>
+<p id="statusLine"></p>
+<div class="actions"><button class="primary" id="archive">Descargar ZIP</button><button id="saveAll">Guardar estudio</button></div>
+<div id="release" role="status" aria-live="polite"></div>
+<p class="hint">El ZIP incluye la maqueta 3D con los objetos colocados, el inventario guardado, la planta original en PDF y DXF y la pieza del editor. La copia HTML conserva todo el estudio editable. Ambos archivos contienen datos de contacto y pruebas de venta.</p>
+<details><summary>Descargar por separado</summary><button id="sceneFile">Maqueta GLB</button><button id="sheet">Inventario CSV</button><button data-file="planta.pdf">Plano PDF</button><button data-file="conjunto.dxf">Plano DXF</button></details></div>
+<h2>Material de referencia</h2>
+<p class="hint">Los archivos de esta sección conservan la muestra original. Los cambios del editor se incluyen en el ZIP.</p>
 <article><video id="clip" muted playsinline controls loop></video><div><h2>Pieza de referencia</h2><p id="counts"></p>
 <button data-file="pieza.glb">GLB con texturas</button><button data-file="giro.mp4">Video</button><button data-file="foto.png">Imagen inicial</button><button data-file="ceramica.filamat">Material Android</button></div></article>
 <article><img id="stereo" alt="Par estereoscópico del conjunto"><div><h2>Vista estereoscópica</h2><p>Dos vistas a partir de un mapa de profundidad relativa. La separación de cámaras es virtual. No sirve para medir el terreno.</p><button data-file="estereo.jpg">Descargar par</button></div></article>
 <article><img id="plan" alt="Plano con regiones detectadas"><div><h2>Revisión del plano</h2><p id="regions"></p><button data-file="revision.png">Descargar revisión</button></div></article>
 <details><summary>Alcance y validación</summary>La fotografía del jarrón es un render de prueba. El modelo procede de una silueta girada. El terreno de demostración y las dimensiones, precios y estados del conjunto requieren confirmación del cliente. Las piezas se colocan como decoración conceptual, sin comprobar interferencias físicas. El teléfono ejecuta el editor y el visor. La preparación de los materiales y los modelos de visión se ejecuta aparte en CPU.</details>
-</section><script id="data" type="application/json">__DATA__</script><script type="module">__CODE__</script></body></html>
+</section></template>
+<script id="data" type="application/json">__DATA__</script>
+<script id="init">
+const source=document.getElementById('data')
+window.VD=JSON.parse(source.textContent)
+source.remove()
+window.VD.initial.cover=document.querySelector('#opening img').src
+window.SCANS=window.VD.scans
+window.INITIAL=window.VD.initial
+</script>
+<script id="studio-code" type="module">__CODE__</script><!-- __CREDITS__ --></body></html>

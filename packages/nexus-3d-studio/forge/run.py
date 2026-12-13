@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 from pathlib import Path
 
 from chain.geometry import read, write
@@ -22,7 +23,10 @@ def inputs(project):
 
 
 def sources():
-    return {p.name:digest(p) for p in sorted(HERE.iterdir()) if p.is_file()}
+    inputs=[p for p in HERE.iterdir() if p.is_file()]
+    inputs.extend(ROOT/file for file in ['sources.csv','reference-lock.csv','estate/app.tsx',
+        'chain/performance.mjs','chain/browser.tsx','chain/journey.tsx','design/geometry.ts','package-lock.json','product.py'])
+    return {p.relative_to(ROOT).as_posix():digest(p) for p in sorted(inputs)}
 
 
 def fingerprint(value):
@@ -66,9 +70,22 @@ def summarize(project,out,base):
             or manifest['lock']!=digest(HERE/'lock.json') or manifest['license']!='THIRD_PARTY.md'):
         raise ValueError('Cambió la cadena, el código o una salida')
     cameras = read(out,'camaras.json')
+    perf = read(out,'performance.json')
+    if (not perf['browserPipe'] or perf['blocked'] or perf['sha256']!=actual['Verdugo-3D.html']
+            or perf['bytes']!=(out/'Verdugo-3D.html').stat().st_size):
+        raise ValueError('La auditoría no corresponde al estudio')
+    with zipfile.ZipFile(out/'proyecto.zip') as delivery:
+        names={'conjunto.glb','inventario.csv','proyecto.json','planta.pdf','conjunto.dxf','piezas.json',
+               'perfil.json','pieza.glb','pieza.stl','perfil.dxf','LEEME.txt'}
+        if (set(delivery.namelist())!=names or len(delivery.infolist())!=len(names)
+                or any(file.file_size>100_000_000 for file in delivery.infolist()) or delivery.testzip()
+                or json.loads(delivery.read('proyecto.json'))!=read(project/'estate','site.json')
+                or any(delivery.read(key)!=(project/'estate'/key).read_bytes() for key in ['planta.pdf','conjunto.dxf'])):
+            raise ValueError('El paquete no corresponde al estudio')
     row = dict(mode=base['mode'],original=base['ids'],components=sorted(OPS),ids=sorted(set(base['ids'])|set(OPS)),
            artifacts={k:fingerprint(v) for k,v in stages.items()},previous_viewer=base['viewer'],
-           viewer=actual['Taller-3D.html'],lock=manifest['lock'],sources=manifest['sources'],
+           viewer=actual['Verdugo-3D.html'],archive=actual['proyecto.zip'],bytes=perf['bytes'],
+           performance=perf['performance'],accessibility=perf['accessibility'],lcp_ms=perf['lcpMs'],lock=manifest['lock'],sources=manifest['sources'],
            seconds=manifest['seconds'],outputs=len(actual),network=manifest['network'],published=manifest['published'],
            field_validated=manifest['field_validated'],new_weights=manifest['new_weights'],
            control=read(out,'control.json'),mesh=read(out,'malla.json'),video=read(out,'video.json'),
@@ -102,7 +119,8 @@ def build(project):
            segment=lambda:obj.segment(out),extract=lambda:obj.extract(out),palette=lambda:obj.palette(out),
            volume=lambda:obj.volume(out),mesh=lambda:obj.make(out),mobile=lambda:obj.compile_material(out),
            animate=lambda:media.animate(out),layout=lambda:media.layout(project,out),stereo=lambda:media.stereo(project,out),
-           viewer=lambda:node('bundle.mjs',project/'plus'),test=lambda:node('verify.mjs'))
+           viewer=lambda:node('bundle.mjs',project/'plus'),test=lambda:node('verify.mjs',project/'estate'),
+           audit=lambda:node(ROOT/'chain/performance.mjs','product'))
         times,hashes = {},{}
         for key in order:
             t = time.monotonic()

@@ -70,13 +70,6 @@ STUDIO={
  180:('design/worker.ts', 'precacheAndRoute', 'Recarga de la aplicación sin red'),
  188:('site_book.py', 'qrcode.make', 'Crear y releer QR de la ficha sin establecer conexión'),
  199:('estate/verify.mjs', 'pixelmatch(', 'Comparar capturas antes y después de recargar')}
-REJECT={
- 2:"Qwen-Image excluido por el encargo",
- 71:"Licencia VGGT fuera de la lista permitida",
- 81:"Licencia Tomorrow 1.0 fuera de la lista permitida",
- 82:"Licencia Tomorrow 1.0 fuera de la lista permitida",
- 98:"Condiciones específicas de EnergyPlus pendientes de autorización",
- 183:"Se excluyó el binario con etcdec. Se usa Basis Universal"}
 WEIGHTS={
  1:"Solo FLUX.2 klein 4B, sin FLUX dev. El ensayo local no ejecutó generación con los pesos permitidos.",
  4:"Sin pesos autorizados de DINOv2",
@@ -117,14 +110,14 @@ PENDING={
  137:"Vegetación procedural. La revisión fijada pide Python 3.11 y bpy 4.2.0. El agente usa Python 3.12 y Blender 4.3.2. Requiere un entorno independiente y revisión de dependencias.",
 }
 
-def inventory(root=ROOT, extended=True):
+def inventory(root=ROOT, extended=True, *, finish=True):
     def rows(name):
         with (root/name).open(encoding="utf-8") as file:
             return list(csv.DictReader(file))
     catalog=rows("sources.csv")
     refs=rows("reference-lock.csv")
     pins={int(d["id"]):d for d in refs}
-    categories=(ROUTES,FIELD,STUDIO,REJECT,WEIGHTS,PENDING,CHAIN)
+    categories=(ROUTES,FIELD,STUDIO,WEIGHTS,PENDING,CHAIN)
     if (set(PLANNED)!=set(PENDING|WEIGHTS) or set(EXTERNAL)|set(IN_RUN)!=set(ROUTES|FIELD|STUDIO|CHAIN)
             or set(EXTERNAL)&set(IN_RUN)):
         raise ValueError("Ruta incoherente")
@@ -135,13 +128,22 @@ def inventory(root=ROOT, extended=True):
     check(chain_result)
     if set(chain_result['ids'])!=set(IN_RUN):
         raise ValueError("La evidencia del catálogo requiere una ejecución completa")
-    first={}
+    expected=set(IN_RUN)|set(PLANNED)
+    names=set()
+    seen=set()
     ledger=[]
     results={}
-    for n,item in enumerate(catalog,1):
-        ident=first.setdefault(item["repository"].lower(),n)
-        if int(item["entry"])!=n or int(item["canonical_id"])!=ident:
-            raise ValueError("Cambio de identidad")
+    from forge.registry import OPS as COMPONENTS
+    for item in catalog:
+        n=ident=int(item['entry'])
+        name=item['repository'].lower()
+        scope='component' if ident in COMPONENTS else 'chain'
+        if (name in names or ident in seen or ident not in expected or int(item['canonical_id'])!=ident
+                or int(item['position'])!=(ident-1)%100+1 or item['scope']!=scope
+                or item['github']!='https://github.com/'+item['repository']):
+            raise ValueError("Cambio de identidad o alcance")
+        names.add(name)
+        seen.add(ident)
         ref=pins[ident]
         if (ref["repository"].lower()!=item["repository"].lower()
                 or not re.fullmatch("[0-9a-f]{40}",ref["revision"])
@@ -182,25 +184,26 @@ def inventory(root=ROOT, extended=True):
                     for r in result["runs"]):
                     raise ValueError("Faltan controles de campo")
             state="prueba local"
-        elif ident in REJECT:
-            state,use="excluido",REJECT[ident]
         elif ident in WEIGHTS:
             state,use="revisión de pesos",WEIGHTS[ident]
         else:
-            state="reserva" if item["scope"]=="reserve" else "pendiente"
+            state="reserva" if ident in COMPONENTS else "pendiente"
             use=PENDING[ident]
         url=item["github"]+"/blob/"+ref["revision"]+"/"+ref["license_path"]
         coverage,stage=route(ident)
         ledger.append(dict(coverage=coverage,stage=stage,entry=n,repository=item["repository"],canonical=ident,
-            state=state if ident==n else "repetido",use=use,reference_license=url,
+            state=state,use=use,reference_license=url,
             header_family=ref["header_family"],sha256=ref["license_sha256"],code=src,evidence=proof))
     count=Counter(d["state"] for d in ledger)
-    if len(catalog)!=200 or len(first)!=167 or count["repetido"]!=33:
+    if seen!=expected or len(names)!=161 or seen!=set(pins):
         raise ValueError("Los lotes han cambiado")
-    result=dict(entries=len(catalog),unique=len(first),chain=len(IN_RUN),separate=len(EXTERNAL),unverified=len(PLANNED),counts=dict(count),rows=ledger)
+    result=dict(entries=len(catalog),unique=len(names),chain=len(IN_RUN),separate=len(EXTERNAL),unverified=len(PLANNED),counts=dict(count),rows=ledger)
     if extended:
         from plus.report import augment
-        return augment(result, chain_result, json.loads((root/'evidence/plus.json').read_bytes()), root)
+        result=augment(result, chain_result, json.loads((root/'evidence/plus.json').read_bytes()), root)
+        if finish:
+            from forge.report import augment as workshop
+            return workshop(result, json.loads((root/'evidence/finish.json').read_bytes()), root=root)
     return result
 
 

@@ -34,6 +34,7 @@ function saveFile(text:string,name:string,type='application/json'){
 }
 
 function portableEdition(rows){
+  if((window as any).VD?.save)return (window as any).VD.save()
   // Keep only the compiled program and the revised data, never the live editing DOM.
   const script=document.getElementById('studio-code')!
   const credit=script.nextSibling
@@ -71,13 +72,16 @@ function MapView({rows,selected,select}){
 
 function Study(){
   const [rows,setRows]=useState<Unit[]>(restore)
-  const [n,select]=useState(rows[0].n)
+  const studio=(window as any).VD
+  const [n,select]=useState(rows.find(r=>r.n===studio?.selection)?.n??rows[0].n)
   const [mode,change]=useState('Vista')
   const [edit,panel]=useState(false),[notice,say]=useState('')
 
   const [staged,prepare]=useState<Unit[]|null>(null)
   const [failed,fail]=useState(false)
-  const [draft,set]=useState({status:rows[0].estatus,price:String(rows[0].precio??'')})
+  const active=rows.find(r=>r.n===n)!
+  const [draft,set]=useState({status:active.estatus,price:String(active.precio??'')})
+  if(studio){studio.rows=rows;studio.selection=n;studio.mode=mode}
   const canvas=useRef<HTMLCanvasElement>(null)
   const world=useRef<any>(null)
   const root=useRef<Group>()
@@ -134,6 +138,15 @@ function Study(){
         view.show(group)
         world.current=view;root.current=group
       }catch{fail(true);change('Planta');say('WebGL no disponible. Usa la vista en planta.');return}
+    }
+    if(studio?.gardenModel && root.current!.userData.gardenVersion!==studio.version){
+      const view=root.current!
+      const old=view.getObjectByName('JardinEstudio')
+      if(old)view.remove(old)
+      const copy=studio.gardenModel.clone()
+      copy.name='JardinEstudio'
+      view.add(copy)
+      view.userData.gardenVersion=studio.version
     }
     root.current!.traverse((obj:any)=>{
       if(obj.isMesh&&obj.userData.n)obj.material.emissive.setHex(obj.userData.n===n?0x773208:0)
@@ -206,7 +219,7 @@ function Study(){
         {edit&&<details id="backup"><summary>Respaldar o restaurar inventario</summary>
           <p>Solo incluye las unidades, los estatus y los precios de esta versión.</p>
           {extra&&<><p>La copia HTML incluye el visor, los datos del proyecto, los precios y el contacto de ventas. Guárdala de forma privada. Los PDF ya descargados conservan sus datos anteriores.</p>
-            <button id="edition" class="cta" onClick={()=>portableEdition(rows)}>Guardar visor actualizado</button></>}
+            <button id="edition" class="cta" onClick={()=>portableEdition(rows)}>{studio?'Guardar estudio completo':'Guardar visor actualizado'}</button></>}
           <button id="export" onClick={()=>saveFile(portable(rows),'inventario.json')}>Descargar copia</button>
           {extra&&<button id="source-save" onClick={()=>saveFile(JSON.stringify({...p,condos:rows},null,2),'proyecto.json')}>Guardar proyecto completo</button>}
           <button id="import" onClick={()=>document.getElementById('upload')!.click()}>Leer copia</button>

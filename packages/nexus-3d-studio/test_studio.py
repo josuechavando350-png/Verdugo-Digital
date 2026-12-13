@@ -14,15 +14,16 @@ class StudioTests(unittest.TestCase):
     def test_inventory(self):
         with open("sources.csv") as file:
             rows=list(csv.DictReader(file))
-        self.assertEqual(len(rows),200)
-        index={}
-        for n,row in enumerate(rows,1):
-            self.assertEqual(int(row["entry"]),n)
-            self.assertEqual(int(row["position"]),(n-1)%100+1)
-            self.assertEqual(int(row["canonical_id"]),index.setdefault(row["repository"].lower(),n))
-        self.assertEqual(len(index),167)
-        self.assertEqual(len({r["canonical_id"] for r in rows[:100]}),100)
-        self.assertEqual(len({r["canonical_id"] for r in rows[100:]}),100)
+        self.assertEqual(len(rows),161)
+        with open("reference-lock.csv") as stream:
+            pinned={int(r["id"]):r["repository"] for r in csv.DictReader(stream)}
+        self.assertEqual(len(pinned),161)
+        self.assertEqual(len({r["repository"].lower() for r in rows}),161)
+        self.assertEqual({int(r["entry"]):r["repository"] for r in rows},pinned)
+        for row in rows:
+            self.assertEqual(int(row["position"]),(int(row["entry"])-1)%100+1)
+            self.assertEqual(row["entry"],row["canonical_id"])
+            self.assertIn(row["scope"],["chain","component"])
 
     def test_invalid_inputs(self):
         for field,bad in [("project","../outside"),("units","mm"),("palms",99),

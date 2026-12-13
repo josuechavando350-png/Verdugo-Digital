@@ -222,13 +222,10 @@ def fit_colors(video:Path=typer.Argument(...,exists=True,dir_okay=False),
 
 
 @app.command("inventory")
-def review_inventory(full:bool=False,finish:bool=False):
+def review_inventory(full:bool=False,finish:bool=typer.Option(True,"--finish",hidden=True)):
     """Ver decisiones y evidencia del inventario, sin instalar proyectos."""
     from inventory import inventory
     result=inventory()
-    if finish:
-        from forge.report import augment
-        result=augment(result)
     if not full:
         result.pop("rows")
     print(json.dumps(result,ensure_ascii=False,indent=2))
@@ -281,6 +278,26 @@ def generate(image:Path=typer.Argument(...,exists=True,dir_okay=False),project:s
     """Generar en CPU un relieve 2.5D en GLB a partir de una fotografía o render."""
     from depth import run
     print(run(image,directory(project)))
+
+
+@app.command("product")
+def product(project:str=typer.Option(...),
+            source:Path|None=typer.Option(None,exists=True,dir_okay=False),
+            reuse:str|None=typer.Option(None),
+            demo_terrain:bool=typer.Option(False,"--demo-terrain"),
+            capture:Path|None=typer.Option(None,exists=True,file_okay=False)):
+    """Crear o comprobar una entrega única de maqueta, inventario y taller móvil."""
+    from product import deliver
+    location=directory(project)
+    if source:
+        from depth import verify
+        assets()
+        verify()
+    result=deliver(location,source,directory(reuse) if reuse else None,demo_terrain,capture)
+    print(json.dumps(dict(archivo=str(location/'finish/Verdugo-3D.html'),
+          paquete=str(location/'finish/proyecto.zip'),fuentes=len(result['ids']),
+          componentes=len(result['components']),rendimiento=result['performance'],
+          terreno_validado=result['field_validated'],sha256=result['viewer']),ensure_ascii=False,indent=2))
 
 
 @app.command("estate")

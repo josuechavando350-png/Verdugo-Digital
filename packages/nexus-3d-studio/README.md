@@ -1,14 +1,15 @@
-# Nexus 3D Studio · rama 3D
+# Verdugo Digital 3D
 
-Prueba de producción en CPU, separada del catálogo comercial y SQLite de Verdugo Digital, con una herramienta de previsualización en el MCP existente. La demostración base usa **Casa Marea**, un edificio ficticio de cuatro niveles. No contiene planos ni información de clientes. No despliega servicios, compra cómputo o activa cuentas.
+Un solo estudio local en `out/<proyecto>/finish/Verdugo-3D.html`. La aplicación reúne la maqueta, la edición de piezas, el panel comercial y la entrega en una sola página sin servidor. Los cálculos iniciales de CAD, render, reconstrucción y visión los hace el agente Linux. El teléfono abre el resultado, crea y coloca piezas, modifica el inventario y vuelve a exportar el proyecto.
 
-## Taller de piezas y maqueta conectada
+## Operación desde el teléfono
 
-El [registro de la prueba](evidence/finish.json) distingue 137 orígenes usados por la cadena anterior y 24 componentes adicionales. En las dos listas hay otras 33 referencias duplicadas y seis excluidas. Para conocer la operación exacta de cada repositorio usa `n3d inventory --finish --full`. La consulta sin esta opción conserva el inventario histórico del visor. El recuento de componentes no acredita 161 modelos de IA ni una plataforma general de generación 3D.
+1. **Maqueta** abre la vista general. Selecciona una ficha, comprueba el plano, explora el recorrido o abre el panel local. Confirma el cambio de estatus o de precio con Guardar cambios.
+2. **Crear** conserva la selección. Elige una pieza o carga una imagen frontal sobre fondo liso. Ajusta dimensiones, material y estrías. Colócala en el módulo seleccionado o en todas las terrazas. Puedes aplicar diseños diferentes por módulo. Las piezas se ven en las vistas de geometría, incluido Recorrido. El render original, los planos y la posición solar de referencia se mantienen como base.
+3. **Entregar** permite guardar el estudio editable completo o descargar un ZIP con once archivos. La copia HTML conserva el inventario, el módulo activo, las piezas colocadas y el perfil del editor. La foto importada permanece en el dispositivo y se excluye de la copia. Cada edición tiene su clave de inventario local. Transferir cambios entre dispositivos requiere abrir la nueva copia o importar un respaldo. No hay servidor de sincronización.
+4. **Descargar ZIP** reúne la maqueta GLB en metros, el inventario CSV y el JSON del sitio, el plano base PDF y DXF, los diseños colocados, el perfil actual, la pieza GLB y STL, la sección DXF y una guía. El GLB integra edificio, predio, alberca, jardín y objetos colocados. Los datos de inventario están en los extras del nodo Conjunto. Revisa el contacto y el inventario de prueba antes de compartir. El ZIP contiene datos privados.
 
-La salida principal es `out/<proyecto>/finish/Taller-3D.html`. Se puede abrir en un navegador con WebGL 2 sin servidor. La pestaña Pieza crea sólidos de revolución a partir de una silueta. Ajusta altura, diámetro, estrías y material. Usa una foto frontal de una pieza sin asas con fondo uniforme o transparente. La muestra inicial se preparó en CPU con BiRefNet. La carga de una foto nueva en el teléfono usa contraste con el fondo y detección de bordes por filas. La boca y la base se cierran. La exportación DXF representa la sección exterior sin estrías, en milímetros.
-
-**Colocar en las terrazas** incorpora copias del modelo a la geometría del jardín en memoria. Las copias conservan el tamaño real de la pieza. Revisa posibles cruces con muebles y vegetación. Abre el panel de Maqueta y guarda una copia portátil para conservar el jardín y las modificaciones de ventas. La copia es privada. El JSON de Pieza guarda los ajustes del editor. En Archivos se descargan los resultados originales del proceso de CPU.
+Las piezas son sólidos de revolución con extremos cerrados. La muestra de CPU utiliza BiRefNet. Las fotos del teléfono se analizan localmente por contraste y contorno. No se infieren partes ocultas, asas ni paredes interiores. La cota exterior y las holguras deben confirmarse. La sección DXF y el STL de pieza usan milímetros. El DXF de perfil excluye las estrías. Los planos del proyecto representan la arquitectura base y no se alteran al colocar objetos.
 
 ### Ejecutar y comprobar
 
@@ -16,15 +17,19 @@ Se requieren las instalaciones de la cadena de estudio y del visor ampliado, Lin
 
 ~~~sh
 .venv/bin/python n3d forge-assets
-.venv/bin/python n3d estate out/private/site.json --project estudio-04 --demo-terrain --finish
-.venv/bin/python n3d finish-check --project estudio-04
-.venv/bin/python n3d inventory --finish
+.venv/bin/python n3d product --project estudio-04 --source out/private/site.json --demo-terrain
+.venv/bin/python n3d product --project estudio-04
+.venv/bin/python n3d inventory --full
 .venv/bin/python n3d finish-report > out/integraciones.html
 ~~~
 
-En un proyecto que ya tenga una salida `plus` verificada, ejecutar únicamente `.venv/bin/python n3d finish --project estudio-03` y la verificación correspondiente. La salida se crea de forma atómica y se rechaza sobrescribir versiones. Para cambiar a una captura propia se sustituye `--demo-terrain` por `--capture` y el directorio de la captura calibrada. En modo plano se omiten las operaciones que dependen de la superficie levantada. El informe de inventario muestra el estudio de prueba documentado. Cada ejecución nueva tiene su propio comprobante y manifiesto.
+El comando `product` crea desde cero o comprueba la entrega ya creada con ese identificador. También admite `--reuse estudio-03` en lugar de `--source` y `--demo-terrain` para crear una nueva versión a partir de una maqueta ampliada validada. Verifica los archivos de la fuente y de la copia antes de reutilizar las salidas CPU. Si falla una comprobación, la versión nueva no pasa al directorio de entrega. El proyecto anterior se conserva. Para usar datos de campo, sustituir `--demo-terrain` por `--capture` y la carpeta calibrada. Sin terreno no se ejecutan las etapas de levantamiento.
 
-La [bitácora del taller](evidence/finish.md) describe las pruebas y los límites. Las referencias a pesos pendientes del inventario histórico siguen aplicando a los modelos completos. El listado de [componentes y licencias](THIRD_PARTY.md) distingue estos modelos de las funciones parciales.
+El [catálogo activo](sources.csv) conserva 161 orígenes y su [registro de revisiones y licencias](reference-lock.csv). El [comprobante](evidence/finish.json) separa el uso de 137 fuentes en la cadena previa y las 24 funciones concretas de la ampliación. Incluye herramientas de desarrollo, pruebas, datos y utilidades. El alcance de cada una se consulta con `n3d inventory --full`. Las funciones de evaluación de una red no acreditan la ejecución de sus pesos. La [bitácora de pruebas](evidence/finish.md) distingue las pruebas móviles de las validaciones pendientes. El inventario comercial de Verdugo Digital se mantiene separado.
+
+## Etapas internas y diagnóstico
+
+Las secciones siguientes documentan los comandos individuales y sus pruebas históricas. Para la entrega se utiliza el comando `product`.
 
 ## Visor ampliado para estudios inmobiliarios
 
@@ -61,9 +66,9 @@ Una única escena genera dos representaciones del mismo edificio. CadQuery hace 
 - [Escena base](scene.yaml) y [variante de 600 mm](variante.yaml)
 - [Lecturas, rendimiento y SHA-256 de las salidas](evidence.json)
 - [Componentes y licencias](THIRD_PARTY.md) y [mapas de Poly Haven](assets.json)
-- [Dos listas de 100 referencias](sources.csv)
+- [Catálogo activo de 161 orígenes](sources.csv)
 
-El campo `canonical_id` remite a la primera aparición de cada repositorio. Hay 33 coincidencias por propietario y nombre sin distinguir mayúsculas, 67 incorporaciones y 167 proyectos únicos. Mapbox Earcut y su envoltorio de Python tienen repositorios distintos. El campo `old_reference_sha` identifica la revisión documental anterior, no una dependencia instalada. La mayoría de las referencias exclusivas de la primera lista quedan en reserva. OIDN y Basis Universal se usan en la demostración. Las restricciones del encargo prevalecen sobre la selección inicial. No se ejecuta el inventario ni se contabiliza como integración.
+La numeración conserva el identificador original de cada fuente. Hay huecos porque se quitaron las entradas repetidas y excluidas. Los identificadores permanecen estables para mantener la relación con cada manifiesto y cada archivo de licencia. El campo `old_reference_sha` identifica una revisión documental anterior.
 
 ## Reproducir en un entorno de agente Linux x86-64
 
@@ -135,21 +140,6 @@ make -j3 -C programs dwg2dxf dxf2dwg
 ## Terreno medible y gaussianas
 
 La [prueba de reconstrucción](evidence/terrain.md) incluye comandos reproducibles, requisitos de calibración y resultados de las dos ejecuciones. El flujo de CPU separa admisión, reconstrucción y ajuste RGB. El visor autónomo permite girar el edificio, alternar la superficie y sus gaussianas y medir en la malla con dos toques. El control en 21,901 nodos se hizo sobre terreno sintético.
-
-## Inventario histórico del visor ampliado, antes del taller
-
-`uv run --locked python n3d inventory` resume el inventario. La opción `--full` devuelve el detalle y la evidencia de cada entrada. La [tabla de referencias](reference-lock.csv) conserva revisión, ruta de licencia, SHA-256 y familia identificada en el archivo de cada proyecto. [El registro de decisiones](inventory.py) vincula las operaciones con código y resultados de pruebas. Revisa que existan sus referencias y no vuelve a ejecutar cada prueba.
-
-| Estado | Número |
-| --- | ---: |
-| Proyectos con uso probado localmente | 137 |
-| Reserva, incluidas alternativas de una función existente | 7 |
-| Revisión de pesos o requisitos de IA | 17 |
-| Excluidos de esta configuración | 6 |
-| Entradas repetidas de la segunda lista | 33 |
-| Total de entradas | 200 |
-
-El recuento de 137 incluye bibliotecas, herramientas, pruebas, enlaces nativos y pesos. Es una medida de cobertura local. La certificación de producción sigue abierta. Dos lotes de 100 referencias se reducen a 167 proyectos únicos. El archivo de licencia de referencia puede cubrir solo un componente o una de varias opciones. Para versiones concretas de ejecución se debe consultar THIRD_PARTY.md y los archivos de bloqueo. No se han descargado modelos generativos ni autorizado excepciones comerciales.
 
 ## Límites y evidencia
 
