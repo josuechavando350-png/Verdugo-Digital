@@ -23,6 +23,8 @@ Se requieren las instalaciones de la cadena de estudio y del visor ampliado, Lin
 .venv/bin/python n3d finish-report > out/integraciones.html
 ~~~
 
+Para partir de una frase en lugar de un JSON escrito a mano, `n3d compose` propone el conjunto, la planta amueblada y el inventario por departamento, y deja listo el `site.json` de entrada. Su alcance y sus límites están en [COMPOSE.md](COMPOSE.md).
+
 El comando `product` crea desde cero o comprueba la entrega ya creada con ese identificador. También admite `--reuse estudio-03` en lugar de `--source` y `--demo-terrain` para crear una nueva versión a partir de una maqueta ampliada validada. Verifica los archivos de la fuente y de la copia antes de reutilizar las salidas CPU. Si falla una comprobación, la versión nueva no pasa al directorio de entrega. El proyecto anterior se conserva. Para usar datos de campo, sustituir `--demo-terrain` por `--capture` y la carpeta calibrada. Sin terreno no se ejecutan las etapas de levantamiento.
 
 El [catálogo activo](sources.csv) conserva 161 orígenes y su [registro de revisiones y licencias](reference-lock.csv). El [comprobante](evidence/finish.json) separa el uso de 137 fuentes en la cadena previa y las 24 funciones concretas de la ampliación. Incluye herramientas de desarrollo, pruebas, datos y utilidades. El alcance de cada una se consulta con `n3d inventory --full`. Las funciones de evaluación de una red no acreditan la ejecución de sus pesos. La [bitácora de pruebas](evidence/finish.md) distingue las pruebas móviles de las validaciones pendientes. El inventario comercial de Verdugo Digital se mantiene separado.
