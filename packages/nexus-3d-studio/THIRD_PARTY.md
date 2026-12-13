@@ -94,3 +94,80 @@ Los archivos de licencia de las distribuciones fijadas se leyeron localmente. La
 | Depth Anything V2 Small | 5426e4f0f36572d16453bbda7a8389317b1bef99 | [Apache-2.0 según la ficha del peso](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf/blob/5426e4f0f36572d16453bbda7a8389317b1bef99/README.md) y [licencia del proyecto](https://github.com/DepthAnything/Depth-Anything-V2/blob/a561b849ebae10a6f5ef49e26c83cbbcd36c71bf/LICENSE) | Pesos Small convertidos a safetensors. SHA-256 en depth-lock.json. Sin repositorio ejecutable remoto, sin otras variantes |
 
 La compilación no redistribuye los pesos, el entorno Python ni los programas de escritorio. La validación de dependencias transitivas para distribuir el entorno completo sigue abierta. Los mapas de ejemplo usan los mismos recursos de Poly Haven ya fijados. Los datos del sitio y los teléfonos de ventas pertenecen a la entrada local privada y se excluyen del repositorio.
+
+## Cadena de estudio ampliada
+
+Perfil de ejecución local para Linux. Los artefactos exactos se fijan en uv.lock, package-lock.json y chain/assets.json. Las distribuciones de Python incluyen paquetes de enlace y herramientas de soporte. La referencia de GitHub del catálogo y la versión instalada se revisan por separado. Falta la auditoría de dependencias transitivas para una redistribución comercial.
+
+| Componente | Versión | Licencia revisada | Alcance |
+| --- | --- | --- | --- |
+| [fonttools](https://pypi.org/project/fonttools/4.69.1/#files) | 4.69.1 | [MIT](licenses/chain.md#fonttools) | Código local |
+| [OpenImageIO](https://pypi.org/project/OpenImageIO/3.2.3.0/#files) | 3.2.3.0 | [Apache-2.0](licenses/chain.md#openimageio) | Código local |
+| [opencolorio](https://pypi.org/project/opencolorio/2.6.0/#files) | 2.6.0 | [BSD y avisos](licenses/chain.md#opencolorio) | Código local |
+| [openexr](https://pypi.org/project/openexr/3.5.5/#files) | 3.5.5 | [BSD y avisos](licenses/chain.md#openexr) | Código local |
+| [materialx](https://pypi.org/project/materialx/1.39.6/#files) | 1.39.6 | [Apache-2.0](licenses/chain.md#materialx) | Código local |
+| [scikit-image](https://pypi.org/project/scikit-image/0.26.0/#files) | 0.26.0 | [BSD y avisos](licenses/chain.md#scikit-image) | Código local |
+| [pyvista](https://pypi.org/project/pyvista/0.49.3/#files) | 0.49.3 | [MIT](licenses/chain.md#pyvista) | Código local |
+| [vtracer](https://pypi.org/project/vtracer/1.0.0/#files) | 1.0.0 | [MIT](https://github.com/visioncortex/vtracer/blob/1.0.0/LICENSE) | Código local |
+| [svgelements](https://pypi.org/project/svgelements/1.9.6/#files) | 1.9.6 | [MIT](licenses/chain.md#svgelements) | Código local |
+| [mapbox-earcut](https://pypi.org/project/mapbox-earcut/2.1.0/#files) | 2.1.0 | [ISC](licenses/chain.md#mapbox-earcut) | Código local |
+| [pdfplumber](https://pypi.org/project/pdfplumber/0.11.7/#files) | 0.11.7 | [MIT](licenses/chain.md#pdfplumber) | Código local |
+| [pytest](https://pypi.org/project/pytest/9.2.0/#files) | 9.2.0 | [MIT](licenses/chain.md#pytest) | Código local |
+| [fastapi](https://pypi.org/project/fastapi/0.123.5/#files) | 0.123.5 | [MIT](licenses/chain.md#fastapi) | Código local |
+| [accelerate](https://pypi.org/project/accelerate/1.16.0/#files) | 1.16.0 | [Apache-2.0](licenses/chain.md#openimageio) | Código local |
+| [faiss-cpu](https://pypi.org/project/faiss-cpu/1.16.1/#files) | 1.16.1 | [MIT](licenses/chain.md#faiss-cpu) | Código local |
+| [ortools](https://pypi.org/project/ortools/9.15.6755/#files) | 9.15.6755 | [Apache-2.0](licenses/chain.md#openimageio) | Código local |
+| [kornia](https://pypi.org/project/kornia/0.8.2/#files) | 0.8.2 | [Apache-2.0](licenses/chain.md#materialx) | Código local |
+| [mujoco](https://pypi.org/project/mujoco/3.3.7/#files) | 3.3.7 | [Apache-2.0](licenses/chain.md#openimageio) | Código local |
+| [mitsuba](https://pypi.org/project/mitsuba/3.9.1/#files) | 3.9.1 | [BSD y avisos](licenses/chain.md#mitsuba) | Código local |
+| [drjit](https://pypi.org/project/drjit/1.5.0/#files) | 1.5.0 | [BSD y avisos](licenses/chain.md#drjit) | Código local |
+| [build123d](https://pypi.org/project/build123d/0.9.1/#files) | 0.9.1 | [Apache-2.0](licenses/chain.md#openimageio) | Código local |
+| [PyNiteFEA](https://pypi.org/project/PyNiteFEA/1.6.2/#files) | 1.6.2 | [MIT](licenses/chain.md#pynitefea) | Código local |
+| [pip](https://pypi.org/project/pip/24.3.1/#files) | 24.3.1 | [MIT](licenses/chain.md#pip) | Código local |
+| [pyceres](https://pypi.org/project/pyceres/2.6/#files) | 2.6 | [Apache-2.0](licenses/chain.md#pyceres) | Código local |
+| [onnx](https://pypi.org/project/onnx/1.23.2/#files) | 1.23.2 | [Apache-2.0](licenses/chain.md#openimageio) | Código local |
+| [bitsandbytes](https://pypi.org/project/bitsandbytes/0.51.0/#files) | 0.51.0 | [MIT](licenses/chain.md#faiss-cpu) | Código local |
+| [diffusers](https://pypi.org/project/diffusers/0.35.2/#files) | 0.35.2 | [Apache-2.0](licenses/chain.md#openimageio) | Código local |
+| [pmtiles](https://pypi.org/project/pmtiles/3.8.2/#files) | 3.8.2 | [BSD y avisos](https://github.com/protomaps/PMTiles/blob/2a924423ca7db9a17157e5b17cb50437ac2c5f62/LICENSE) | Código local |
+| [onnxruntime](https://pypi.org/project/onnxruntime/1.22.1/#files) | 1.22.1 | [MIT](licenses/chain.md#onnxruntime) | Código local |
+| [mfem](https://pypi.org/project/mfem/4.8.0.1/#files) | 4.8.0.1 | [BSD y avisos](licenses/chain.md#mfem) | Código local |
+| [embreex](https://pypi.org/project/embreex/4.4.0.post1/#files) | 4.4.0.post1 | [BSD y avisos](licenses/chain.md#embreex) | Código local |
+| [colour-science](https://pypi.org/project/colour-science/0.4.7/#files) | 0.4.7 | [BSD y avisos](licenses/chain.md#colour-science) | Código local |
+| [ipctk](https://pypi.org/project/ipctk/1.6.1/#files) | 1.6.1 | [MIT](licenses/chain.md#ipctk) | Código local |
+| [kaggle](https://pypi.org/project/kaggle/1.7.4.5/#files) | 1.7.4.5 | [Apache-2.0](licenses/chain.md#kaggle) | Código SDK local, sin envío |
+| [openstudio](https://pypi.org/project/openstudio/3.11.0/#files) | 3.11.0 | [BSD y avisos](https://github.com/NatLabRockies/OpenStudio/blob/v3.11.0/LICENSE.md) | Código local |
+| @dimforge/rapier3d-compat | 0.21.0 | [Apache-2.0](https://unpkg.com/@dimforge/rapier3d-compat@0.21.0/LICENSE) | Código |
+| @kitware/vtk.js | 38.2.19 | [BSD-3-Clause](https://unpkg.com/@kitware/vtk.js@38.2.19/LICENSE) | Código |
+| @modelcontextprotocol/sdk | 1.32.2 | [MIT](https://unpkg.com/@modelcontextprotocol/sdk@1.32.2/LICENSE) | Código |
+| @thatopen/components | 3.6.1 | [MIT](https://github.com/ThatOpen/engine_components/blob/7888ed9a9f260a6a9c6f6417e00368672cfa140d/LICENSE.md) | Código |
+| @thatopen/fragments | 3.6.2 | [MIT](https://github.com/ThatOpen/engine_fragment/blob/7d2983d7f406f212965e20188c34fa8cddcf92db/LICENSE.md) | Código |
+| 3d-tiles-tools | 0.5.0 | [Apache-2.0](https://unpkg.com/3d-tiles-tools@0.5.0/LICENSE.md) | Código |
+| 3d-tiles-validator | 0.6.1 | [Apache-2.0](https://unpkg.com/3d-tiles-validator@0.6.1/LICENSE.md) | Código |
+| cesium | 1.134.1 | [Apache-2.0](https://unpkg.com/cesium@1.134.1/LICENSE.md) | Código |
+| draco3d | 1.5.9 | [Apache-2.0](https://github.com/google/draco/blob/1.5.9/LICENSE) | Código |
+| hono | 5.0.2 | [MIT](https://unpkg.com/hono@5.0.2/LICENSE) | Código |
+| howler | 2.2.4 | [MIT](https://unpkg.com/howler@2.2.4/LICENSE.md) | Código |
+| jolt-physics | 1.1.2 | [MIT](https://unpkg.com/jolt-physics@1.1.2/LICENSE) | Código |
+| lil-gui | 0.21.0 | [MIT](https://unpkg.com/lil-gui@0.21.0/LICENSE.md) | Código |
+| maplibre-gl | 6.22.0 | [BSD-3-Clause](https://unpkg.com/maplibre-gl@6.22.0/LICENSE.txt) | Código |
+| openseadragon | 6.1.1 | [BSD-3-Clause](https://unpkg.com/openseadragon@6.1.1/LICENSE.txt) | Código |
+| pdf-lib | 1.17.1 | [MIT](https://unpkg.com/pdf-lib@1.17.1/LICENSE.md) | Código |
+| pdfjs-dist | 4.10.38 | [Apache-2.0](https://unpkg.com/pdfjs-dist@4.10.38/LICENSE) | Código |
+| postprocessing | 6.39.6 | [Zlib](https://unpkg.com/postprocessing@6.39.6/LICENSE.md) | Código |
+| replicad | 1.2.2 | [MIT](https://unpkg.com/replicad@1.2.2/LICENSE) | Código |
+| replicad-opencascadejs | 1.2.1 | [LGPL-2.1-only](https://unpkg.com/replicad-opencascadejs@1.2.1/LICENSE) | Biblioteca sin modificaciones |
+| svgo | 4.1.0 | [MIT](https://unpkg.com/svgo@4.1.0/LICENSE) | Código |
+| three-gpu-pathtracer | 0.0.31 | [MIT](https://unpkg.com/three-gpu-pathtracer@0.0.31/LICENSE) | Código |
+| troika-three-text | 0.54.0 | [MIT](https://unpkg.com/troika-three-text@0.54.0/LICENSE) | Código |
+| web-ifc | 0.0.81 | [MPL-2.0](https://unpkg.com/web-ifc@0.0.81/LICENSE.md) | Biblioteca sin modificaciones |
+| wrangler | 4.57.0 | [Apache-2.0](https://github.com/cloudflare/workers-sdk/blob/wrangler@4.57.0/LICENSE-APACHE) | Código |
+| sharp | 0.35.6 | [Apache-2.0](https://unpkg.com/sharp@0.35.6/LICENSE) | Código |
+| jpcy/xatlas | f700c7790aaa | [MIT](https://github.com/jpcy/xatlas/blob/f700c7790aaa030e794b52ba7791a05c085faf0c/LICENSE) | Biblioteca interna |
+| mmikk/MikkTSpace | 3e895b49d05e | [Zlib](https://github.com/mmikk/MikkTSpace/blob/3e895b49d05ea07e4c2133156cfa94369e19e409/mikktspace.h) | Biblioteca interna |
+| AngusJohnson/Clipper2 | 4be4655694d7 | [BSL-1.0](https://github.com/AngusJohnson/Clipper2/blob/4be4655694d7e15e76ac6bfe9024fa534eed3428/LICENSE) | Biblioteca interna |
+| AcademySoftwareFoundation/OpenPBR | 51b14a8afa42 | [Apache-2.0](https://github.com/AcademySoftwareFoundation/OpenPBR/blob/51b14a8afa42441881254d22a5fe807a95f35591/LICENSE) | Definición de materiales |
+| facebookresearch/sam2 | 2b90b9f5ceec | [Apache-2.0](https://github.com/facebookresearch/sam2/blob/2b90b9f5ceec907a1c18123530e92e794ad901a4/LICENSE) | Referencia del modelo, ejecución mediante Transformers |
+| facebook/sam2.1-hiera-tiny | de431c404385 | [Apache-2.0](https://huggingface.co/facebook/sam2.1-hiera-tiny/blob/de431c4043854a71d8101e17995dfe596bf101a5/README.md) | Pesos para segmentación estática |
+| rclone | 1.70.2 | [MIT](https://github.com/rclone/rclone/blob/v1.70.2/COPYING) | CLI separado, solo copia local |
+
+La conversión STEP de la plantilla usa un paquete WASM de OCCT, sin alterar ni incluir en el HTML. El panel incluye avisos de sus módulos de interfaz. La fuente numérica se genera con trazos propios. Wrangler solo compila en seco. Las pruebas emplean CPU y un navegador sin conexión. La configuración de SAM procede de la variante de video y se carga con la clase de imagen. Se rechazan claves faltantes y dimensiones incompatibles. No se probó el seguimiento de video.

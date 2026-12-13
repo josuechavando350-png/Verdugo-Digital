@@ -281,13 +281,54 @@ def generate(image:Path=typer.Argument(...,exists=True,dir_okay=False),project:s
 
 
 @app.command("estate")
-def estate(source:Path=typer.Argument(...,exists=True,dir_okay=False),project:str=typer.Option(...)):
+def estate(source:Path=typer.Argument(...,exists=True,dir_okay=False),project:str=typer.Option(...),
+           chain:bool=typer.Option(False,"--chain")):
     """Crear un estudio local del conjunto a partir de un JSON privado."""
     from estate import produce
     from depth import verify
     assets()
     verify()
-    print(produce(source,directory(project)))
+    location=directory(project)
+    if chain:
+        from chain.pipeline import preflight,link
+        from chain.offline import isolate
+        isolate()
+        preflight()
+    print(produce(source,location))
+    if chain:
+        print(link(location))
+
+
+@app.command("chain-assets")
+def chain_assets():
+    """Preparar los binarios locales y los pesos verificados de la cadena."""
+    from chain.setup import install
+    from chain.delivery import local_copy
+    print(install())
+    local_copy(True)
+
+
+@app.command("chain")
+def connect(project:str=typer.Option(...)):
+    """Completar una maqueta estate previamente verificada."""
+    from chain.pipeline import link
+    print(link(directory(project)))
+
+
+@app.command("chain-check")
+def chain_check(project:str=typer.Option(...)):
+    """Volver a leer y comprobar todas las salidas de la cadena local."""
+    from chain.receipt import receipt
+    print(json.dumps(receipt(directory(project)),indent=2,ensure_ascii=False))
+
+
+@app.command("chain-report")
+def chain_report(project:str=typer.Option(...)):
+    """Emitir el inventario HTML de un proyecto verificado, sin datos personales."""
+    from chain.receipt import receipt
+    from chain.status import render
+    from inventory import inventory
+    print(render(inventory(),receipt(directory(project))))
 
 
 if __name__=="__main__":

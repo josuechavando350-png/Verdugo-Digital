@@ -1,5 +1,6 @@
 import {h,render,Fragment} from 'preact'
 import {useState,useEffect,useRef} from 'preact/hooks'
+import extra from './extras'
 import {Group} from 'three'
 import {assemble,stage} from '../design/geometry'
 
@@ -95,7 +96,7 @@ function Study(){
     if(mode!=='3D'||failed)return
     if(!world.current){
       try{
-        const view=stage(canvas.current!,v=>activePick.current(v))
+        const view=stage(canvas.current!,v=>activePick.current(v),extra?.effects)
         const group=new Group()
         group.add(assemble([{material:'site',ring:p.terreno.poligono,z0:-.35,z1:0}]))
         for(const r of p.alberca){
@@ -110,6 +111,7 @@ function Study(){
           }
           group.add(block)
         }
+        if(extra)group.add(extra.furniture(view.render))
         view.show(group)
         world.current=view;root.current=group
       }catch{fail(true);change('Planta');say('WebGL no disponible. Usa la vista en planta.');return}
@@ -130,7 +132,7 @@ function Study(){
     </div><button id="panel" aria-pressed={edit} onClick={()=>{panel(!edit);pick(n);if(!edit)requestAnimationFrame(()=>document.getElementById('editor')?.scrollIntoView({block:'center'}))}}>{edit?'Cerrar panel':'Panel local'}</button></header>
     <main>
       <section>
-        <nav>{['Vista','3D','Planta','IA'].map(m=><button data-mode={m} disabled={m==='3D'&&failed} aria-pressed={mode===m} onClick={()=>change(m)}>{m==='IA'?'Profundidad IA':m}</button>)}</nav>
+        <nav>{['Vista','3D','Planta','IA',...(extra?['Detalle','Mapa']:[])].map(m=><button data-mode={m} disabled={m==='3D'&&failed} aria-pressed={mode===m} onClick={()=>change(m)}>{m==='IA'&&!extra?'Profundidad IA':m}</button>)}</nav>
         <div id="media">
           <figure hidden={mode!=='Vista'}>
             <img src={cover} alt="Estudio arquitectónico frente al mar"/>
@@ -141,10 +143,12 @@ function Study(){
             })}
           </figure>
           <figure hidden={mode!=='3D'}><canvas ref={canvas} aria-label="Modelo tridimensional del conjunto"/>
-            <button id="center" onClick={()=>world.current?.reset()}>Centrar</button></figure>
+            {extra&&<div id="tuning"/>}<button id="center" onClick={()=>world.current?.reset()}>Centrar</button></figure>
           <figure hidden={mode!=='Planta'}><MapView rows={rows} selected={n} select={pick}/></figure>
           <figure hidden={mode!=='IA'}><img class="depth" src={depthImage} alt="Mapa de profundidad relativa del render"/></figure>
-          <div id="hint"><span>{({'Vista':'Toca un número para ver la ficha','3D':'Gira, acerca o toca un módulo','Planta':'Planta aproximada · Toca un módulo','IA':'Tonos claros indican cercanía'})[mode]}</span><span>Prueba local</span></div>
+          {extra&&mode==='Detalle'&&<extra.Detail n={n}/>}
+          {extra&&mode==='Mapa'&&<extra.Plot n={n} pick={pick}/>}
+          <div id="hint"><span>{({'Vista':'Toca un número para ver la ficha','3D':'Gira, acerca o toca un módulo','Planta':'Planta aproximada · Toca un módulo','IA':'Tonos claros indican cercanía','Detalle':'Amplía con dos dedos · Máscara experimental','Mapa':'Plano local sin georreferencia'})[mode]}</span><span>Prueba local</span></div>
         </div>
         {mode==='IA'&&<div class="alert">Depth Anything V2 Small en CPU. Comparación de {depth.result.rays} puntos del render con la cámara 3D. Correlación de Spearman {depth.result.spearman.toFixed(3)}. Sin escala métrica ni validación en campo.</div>}
         <div id="info"><details><summary>Datos y observaciones del conjunto</summary>
@@ -168,6 +172,7 @@ function Study(){
             {p.whatsapp_ventas&&<a id="contact" class="cta" rel="noreferrer noopener" target="_blank" href={'https://wa.me/'+p.whatsapp_ventas.slice(1)+'?text='+encodeURIComponent('Me interesa el '+id+' de '+p.proyecto+'. ¿Podrían confirmar su información?')}>WhatsApp</a>}
           </div>}
         </div>
+        {extra&&!edit&&<extra.tools n={n} pick={pick}/>}
         {edit&&<form id="editor" onSubmit={commit}>
           <small>Editar {id}</small>
           <label>Estatus<select id="state" value={draft.status} onChange={e=>set({...draft,status:e.currentTarget.value as State})}>

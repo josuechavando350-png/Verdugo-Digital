@@ -1,0 +1,30 @@
+{
+  "21": {
+    "url": "https://codeload.github.com/jpcy/xatlas/tar.gz/f700c7790aaa030e794b52ba7791a05c085faf0c",
+    "sha256": "57b56dbedab3bf0a487e4c0ed3cc3fe79210d4a008d59a8326af59196a3487eb",
+    "license": "LICENSE",
+    "license_sha256": "2c16d5b1c2808277fe975b4f70f0fd9afc9b3bcf04e6c676665a82cb2d5579e3"
+  },
+  "22": {
+    "url": "https://codeload.github.com/mmikk/MikkTSpace/tar.gz/3e895b49d05ea07e4c2133156cfa94369e19e409",
+    "sha256": "aeba65ddee85a679133d510d71d00b108f603752f90b15b9ecf7777033f6e351",
+    "license": "mikktspace.h",
+    "license_sha256": "17fc433894f24c73753d548086cc4d8c5c0379f4a6edfb98b5da243e4f0bc3d0"
+  },
+  "66": {
+    "url": "https://codeload.github.com/AngusJohnson/Clipper2/tar.gz/4be4655694d7e15e76ac6bfe9024fa534eed3428",
+    "sha256": "d71478bc0dc7f393308afd18238b24311031315631f1a2186f0a6beb2ef27caf",
+    "license": "LICENSE",
+    "license_sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+  },
+  "sam": {
+    "url": "https://huggingface.co/facebook/sam2.1-hiera-tiny/resolve/de431c4043854a71d8101e17995dfe596bf101a5/",
+    "files": {
+      "README.md": "dfa401b1b9358b9650ae487dd2f2bb336fd745c3609e3244adf2e97a22343857",
+      "config.json": "860aff9751b139d83a4ad7df1e5535416fded533e0ead02625edbefcb9953cce",
+      "model.safetensors": "48c14467e5cf9e51870511feb72c89688e82dd74523142c0538b663e193ac2a7",
+      "preprocessor_config.json": "6ebf229ee259368ce4a8d4f2fe893a72b053023710853e257253939e601f583d",
+      "processor_config.json": "f8a68e865cfad115c1c2763f3d93eca7b1c622da06da2a9273eb437fb2389b6d"
+    }
+  }
+}

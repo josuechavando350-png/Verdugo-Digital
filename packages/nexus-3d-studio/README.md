@@ -90,15 +90,15 @@ La [prueba de reconstrucción](evidence/terrain.md) incluye comandos reproducibl
 
 | Estado | Número |
 | --- | ---: |
-| Proyectos con uso probado localmente | 56 |
-| Pendientes | 34 |
-| Reserva, incluidas alternativas de una función existente | 52 |
-| Revisión de pesos o requisitos de IA | 19 |
+| Proyectos con uso probado localmente | 119 |
+| Pendientes | 7 |
+| Reserva, incluidas alternativas de una función existente | 17 |
+| Revisión de pesos o requisitos de IA | 18 |
 | Excluidos de esta configuración | 6 |
 | Entradas repetidas de la segunda lista | 33 |
 | Total de entradas | 200 |
 
-Los 56 proyectos incluyen componentes de infraestructura y pruebas. No equivalen a 56 productos independientes ni a integraciones certificadas para producción. Dos lotes de 100 referencias se reducen a 167 proyectos únicos. El archivo de licencia de referencia puede cubrir solo un componente o una de varias opciones. Para versiones concretas de ejecución se debe consultar THIRD_PARTY.md y los archivos de bloqueo. No se han descargado modelos generativos ni autorizado excepciones comerciales.
+El recuento de 119 incluye bibliotecas, herramientas, pruebas, enlaces nativos y pesos. Es una medida de cobertura local. La certificación de producción sigue abierta. Dos lotes de 100 referencias se reducen a 167 proyectos únicos. El archivo de licencia de referencia puede cubrir solo un componente o una de varias opciones. Para versiones concretas de ejecución se debe consultar THIRD_PARTY.md y los archivos de bloqueo. No se han descargado modelos generativos ni autorizado excepciones comerciales.
 
 ## Límites y evidencia
 
@@ -147,3 +147,50 @@ node design/verify-offline.mjs out/estudio-01/estate/instalable out/cache.json
 ```
 
 La prueba del panel usa una muestra privada con ocho módulos y mezcla conocida de estados. Prueba la primera ficha con un monto ficticio y borra los datos del navegador de prueba. Se puede pasar una carpeta de referencia como cuarto argumento para comparar `inicio.png`. Sin referencia, pixelmatch contrasta la página al abrirla y recargarla. Los resultados agregados están en [evidence/studio.json](evidence/studio.json). No incluye nombres, contactos ni copias del proyecto privado.
+
+## Cadena de estudio con una escena privada
+
+La [evidencia](evidence/chain.json) registra 110 referencias del flujo conjunto, incluidas las herramientas de instalación, validación y los enlaces utilizados para ejecutar bibliotecas nativas. Entre las 119 referencias con pruebas locales, 63 se incorporaron en esta revisión. Las otras nueve que se probaron por separado corresponden a captura y gaussianas, geodesia, conversión DWG, navegación por desplazamiento y Lighthouse. La [tabla de rutas](chain/registry.py) separa las 42 sin prueba de las seis excluidas y las 33 entradas repetidas. El campo de ruta futura solo describe los datos que necesita el trabajo pendiente. Los controles rechazan recuentos duplicados y evidencia ausente.
+
+### Preparación del agente
+
+Entorno Linux x86-64 con los requisitos del apartado de reproducción, GCC y G++ con C++17, libseccomp.so.2 y Chromium disponible en CHROME_PATH. Las dependencias y los recursos se preparan antes de leer el proyecto. Ejecutar desde la carpeta del paquete.
+
+~~~sh
+npm ci --ignore-scripts --no-fund --no-audit
+uv sync --locked --group chain
+.venv/bin/python n3d assets
+.venv/bin/python n3d depth-assets
+.venv/bin/python n3d chain-assets
+.venv/bin/python n3d estate out/private/site.json --project estudio-02 --chain
+.venv/bin/python n3d chain-check --project estudio-02
+.venv/bin/python n3d chain-report --project estudio-02 > out/estudio-02/cobertura.html
+.venv/bin/python n3d inventory --full
+~~~
+
+Si ya existe un resultado estate válido y aún no hay carpeta chain, ejecutar solamente la segunda parte con el identificador de ese proyecto.
+
+~~~sh
+.venv/bin/python n3d chain --project estudio-02
+.venv/bin/python n3d chain-check --project estudio-02
+.venv/bin/python n3d chain-report --project estudio-02 > out/estudio-02/cobertura.html
+~~~
+
+Cada ejecución conserva el estudio fuente. Se verifican su manifiesto, los archivos y las medidas. La cadena nueva se escribe en un directorio temporal y se mueve a su ubicación final después de los controles. Una versión existente se protege contra sobrescrituras. La carpeta chain contiene hashes SHA-256 de cada paso, las dependencias entre pasos y sus tiempos en manifest.json. El comando chain-check relee archivos y relaciones. Los hashes detectan modificaciones accidentales y no sustituyen una firma.
+
+| Etapa | Resultado | Uso |
+| --- | --- | --- |
+| estate | master.step, master.glb, coast.png, conjunto.dxf, planta.pdf, fichas.pdf | Escena, render y libro de prueba |
+| geometry y terrain | editable.glb, ground.glb, ground.mesh, inspection.vtp, labels.pmtiles | UV, tangentes, suelo en metros, malla refinada y etiquetas en píxeles locales |
+| zones y bim | zones.ifc, zones.osm, spaces.frag, template-1-100.step | Envolvente interior bruta, zonas conceptuales y placa de prueba a escala |
+| layout y light | layout.json, materials.mtlx, light.json | Comparables, colocación de asientos en cuadrícula, luz angular y materiales base |
+| semantic | masks, mask-decoder.onnx | Segmentación guiada del render con SAM 2.1 Tiny y posprocesado sin pesos. Caché de características y entrada para edición, sin generación por difusión |
+| exchange | mobile.glb, focus.json, tileset.json, relief.glb, condo-*.pdf | Modelo texturizado, ajuste de cámara, mosaico local, profundidad y fichas individuales |
+| catalog y routes | review.pdf, units.json, alternative.json, review.ipynb | Datos de consulta, control de superficies, alternativa de volumen y cuaderno local |
+| web, offline, contract y delivery | delivery/studio.html, mobile.json, quality.xml | Panel sin servidor, prueba móvil en Chromium, cinco controles de consistencia y copia verificada |
+
+El archivo studio.html incorpora las seis descargas del estudio y los avisos de interfaz. La pestaña Detalle permite acercar la imagen y ocultar la silueta. La selección comercial usa identificadores del plano. El mapa emplea un origen arbitrario y carece de cartografía externa. El modelo editable mantiene su atlas de UV y tangentes. El modelo móvil tiene otra proyección para tres texturas repetibles. Los cambios comerciales permanecen en el almacenamiento local del navegador. Usar la copia de inventario para moverlos entre dispositivos. Las fichas estáticas del libro corresponden a los datos de entrada. Para imprimir las modificaciones usar la ficha del panel.
+
+El proceso local de la cadena limita la creación de sockets a AF_UNIX antes de abrir el proyecto. Si el filtro no puede instalarse, el proceso se detiene. Tras detectar un intento de telemetría en la primera ejecución se retiró ONNX Runtime 1.32.0 y se fijó 1.22.1 con telemetría desactivada y el filtro heredado por los subprocesos. Los instaladores de recursos tienen acceso a descargas verificadas por separado. El navegador se comprueba además en modo desconectado. La prueba de Worker se limita a compilación local y consultas en memoria. El MCP devuelve un volumen conceptual derivado del módulo medio y no ejecuta tareas externas. Los metadatos de Kaggle quedan como borrador local.
+
+La concordancia de máscaras se mide frente a una proyección aproximada de sólidos ordenados por distancia. La vegetación y las oclusiones pueden alterar el resultado. El estudio de apertura angular considera materiales opacos. La simulación de cajas se realiza sobre un plano ideal. El cálculo de la tira a escala es una prueba numérica con una solución conocida. Siguen sin medir la precisión de campo, la seguridad estructural, el desempeño térmico, la comparación fotográfica y la experiencia en un teléfono físico. Falta revisar las licencias transitivas y obtener la aprobación del cliente antes de publicar.

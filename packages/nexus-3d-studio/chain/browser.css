@@ -1,0 +1,21 @@
+nav{overflow-x:auto;scrollbar-width:thin}
+nav button{padding:9px 12px}
+#tuning{position:absolute;top:10px;left:10px;z-index:3}
+#tuning button,#tuning input{min-height:0;padding:0 6px}
+#tuning .lil-gui{--background-color:#143734;--title-background-color:#153533;--number-color:#efb87a;--widget-height:26px;--title-height:32px;border-radius:8px;overflow:hidden}
+#tuning .lil-gui.closed{width:132px}
+#lab{margin-top:8px;border-top:1px solid #dbded4;padding-top:13px;font-size:14px}
+#lab .downloads,#lab .stats,.swatches,.zoomcontrols{display:flex;gap:6px;flex-wrap:wrap}
+#lab .stats span{background:#e9eee8;border-radius:5px;padding:6px}
+#lab .downloads a{font-size:13px;background:#f8f8f3;padding:11px;min-height:42px}
+#lab summary{color:#1a4942;font-weight:650}
+.swatches i{width:34px;height:34px;border-radius:50%;border:1px solid #172e2c21}
+.zoom,.plot{position:absolute;inset:0}
+.zoomcontrols{position:absolute;right:10px;bottom:10px}
+.zoomcontrols button:not([aria-pressed=true]){background:#fffffff0}
+.mask{opacity:.58;pointer-events:none;filter:brightness(0) saturate(100%) invert(60%) sepia(91%) saturate(1881%) hue-rotate(345deg)}
+.plot canvas{position:absolute;left:0;top:0}
+.plot .maplibregl-canvas-container{touch-action:none}
+.plot .maplibregl-control-container{display:none}
+@media(max-width:650px){nav button{font-size:12px;padding:8px 6px}#media{max-width:100vw}.zoomcontrols button{font-size:12px;padding:6px 10px;min-height:36px}}
+@media print{#lab,#tuning{display:none!important}}

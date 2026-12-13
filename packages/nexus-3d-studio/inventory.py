@@ -1,5 +1,6 @@
 """One decision per upstream. A source pin is never proof of execution."""
 from collections import Counter
+from chain.registry import CHAIN,EXTERNAL,IN_RUN,PLANNED,route,check
 from pathlib import Path
 import csv
 import hashlib
@@ -78,49 +79,51 @@ REJECT={
  183:"Se excluyó el binario con etcdec. Se usa Basis Universal"}
 WEIGHTS={
  1:"Solo FLUX.2 klein 4B, sin FLUX dev",
- 3:"Solo SAM 2.1",4:"Sin pesos autorizados de DINOv2",5:"Depth Anything 3 fuera de la lista",
- 6:"Sin pesos autorizados para TripoSR",7:"Excluir RMBG y verificar pesos de TripoSG",
- 8:"PartCrafter requiere sustituir RMBG y revisar pesos",9:"Verificar UniRig y sus dependencias",
- 59:"OCR requiere datos de idioma no habilitados",72:"Pesos de LightGlue pendientes",
- 144:"CC0 en el archivo revisado. Pesos no habilitados",146:"TRELLIS.2 requiere una exportación sin nvdiffrast, nvdiffrec ni RMBG",
- 149:"BiRefNet pendiente de verificación separada",152:"Wan 2.2 pendiente de verificación separada",
- 153:"Real-ESRGAN sin pesos habilitados",154:"RIFE sin pesos habilitados",
+ 4:"Sin pesos autorizados de DINOv2",
+ 5:"Depth Anything 3 fuera de la lista",
+ 6:"Sin pesos autorizados para TripoSR",
+ 7:"Excluir RMBG y verificar pesos de TripoSG",
+ 8:"PartCrafter requiere sustituir RMBG y revisar pesos",
+ 9:"Verificar UniRig y sus dependencias",
+ 59:"OCR requiere datos de idioma no habilitados",
+ 72:"Pesos de LightGlue pendientes",
+ 144:"CC0 en el archivo revisado. Pesos no habilitados",
+ 146:"TRELLIS.2 requiere una exportación sin nvdiffrast, nvdiffrec ni RMBG",
+ 149:"BiRefNet pendiente de verificación separada",
+ 152:"Wan 2.2 pendiente de verificación separada",
+ 153:"Real-ESRGAN sin pesos habilitados",
+ 154:"RIFE sin pesos habilitados",
  155:"GeoCalib sin pesos habilitados",
- 157:"LaMa sin pesos habilitados",200:"LPIPS requiere pesos cuya autorización falta"}
+ 157:"LaMa sin pesos habilitados",
+ 200:"LPIPS requiere pesos cuya autorización falta",
+}
+
 PENDING={
- 10:"Geometría diferenciable",13:"Ajuste numérico, sin contar su uso transitivo",
- 18:"Volúmenes dispersos",19:"Procesamiento científico de imagen",21:"UV para objetos generados",
- 22:"Tangentes de malla",23:"Intercambio de materiales",24:"Imágenes de alto rango dinámico",
- 25:"Gestión del color",26:"Render físico alternativo",27:"Cálculo para Mitsuba",28:"Intersecciones de rayos",
- 30:"Intercambio EXR, sin adaptador directo",32:"Dinámica articulada",33:"Física en tiempo real",
- 34:"Cómputo físico acelerado",35:"Animación esquelética",38:"Compresión alternativa a meshoptimizer",
- 42:"Canalización de difusión",
- 45:"Servidor de inferencia",46:"API local alternativa",47:"Orquestación de tareas",48:"Búsqueda de vectores",
- 50:"Trazado de rayos web",52:"Lector IFC alternativo en navegador",53:"Componentes BIM",
- 54:"Fragmentación BIM",55:"Auditoría de especificaciones IDS",
- 58:"Lector PDF alternativo en navegador",60:"Manipulación PDF alternativa",62:"CAD alternativo a CadQuery",
- 63:"CAD en navegador",64:"Optimización de distribuciones",66:"Recorte de polígonos",
+ 10:"Geometría diferenciable",
+ 18:"Volúmenes dispersos",
+ 34:"Cómputo físico acelerado",
+ 35:"Animación esquelética",
+ 45:"Servidor de inferencia",
+ 47:"Orquestación de tareas",
+ 55:"Auditoría de especificaciones IDS",
  69:"Geometría computacional",
- 70:"Procesamiento de mallas",73:"Visión diferenciable",74:"Importación LiDAR",
- 75:"Visor alternativo de nubes",76:"Editor de gaussianas",83:"Especificación de materiales PBR",
- 84:"Lenguaje de sombreado",85:"Render de referencia",86:"Render en tiempo real alternativo",
- 87:"Atlas UV alternativo",88:"Visor territorial",89:"Mosaicos 3D",90:"Interfaz de realidad extendida",
- 91:"Validación de mosaicos 3D",92:"Simulación de cuerpos rígidos",93:"Sistemas mecánicos",
- 94:"Contacto físico",95:"Análisis de estructuras",96:"Elementos finitos",97:"Modelado energético",
- 99:"Visualización científica",100:"Visualización científica web",108:"Pruebas alternativas a unittest",
- 114:"Distribución de cargas de IA",115:"Cuantización",
- 116:"Inferencia ONNX",118:"Lectura de tablas PDF",121:"Vectorización de mapas de bits",
- 122:"Interpretación de perfiles SVG",127:"Enlace Python de Earcut",134:"Retopología",
- 137:"Vegetación procedural",138:"SIG como complemento dentro de Blender",
- 143:"Análisis de color",145:"Síntesis de texturas",160:"Texturizado multivista externo",
- 167:"Posprocesado de imagen web",171:"Tipografía 3D",172:"Panel de parámetros",
- 174:"Audio espacial",175:"Inspección de planos de gran formato",176:"Cartografía web",
- 177:"Archivo de mapas",
- 184:"Optimización SVG",185:"Procesamiento de tipografías",
- 189:"Herramientas MCP pendientes de la fase de operación",190:"Enrutamiento de herramientas remotas",
- 191:"Entorno de Workers sin publicar",192:"Ejecución de GPU en Kaggle sin activar",
- 194:"Transporte de entregas sin activar",
- 198:"Visor Khronos de contraste",}
+ 70:"Procesamiento de mallas",
+ 74:"Importación LiDAR",
+ 75:"Visor alternativo de nubes",
+ 76:"Editor de gaussianas",
+ 84:"Lenguaje de sombreado",
+ 85:"Render de referencia",
+ 86:"Render en tiempo real alternativo",
+ 87:"Atlas UV alternativo",
+ 90:"Interfaz de realidad extendida",
+ 93:"Sistemas mecánicos",
+ 134:"Retopología",
+ 137:"Vegetación procedural",
+ 138:"SIG como complemento dentro de Blender",
+ 145:"Síntesis de texturas",
+ 160:"Texturizado multivista externo",
+ 198:"Visor Khronos de contraste",
+}
 
 def inventory(root=ROOT):
     def rows(name):
@@ -129,7 +132,10 @@ def inventory(root=ROOT):
     catalog=rows("sources.csv")
     refs=rows("reference-lock.csv")
     pins={int(d["id"]):d for d in refs}
-    categories=(ROUTES,FIELD,STUDIO,REJECT,WEIGHTS,PENDING)
+    categories=(ROUTES,FIELD,STUDIO,REJECT,WEIGHTS,PENDING,CHAIN)
+    if (set(PLANNED)!=set(PENDING|WEIGHTS) or set(EXTERNAL)|set(IN_RUN)!=set(ROUTES|FIELD|STUDIO|CHAIN)
+            or set(EXTERNAL)&set(IN_RUN)):
+        raise ValueError("Ruta incoherente")
     if (len(refs)!=len(pins) or sum(map(len,categories))!=len(pins)
             or set().union(*categories)!=set(pins)):
         raise ValueError("Decisiones incompletas o superpuestas")
@@ -148,9 +154,10 @@ def inventory(root=ROOT):
                 or ".." in ref["license_path"] or not ref["license_path"]):
             raise ValueError("Referencia ajena o incompleta")
         src,proof="",""
-        if ident in ROUTES or ident in FIELD or ident in STUDIO:
-            src,token,use=(ROUTES|FIELD|STUDIO)[ident]
-            proof=("evidence/studio.json" if ident in STUDIO else
+        if ident in ROUTES or ident in FIELD or ident in STUDIO or ident in CHAIN:
+            src,token,use=(ROUTES|FIELD|STUDIO|CHAIN)[ident]
+            proof=("evidence/chain.json" if ident in CHAIN else
+                   "evidence/studio.json" if ident in STUDIO else
                    "evidence/survey.json" if ident in FIELD else
                    "evidence/plan-in.json" if ident in (51,65,104,123) else
                    "evidence/local.json" if ident in (164,170) else "evidence.json")
@@ -161,6 +168,8 @@ def inventory(root=ROOT):
             result=results[proof]
             if not result or (ident in FIELD and not result.get("passed")):
                 raise ValueError("Sin evidencia de prueba local")
+            if ident in CHAIN:
+                check(result)
             if ident in STUDIO:
                 tests=result["panel"]
                 editor=result["editor"]
@@ -185,13 +194,14 @@ def inventory(root=ROOT):
             state="reserva" if item["scope"]=="reserve" else "pendiente"
             use=PENDING[ident]
         url=item["github"]+"/blob/"+ref["revision"]+"/"+ref["license_path"]
-        ledger.append(dict(entry=n,repository=item["repository"],canonical=ident,
+        coverage,stage=route(ident)
+        ledger.append(dict(coverage=coverage,stage=stage,entry=n,repository=item["repository"],canonical=ident,
             state=state if ident==n else "repetido",use=use,reference_license=url,
             header_family=ref["header_family"],sha256=ref["license_sha256"],code=src,evidence=proof))
     count=Counter(d["state"] for d in ledger)
     if len(catalog)!=200 or len(first)!=167 or count["repetido"]!=33:
         raise ValueError("Los lotes han cambiado")
-    return dict(entries=len(catalog),unique=len(first),counts=dict(count),rows=ledger)
+    return dict(entries=len(catalog),unique=len(first),chain=len(IN_RUN),separate=len(EXTERNAL),unverified=len(PLANNED),counts=dict(count),rows=ledger)
 
 
 def verify_snapshot(folder,root=ROOT):

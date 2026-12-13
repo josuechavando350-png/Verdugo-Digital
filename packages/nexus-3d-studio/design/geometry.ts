@@ -69,7 +69,7 @@ export async function binary(model:T.Group,kind:string){
   // Clamp neither the repeat nor the UV coordinates when exporting.
   return await new GLTFExporter().parseAsync(model,{binary:true,onlyVisible:true}) as ArrayBuffer
 }
-export function stage(canvas:HTMLCanvasElement,onSelect?:(n:number)=>void){
+export function stage(canvas:HTMLCanvasElement,onSelect?:(n:number)=>void,effects?:Function){
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
   renderer.setPixelRatio(Math.min(devicePixelRatio,2))
   renderer.shadowMap.enabled=true
@@ -99,7 +99,8 @@ export function stage(canvas:HTMLCanvasElement,onSelect?:(n:number)=>void){
   world.add(grid)
   let current:T.Group|undefined
   let request=0
-  const render=()=>renderer.render(world,cam)
+  const filter=effects?.(renderer,world,cam)
+  const render=()=>filter?filter.render():renderer.render(world,cam)
   redraw=()=>{
     if(!request) request=requestAnimationFrame(()=>{request=0;render()})
   }
@@ -121,6 +122,7 @@ export function stage(canvas:HTMLCanvasElement,onSelect?:(n:number)=>void){
     const {clientWidth:w,clientHeight:h}=canvas
     if(!w||!h)return
     renderer.setSize(w,h,false)
+    filter?.resize(w,h)
     const span=Math.max(Math.hypot(size.x,size.z)*1.12,(size.y+.56*size.z+.2*size.x)*w/h*1.29)
     cam.right=span/2;cam.left=-cam.right
     cam.top=span*h/w/2;cam.bottom=-cam.top

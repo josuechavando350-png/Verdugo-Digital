@@ -1,0 +1,71 @@
+"""Small, standalone status view. All private fields stay out of the inventory."""
+from html import escape
+from .registry import IN_RUN,EXTERNAL,PLANNED
+
+NAMES={'estate':'Maqueta y planos','geometry':'Geometría y superficies','zones':'Espacios',
+       'layout':'Distribución y física','light':'Luz y materiales','semantic':'Máscaras de IA',
+       'terrain':'Malla del terreno','exchange':'Archivos y validación','bim':'Modelo BIM',
+       'catalog':'Fichas y datos','routes':'Consultas locales','web':'Visor','offline':'Prueba móvil',
+       'contract':'Control de calidad','delivery':'Copia local','survey':'Levantamiento de prueba',
+       'web-tour':'Visor de recorrido','plan-in':'Importación de planos'}
+
+def render(ledger,evidence):
+    included=[r for r in ledger['rows'] if r['entry']==r['canonical'] and r['state']!='excluido']
+    if len(included)!=len(IN_RUN)+len(EXTERNAL)+len(PLANNED):
+        raise ValueError('Catálogo incoherente')
+    counts={r['state']:sum(v['state']==r['state'] for v in included) for r in included}
+    buckets={'all':('Todos',len(included)),'chain':('En cadena',len(IN_RUN)),'single':('Por separado',len(EXTERNAL)),
+             'waiting':('Sin prueba',len(PLANNED))}
+    buttons=''.join(f'<button data-key="{k}" aria-pressed="{str(k=="all").lower()}">{name} · {count}</button>'
+                    for k,(name,count) in buckets.items())
+    cards=[]
+    for row in sorted(included,key=lambda item:(item['canonical'] in IN_RUN,item['canonical'] in EXTERNAL,item['canonical'])):
+        n=row['canonical']
+        key='chain' if n in IN_RUN else 'single' if n in EXTERNAL else 'waiting'
+        stage=NAMES.get(row['stage'],row['stage'])
+        proof=evidence['artifacts'].get(row['stage'])
+        detail=(f'Etapa registrada · SHA-256 {proof}' if proof else
+                ('Prueba de otra ruta · '+row['evidence'] if n in EXTERNAL else 'Sin resultado ejecutado'))
+        status={'chain':'En cadena','single':'Prueba separada','waiting':row['state'].capitalize()}[key]
+        cards.append(f"""<article data-state="{key}"><div><small>#{n:03d} · {escape(status)}</small>
+        <h2>{escape(row['repository'])}</h2></div><div><p>{escape(row['use'])}</p>
+        <p class="sub">{escape(stage)}</p><details><summary>Ver referencia y evidencia</summary>
+        <p><a href="{escape(row['reference_license'])}" rel="noopener noreferrer" target="_blank">Licencia de referencia · {escape(row['header_family'])}</a></p>
+        <code>{escape(detail)}</code></details></div></article>""")
+    counts_summary=f"{counts['revisión de pesos']} requieren revisión de pesos, {counts['reserva']} están en reserva y {counts['pendiente']} siguen pendientes."
+    return '''<!doctype html><html lang="es-MX"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verdugo Digital · 3D</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#163739;font:16px/1.46 system-ui,sans-serif}
+main{max-width:970px;margin:auto;padding:36px 5vw}header{background:#153937;color:white;padding:32px 0}
+header main{padding-block:0}header p{max-width:64ch;color:#e1ece4}h1{font:normal clamp(36px,6vw,56px)/1.04 Georgia,serif;margin:14px 0}
+small{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:1.3px}header small{color:#ffc083}p{margin:4px 0 9px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}button,input{border:1px solid #a8bdb4;border-radius:9px;background:#fffefa;color:#143634;font:inherit;padding:11px 14px}
+input{width:100%}button{font-size:14px;cursor:pointer}button[aria-pressed=true]{background:#153937;color:#fff}
+article{padding:19px 0;border-top:1px solid #cad7cd;display:grid;grid-template-columns:40% 1fr;gap:20px;overflow-wrap:anywhere}
+article[hidden]{display:none}h2{font-size:18px;line-height:1.26;margin:6px 0}a{color:#1e5c56}
+[data-state=waiting] small{color:#934318}summary{cursor:pointer;font-size:14px}code,.sub{color:#536965;font-size:14px}#num{margin:18px 0 9px;color:#49615c}
+@media(max-width:630px){article{grid-template-columns:1fr;gap:2px}main{padding-top:20px}button{flex:1 0 41%;padding-inline:6px}}
+</style></head><body><header><main><small>Verdugo Digital  /  3D  ·  Prueba interna</small>
+<h1>''' + str(len(IN_RUN))+' de '+str(len(included))+''' en una ejecución</h1>
+<p>Se cuentan herramientas y bibliotecas por repositorio de origen. El recuento incluye pesos, preparación y pruebas. Es independiente de la calidad visual y de la autorización comercial.</p></main></header>
+<main><p>De las 200 entradas, 33 se repiten y 6 se excluyeron. De las que quedan sin prueba, '''+counts_summary+'''</p>
+<nav>'''+buttons+'''</nav><input id="find" type="search" placeholder="Buscar por nombre, función o número" aria-label="Buscar">
+<p id="num" aria-live="polite"></p>'''+''.join(cards)+'''
+<script>
+const cards=[...document.querySelectorAll("article")],buttons=[...document.querySelectorAll("button")]
+let key='all'
+const field=document.querySelector('#find')
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+function update(){
+ let count=0
+ for(const c of cards){
+  c.hidden=!((key==='all'||key===c.dataset.state)&&normalize(c.textContent).includes(normalize(field.value.trim())))
+  if(!c.hidden)count++
+ }
+ document.querySelector('#num').textContent=count+' resultados'
+}
+buttons.forEach(b=>b.onclick=()=>{key=b.dataset.key;buttons.forEach(v=>v.setAttribute('aria-pressed',String(v===b)));update()})
+field.oninput=update
+update()
+</script></main></body></html>'''
