@@ -2,14 +2,14 @@ import {build} from 'vite'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
-const [type,output,source,folder,extension]=process.argv.slice(2)
+const [type,output,source,folder,extension,upgrade]=process.argv.slice(2)
 if(!['design','estate'].includes(type))throw Error('Tipo de taller inválido')
 const read=name=>fs.readFile(name,'utf8')
 const parse=async name=>JSON.parse(await read(name))
 const hash=raw=>createHash('sha256').update(raw).digest('hex')
 const manifest=await parse('assets.json')
 const scans={}
-for(const key of ['stucco','timber','rock']){
+if(!upgrade)for(const key of ['stucco','timber','rock']){
   const name=(await parse('scene.yaml')).materials[key]+'_diff_1k.jpg'
   const bytes=await fs.readFile('assets/'+name)
   if(hash(bytes)!==manifest.find(f=>f.name===name).sha256)throw Error('Textura modificada')
@@ -21,7 +21,8 @@ const initial=studio?await parse('patio.yaml'):{
   cover:'data:image/jpeg;base64,'+(await fs.readFile(path.join(folder,'cover.jpg'))).toString('base64'),
   depth:await parse(path.join(folder,'depth/manifest.json')),
   depthImage:'data:image/png;base64,'+(await fs.readFile(path.join(folder,'depth/profundidad.png'))).toString('base64')}
-if(extension)initial.extension=await (await import('./chain/pack.mjs')).pack(extension)
+if(upgrade)await (await import('./plus/bundle.mjs')).upgrade(folder,extension,path.dirname(output),initial,scans)
+else if(extension)initial.extension=await (await import('./chain/pack.mjs')).pack(extension)
 const bundle=await build({resolve:{alias:extension?[{find:'./extras',replacement:path.resolve('chain/browser.tsx')}]:[]},root:'.',configFile:false,publicDir:false,esbuild:{jsxFactory:'h',jsxFragment:'Fragment'},build:{
   write:false,assetsInlineLimit:5000000,modulePreload:false,rollupOptions:{input:studio?'design/studio.ts':'estate/app.tsx',output:{inlineDynamicImports:true}}}})
 const code=bundle.output.find(f=>f.type==='chunk').code.replaceAll('</script','<\\/script')

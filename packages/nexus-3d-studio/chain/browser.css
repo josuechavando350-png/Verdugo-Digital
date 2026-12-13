@@ -45,3 +45,27 @@ nav button{font-size:14px;padding:10px 12px}
 .inspection{display:flow-root}
 .patch{float:right;margin:0 0 8px 16px;border-radius:12px;position:relative}
 .patch:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;transform:translate(-50%,-50%);background:#d56b20;border-radius:50%;border:2px solid white}
+#solar{padding:12px 16px 15px;background:#fbfaf5;border-bottom:1px solid #142e301a}
+.solarHead,#solar label,.hours,.season{display:flex;align-items:center;gap:8px}
+.solarHead{justify-content:space-between;margin-bottom:10px}
+.solarHead b{font:normal 21px Georgia,serif;letter-spacing:-.55px}
+#solar button,.crop button{min-height:36px;font-size:13px;padding:7px 10px}
+.season button,.hours>div{flex:1}
+#solar input{flex:1;min-width:0;padding:0;accent-color:#b25d2d;margin:0}
+#solar label span{font-size:16px;font-weight:600}
+#solar p,.cutoutNote{font-size:12px;color:#465b54;margin-top:7px;line-height:1.4}
+.hours{flex-wrap:wrap;gap:6px}
+.hours>div{min-width:70px;padding:9px 12px;background:#edece4;border-radius:9px}
+.hours strong{display:block;font:24px Georgia,serif;margin:3px 0 6px}
+.hours i{display:block;height:3px;border-radius:4px;background:#b25d2d}
+.crop{gap:5px;padding:10px}
+.crop button{font-size:12px;padding:7px 5px}
+.cutoutNote{margin:0;padding:0 13px 10px}
+.cutoutNote a{display:block;margin-top:9px}
+.preview-1{background:#f6ebdc}
+.preview-2{background:#123233}
+.isolate img{object-fit:contain}
+#fins{border-top:1px solid #dcd9cd;margin-top:12px;padding-top:10px}
+#fins summary{cursor:pointer;font-weight:600;font-size:14px}
+#fins small{font-size:9px;letter-spacing:.6px}
+#fins .hours>div{padding:8px}

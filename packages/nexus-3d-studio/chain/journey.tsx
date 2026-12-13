@@ -9,6 +9,7 @@ import {assemble} from '../design/geometry'
 
 const {extension:lab,project:p,solids}=(window as any).INITIAL
 const {stops,field,plot}=lab.walk
+const plus=lab.plus
 const pad=i=>String(i).padStart(2,'0')
 const index=n=>stops.findIndex(s=>s.n===n)
 const byteArray=name=>Uint8Array.from(atob(lab.files[name].split(',')[1]),c=>c.charCodeAt(0))
@@ -49,8 +50,39 @@ function scene(canvas,showField,pick){
   for(const {x:[a,b],y:[c,d]} of p.alberca)
     house.add(assemble([{material:'pool',ring:[[a,c],[b,c],[b,d],[a,d]],z0:0,z1:.035}]))
   const units=new Map<number,T.Group>()
+  const blades=[],moving=new Set(plus?.motion.banks.flatMap(b=>b.indices)??[])
+  // One draw call per bank. Rotate every slat about its own vertical centerline.
+  function prepareBank(bank){
+    const pieces=bank.indices.map(i=>solids[i])
+    const mesh=assemble(pieces).children[0] as T.Mesh
+    const positions=mesh.geometry.getAttribute('position')
+    const stride=positions.count/pieces.length
+    if(stride!==36)throw Error('Se esperaba una lama prismática')
+    const original=positions.array.slice()
+    blades.push(frame=>{
+      const angle=plus.motion.angles[Math.min(frame,bank.limit)]*Math.PI/180
+      const s=Math.sin(angle),c=Math.cos(angle)
+      pieces.forEach(({ring},j)=>{
+        const x=(ring[0][0]+ring[2][0])/2,z=-(ring[0][1]+ring[2][1])/2
+        for(let k=j*stride;k<(j+1)*stride;k++){
+          const u=original[3*k]-x,v=original[3*k+2]-z
+          positions.setX(k,x+u*c+v*s)
+          positions.setZ(k,z-u*s+v*c)
+        }
+      })
+      mesh.geometry.computeVertexNormals()
+      positions.needsUpdate=true
+    })
+    return mesh
+  }
+  function turn(frame){
+    blades.forEach(set=>set(frame))
+    canvas.dataset.blades=String(frame)
+    draw()
+  }
   for(const num of [0,...stops.map(s=>s.n)]){
-    const group=assemble(solids.filter(piece=>piece.n===num))
+    const group=assemble(solids.filter((piece,i)=>piece.n===num&&(showField||!moving.has(i))))
+    if(plus&&!showField)for(const bank of plus.motion.banks)if(bank.n===num)group.add(prepareBank(bank))
     for(const child of group.children as T.Mesh[]){
       child.userData.n=num
       child.material=(child.material as T.Material).clone()
@@ -70,12 +102,13 @@ function scene(canvas,showField,pick){
     for(const child of shore.children as any[])if(child.material.name==='rock'){
       child.material=child.material.clone()
       child.material.color.setHex(0xffeed6)
+      if(plus)child.material.emissive.setHex(0x554a3b)
       child.material.map=sand
       child.userData.sand=true
     }
     house.add(shore)
   }
-  let disposed=false,frame=0,terrain,cloud,spark,mark
+  let disposed=false,frame=0,terrain,cloud,spark,mark,garden
   const render=()=>{if(!disposed)renderer.render(world,cam)}
   const draw=()=>{if(!frame&&!disposed)frame=requestAnimationFrame(()=>{frame=0;render()})}
   controls.addEventListener('change',draw)
@@ -95,8 +128,16 @@ function scene(canvas,showField,pick){
     position=Math.max(0,Math.min(t,stops.length-1))
     const i=Math.floor(position),a=stops[i],b=stops[Math.min(i+1,stops.length-1)]
     const blend=position-i
-    cam.position.fromArray(a.pose.position).lerp(new T.Vector3().fromArray(b.pose.position),blend)
-    cam.quaternion.fromArray(a.pose.rotation).slerp(new T.Quaternion().fromArray(b.pose.rotation),blend)
+    if(plus){
+      const {frames,steps}=plus.track
+      const k=position*steps,j=Math.floor(k),left=frames[j],right=frames[Math.min(j+1,frames.length-1)]
+      cam.position.fromArray(left).lerp(new T.Vector3().fromArray(right),k-j)
+      cam.quaternion.fromArray(left,3).slerp(new T.Quaternion().fromArray(right,3),k-j)
+      canvas.dataset.frame=String(j)
+    }else{
+      cam.position.fromArray(a.pose.position).lerp(new T.Vector3().fromArray(b.pose.position),blend)
+      cam.quaternion.fromArray(a.pose.rotation).slerp(new T.Quaternion().fromArray(b.pose.rotation),blend)
+    }
     canvas.dataset.position=position.toFixed(3)
     draw()
   }
@@ -117,7 +158,35 @@ function scene(canvas,showField,pick){
   const observer=new ResizeObserver(resize)
   observer.observe(canvas)
   resize();home()
+  function lighting(day,hour,planted){
+    if(!plus||showField)return
+    const [east,north,up]=plus.sun.samples[day][hour]
+    const altitude=Math.min(1,Math.max(0,up))
+    sun.position.copy(center).addScaledVector(new T.Vector3(east,up,-north),span*2.2)
+    sun.shadow.camera.far=span*4
+    sun.shadow.camera.updateProjectionMatrix()
+    sun.intensity=up>0?1.1+2.5*Math.sqrt(altitude):0
+    sun.color.setHex(0xffad70).lerp(new T.Color(0xfff5dc),Math.min(1,altitude*1.5))
+    sky.intensity=.72+altitude*1.28
+    canvas.style.background=altitude<.28?'linear-gradient(#83a1ad,#ffca98 68%,#72a2a1)':''
+    if(garden)garden.visible=planted
+    canvas.dataset.sun=day+'-'+hour
+    draw()
+  }
   async function load(){
+    if(plus){
+      garden=(await new GLTFLoader().parseAsync(byteArray('jardin.glb').buffer,'')).scene
+      if(disposed)return
+      garden.traverse(o=>{
+        if(o.isMesh){
+          o.castShadow=true;o.receiveShadow=true
+          if(showField&&o.name.startsWith('concept-'))o.visible=false
+        }
+      })
+      house.add(garden)
+      canvas.dataset.garden=String(plus.garden.instances)
+      draw()
+    }
     if(!showField)return
     terrain=(await new GLTFLoader().parseAsync(byteArray('terreno.glb').buffer,'')).scene
     if(disposed)return
@@ -170,10 +239,11 @@ function scene(canvas,showField,pick){
     canvas.dataset.focus=String(n)
     draw()
   }
-  return {focus,travel,home,load,layer,render,building(show){house.visible=show;draw()},destroy(){
+  return {focus,travel,lighting,turn,home,load,layer,render,building(show){house.visible=show;draw()},destroy(){
     disposed=true;observer.disconnect();controls.dispose();cancelAnimationFrame(frame)
     canvas.removeEventListener('pointerdown',start);canvas.removeEventListener('pointerup',end)
     cloud?.dispose();spark?.dispose()
+    garden?.traverse(obj=>obj.material?.dispose())
     for(const tree of [house,terrain,mark])tree?.traverse(obj=>{
       obj.geometry?.dispose()
       if(obj.userData.n!==undefined||tree!==house)obj.material?.dispose()
@@ -186,6 +256,8 @@ function scene(canvas,showField,pick){
 
 export function Journey({n,pick,rows,showField,price}){
   const canvas=useRef(null),bar=useRef(null),content=useRef(null),view=useRef(null)
+  const [slats,turn]=useState(0)
+  const [day,setDay]=useState(2),[hour,setHour]=useState(39),[plants,setPlants]=useState(true)
   const active=useRef(pick),scroll=useRef(null),current=useRef(n)
   active.current=pick
   const [error,fail]=useState(''),[busy,wait]=useState(true),[points,change]=useState(false),[model,show]=useState(true)
@@ -224,6 +296,8 @@ export function Journey({n,pick,rows,showField,price}){
       if(!showField)view.current?.travel(index(n))
     }
   },[n])
+  useEffect(()=>{view.current?.lighting(day,hour,plants)},[day,hour,plants,busy])
+  useEffect(()=>{if(plus&&!showField)view.current?.turn(slats)},[slats])
   const step=110
   async function toggle(){
     wait(true)
@@ -235,7 +309,7 @@ export function Journey({n,pick,rows,showField,price}){
     const target=(offset+dir)*step
     scroll.current?.scrollTo(target,{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?.01:.58})
   }
-  return <figure class="journey">
+  return <><figure class="journey">
     <canvas ref={canvas} aria-label={showField?'Terreno y conjunto':'Recorrido de las fachadas'}/>
     <div id="live-unit" class={item.estatus} data-id={n}><i class="dot"/>{pad(n)} · {item.estatus} · {price}</div>
     {error&&<span role="alert">{error}</span>}
@@ -254,6 +328,32 @@ export function Journey({n,pick,rows,showField,price}){
       <button id="next" aria-label="Unidad siguiente" disabled={offset===stops.length-1} onClick={()=>move(1)}>›</button>
     </div>}
   </figure>
+  {!showField&&plus&&<section id="solar">
+    <div class="solarHead">
+      <b>Sol en terraza · {pad(n)}</b>
+      <button id="plants" disabled={busy} aria-pressed={plants} onClick={()=>setPlants(!plants)}>Jardín</button>
+    </div>
+    <div class="season">{['20 mar','21 jun','21 dic'].map((label,i)=>
+      <button data-season={i} aria-pressed={day===i} onClick={()=>setDay(i)}>{label}</button>)}</div>
+    <label><span>{pad(6+Math.floor(hour/4))}:{pad(7+15*(hour%4))}</span>
+      <input id="hour" type="range" min="0" max="51" value={hour} aria-label="Hora local"
+        onInput={e=>setHour(Number(e.currentTarget.value))}/></label>
+    <div class="hours">{plus.sun.units[n].map((hours,i)=><div><small>Nivel {i+1}</small>
+      <strong>{hours[day].toFixed(1)} h</strong>
+      <i style={{width:(hours[day]/13*100)+'%'}}/></div>)}</div>
+    <p>Sol directo estimado de 6 a 19 h. Promedio de nueve puntos por nivel, cada 15 minutos. El control cambia la luz de la vista. El total diario usa la arquitectura original con celosías fijas.</p>
+    <p>Norte supuesto hacia el fondo. Jardín ilustrativo. Sin clima, entorno real ni validación en sitio.</p>
+    <details id="fins"><summary>Simular giro de celosías</summary>
+      <label><span>{(slats/plus.motion.hz).toFixed(2)} s</span>
+        <input id="slats" type="range" min="0" max={plus.motion.angles.length-1} value={slats}
+          aria-label="Tiempo del giro de prueba" onInput={e=>turn(Number(e.currentTarget.value))}/></label>
+      <div class="hours">{plus.motion.banks.filter(b=>b.n===n).map(b=><div>
+        <small>Nivel {b.level}</small><strong>{plus.motion.angles[Math.min(slats,b.limit)].toFixed(1)}°</strong>
+        <small>{slats>b.limit?'Tope virtual':'En rango'}</small></div>)}</div>
+      <p>Ensayo de 0 a 60° en dos segundos. Cada grupo se detiene en la última posición muestreada antes de un cruce con la geometría. Herrajes y holguras por confirmar.</p>
+    </details>
+  </section>}
+  </>
 }
 
 export function FieldNote({n}){

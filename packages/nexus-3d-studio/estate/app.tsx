@@ -164,14 +164,14 @@ function Study(){
           <figure hidden={mode!=='3D'}><canvas ref={canvas} aria-label="Modelo tridimensional del conjunto"/>
             {extra&&<div id="tuning"/>}<button id="center" onClick={()=>world.current?.reset()}>Centrar</button></figure>
           <figure hidden={mode!=='Planta'}><MapView rows={rows} selected={n} select={pick}/></figure>
-          <figure hidden={mode!=='IA'}><img class="depth" src={depthImage} alt="Mapa de profundidad relativa del render"/></figure>
+          {extra?.plus?mode==='IA'&&<extra.Cutout depthImage={depthImage} depth={depth}/>:<figure hidden={mode!=='IA'}><img class="depth" src={depthImage} alt="Mapa de profundidad relativa del render"/></figure>}
           {extra&&mode==='Detalle'&&<extra.Detail n={n}/>}
           {extra&&mode==='Mapa'&&<extra.Plot n={n} pick={pick} rows={rows}/>}
           {extra&&(mode==='Recorrido'||mode==='Terreno')&&<extra.Journey key={mode} n={n} rows={rows} pick={pick} showField={mode==='Terreno'} price={money(unit.precio)}/>}
-          <div id="hint"><span>{({'Vista':'Toca un número para ver la ficha','3D':'Gira, acerca o toca un módulo','Planta':'Planta aproximada · Toca un módulo','IA':'Tonos claros indican cercanía','Detalle':'Amplía con dos dedos · Máscara experimental','Mapa':'Plano local sin georreferencia','Terreno':extra?.field?.synthetic?'Simulación · Gira con un dedo':'Captura sin validar','Recorrido':'Desliza la barra o usa las flechas'})[mode]}</span><span>Prueba local</span></div>
+          <div id="hint"><span>{({'Vista':'Toca un número para ver la ficha','3D':'Gira, acerca o toca un módulo','Planta':'Planta aproximada · Toca un módulo','IA':extra?.plus?'Profundidad y recorte de la maqueta':'Tonos claros indican cercanía','Detalle':'Amplía con dos dedos · Máscara experimental','Mapa':'Plano local sin georreferencia','Terreno':extra?.field?.synthetic?'Simulación · Gira con un dedo':'Captura sin validar','Recorrido':'Desliza la barra o usa las flechas'})[mode]}</span><span>Prueba local</span></div>
         </div>
         {mode==='Terreno'&&<extra.FieldNote n={n}/>}
-        {mode==='IA'&&<div class="alert">Depth Anything V2 Small en CPU. Comparación de {depth.result.rays} puntos del render con la cámara 3D. Correlación de Spearman {depth.result.spearman.toFixed(3)}. Sin escala métrica ni validación en campo.</div>}
+        {mode==='IA'&&!extra?.plus&&<div class="alert">Depth Anything V2 Small en CPU. Comparación de {depth.result.rays} puntos del render con la cámara 3D. Correlación de Spearman {depth.result.spearman.toFixed(3)}. Sin escala métrica ni validación en campo.</div>}
         <div id="info"><details><summary>Datos y observaciones del conjunto</summary>
           <p>{p.terreno.frente} m de frente · {audit.terreno_m2.toFixed(2)} m² de terreno · {levels} · {audit.altura_m.toFixed(2)} m de altura nominal.</p>
           <p>Las {rows.length} fichas representan módulos en planta. Falta confirmar si cada nivel se comercializa por separado. La vegetación, las fachadas y los acabados son propuestas.</p>

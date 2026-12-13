@@ -142,6 +142,19 @@ function Plot({n,pick,rows}){
   },[n,rows])
   return <figure class="lab">{fail?<p>Mapa no disponible. Usa Planta.</p>:<div class="plot" ref={root}/>}</figure>
 }
+function Cutout({depthImage,depth}){
+  const [mode,set]=useState(0)
+  return <>
+    <figure class={'isolate preview-'+mode}>
+      <img class="depth" src={mode?lab.files['recorte.png']:depthImage} alt={mode?'Recorte automático del conjunto':'Mapa de profundidad relativa'}/>
+    </figure>
+    <div class="season crop">{['Profundidad','Fondo claro','Fondo oscuro'].map((label,i)=>
+      <button data-matte={i} aria-pressed={mode===i} onClick={()=>set(i)}>{label}</button>)}</div>
+    {mode===0&&<div class="cutoutNote">Depth Anything V2 Small · Lo más cercano se ve claro. Profundidad relativa sin escala métrica. Correlación de Spearman con {depth.result.rays} puntos de la escena {depth.result.spearman.toFixed(3)}.</div>}
+    {mode!==0&&<div class="cutoutNote">BiRefNet · Revisa bordes, plantas y alberca antes de usar el recorte.
+      <a download="recorte.png" href={lab.files['recorte.png']}>Descargar PNG transparente</a></div>}
+  </>
+}
 function tools({n,pick}){
   const u=find(n)
   const [sound,enable]=useState(false)
@@ -156,8 +169,10 @@ function tools({n,pick}){
     <p>Colores base de la maqueta</p><div class="swatches">{lab.palette.map(c=><i title={c.name+' · nodo '+c.keys.join(', ')+' · '+c.properties.join(' · ')} style={{backgroundColor:c.hex}}/>)}</div>
     <p>{lab.free.toFixed(2)} m² libres según el croquis. Alternativa conceptual de Verdugo para comparar volúmenes, {alt.width} × {alt.depth} m en {alt.levels} niveles.</p>
     <p>Maqueta volumétrica a escala 1:{lab.inspection.scale} · {lab.inspection.dimensions.map(x=>x.toFixed(1)).join(' × ')} mm. El STL está en el paquete técnico.</p>
+    {lab.plus&&<p>La especificación IDS recoge {lab.plus.ids.matched} nombres verificados en el IFC. Es un control interno de nombres por módulo y nivel.</p>}
+    {lab.plus?.retopo&&<p>La nube LAS conserva {lab.plus.cloud.points.toLocaleString('es-MX')} puntos en metros locales. El OBJ editable tiene {lab.plus.retopo.quads.toLocaleString('es-MX')} cuadriláteros y cubre el {(100*lab.plus.retopo.coverage).toFixed(2)} % de las muestras. Usa terreno.glb para ver la malla original.</p>}
     <div class="downloads">{Object.entries(lab.files).map(([file,href])=><a href={href as string} download={file}>{file}</a>)}</div>
     <p class="muted">Archivos para estudio. El mobiliario es una capa de prueba independiente.</p>
   </details>
 }
-export default {effects,tools,furniture,Detail,Plot,Journey,FieldNote,field:lab.walk.field}
+export default {Cutout,plus:!!lab.plus,effects,tools,furniture,Detail,Plot,Journey,FieldNote,field:lab.walk.field}

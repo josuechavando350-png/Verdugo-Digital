@@ -26,6 +26,7 @@ try{
   const {units,demo}=await page.evaluate(()=>({units:window.INITIAL.project.condos.map(r=>r.n),
     demo:window.INITIAL.extension.walk.field?.synthetic===true}))
   assert(demo&&units.length>=2,'La demostración requiere un estudio simulado con dos unidades')
+  const plus=await page.evaluate(()=>!!window.INITIAL.extension.plus)
   const n=units[1]
   const tap=async selector=>page.locator(selector).first().tap()
   const mode=async name=>tap('[data-mode="'+name+'"]')
@@ -89,6 +90,32 @@ try{
   const moved=await page.locator('.strip').evaluate(el=>el.scrollLeft)
   assert(Math.abs(moved-start)>width*.4)
   await record(14)
+  if(plus){
+    await top()
+    await touch('[data-season="0"]')
+    await record(25)
+    for(let i=8;i<=43;i++){
+      await page.locator('#hour').fill(String(i))
+      await page.waitForSelector('canvas[data-sun="0-'+i+'"]')
+      await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
+      await record(2)
+    }
+    await touch('[data-season="1"]')
+    await record(28)
+    await touch('#fins summary')
+    await page.evaluate(()=>document.querySelector('.journey').scrollIntoView({block:'start'}))
+    for(let i=0;i<=120;i+=6){
+      await page.locator('#slats').fill(String(i))
+      await page.waitForSelector('canvas[data-blades="'+i+'"]')
+      await record(2)
+    }
+    await record(32)
+    await top()
+    await touch('[data-mode="IA"]')
+    await touch('[data-matte="2"]')
+    await page.evaluate(()=>document.querySelector('.preview-2 img').decode())
+    await record(38)
+  }
   await touch('[data-mode="Terreno"]')
   await page.locator('.journey canvas[data-samples]').waitFor()
   await page.waitForTimeout(350)

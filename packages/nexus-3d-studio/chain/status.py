@@ -1,8 +1,11 @@
 """Small, standalone status view. All private fields stay out of the inventory."""
 from html import escape
-from .registry import IN_RUN,EXTERNAL,PLANNED
+from .registry import IN_RUN,EXTERNAL
 
-NAMES={'estate':'Maqueta y planos','geometry':'Geometría y superficies','zones':'Espacios',
+NAMES={'motion':'Cámara y animación', 'sun':'Sol en terrazas', 'garden':'Vegetación', 'matte':'Recorte de IA',
+       'las':'Nube de puntos LAS', 'quads':'Superficie editable', 'viewer':'Visor ampliado',
+       'interaction':'Controles móviles', 'audit':'Carga sin red', 'shutters':'Celosías', 'ids':'Nombres IFC',
+       'estate':'Maqueta y planos','geometry':'Geometría y superficies','zones':'Espacios',
        'layout':'Distribución y física','light':'Luz y materiales','semantic':'Máscaras de IA',
        'terrain':'Malla del terreno','exchange':'Archivos y validación','bim':'Modelo BIM',
        'catalog':'Fichas y datos','routes':'Consultas locales','web':'Visor','offline':'Prueba móvil',
@@ -11,14 +14,17 @@ NAMES={'estate':'Maqueta y planos','geometry':'Geometría y superficies','zones'
        'miniature':'Modelo físico','inspect':'Revisión de escenas y terreno','walk':'Recorrido de venta'}
 
 def render(ledger,evidence):
+    if not evidence.get('extension') and ledger['chain']>len(IN_RUN):
+        from inventory import inventory
+        ledger=inventory(extended=False)
     active=set(evidence['ids'])
     separate=(set(IN_RUN)|set(EXTERNAL))-active
     included=[r for r in ledger['rows'] if r['entry']==r['canonical'] and r['state']!='excluido']
-    if len(included)!=len(active)+len(separate)+len(PLANNED):
+    if len(included)!=len(active)+len(separate)+ledger['unverified']:
         raise ValueError('Catálogo incoherente')
     counts={r['state']:sum(v['state']==r['state'] for v in included) for r in included}
     buckets={'all':('Todos',len(included)),'chain':('En cadena',len(active)),'single':('Por separado',len(separate)),
-             'waiting':('Sin integrar',len(PLANNED))}
+             'waiting':('Sin integrar',ledger['unverified'])}
     buttons=''.join(f'<button data-key="{k}" aria-pressed="{str(k=="all").lower()}">{name} · {count}</button>'
                     for k,(name,count) in buckets.items())
     cards=[]
@@ -43,10 +49,21 @@ def render(ledger,evidence):
     <p>Se verificaron la edición del inventario, la apertura de una copia en otro navegador y la ausencia de solicitudes externas.</p>
     <p><b>{evidence['contracts_passed']} controles superados</b> · {evidence['outputs']} archivos verificados en la cadena. La maqueta física, el levantamiento real y la prueba en el teléfono del cliente siguen pendientes.</p>
     <details><summary>Consultar resultados por etapa</summary>
-    <p>Las huellas SHA-256 identifican un archivo de muestra de cada etapa, no el código de cada repositorio.</p>
+    <p>Las huellas SHA-256 identifican un archivo de muestra de cada etapa.</p>
     {''.join(f'<p>{escape(NAMES.get(k,k))}<br><code>{v}</code></p>' for k,v in evidence['artifacts'].items())}
     </details></section>"""
-    counts_summary=f"{counts['revisión de pesos']} requieren revisión de pesos, {counts['reserva']} están en reserva y {counts['pendiente']} siguen pendientes."
+    if 'extension' in evidence:
+        plus=evidence['extension']
+        trip+=f'''<section class="brief"><small>Ampliación de la entrega verificada</small>
+        <h2>{len(plus['added'])} integraciones adicionales</h2>
+        <p>Se comprobaron los archivos de la cadena anterior y se reutilizó su render. La ampliación produjo {plus['outputs']} archivos y se probó en una pantalla móvil simulada.</p>
+        <p>Se comprobaron {plus['names_matched']} nombres IFC. De {plus['banks']} grupos de celosías, {plus['limited']} toparon con otra pieza antes de 60°. El ensayo usa el croquis, sin tolerancias de obra.</p>
+        <p>Se simularon {plus['rays']:,} rayos de sol con orientación supuesta. Se crearon {plus['plants']} jardineras y {plus['frames']} muestras de cámara. El recorte de IA requiere revisión de bordes.</p>
+        <p>Chromium de laboratorio · Rendimiento {plus['performance']}/100 · Accesibilidad {plus['accessibility']}/100 · LCP {plus['lcp_ms']/1000:.2f} s · {plus['requests']} solicitudes externas.</p>
+        <p>El uso de componentes de Potree, PDAL, Infinigen, ozz-animation, PyTorch3D y Warp es parcial. La ficha de cada proyecto describe exactamente la función utilizada.</p></section>'''
+    counts_summary=f"{counts['revisión de pesos']} requieren revisión de pesos y {counts['reserva']} están en reserva."
+    if counts.get('pendiente'):
+        counts_summary+=f" Quedan {counts['pendiente']} pendientes de preparación."
     return '''<!doctype html><html lang="es-MX"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Verdugo Digital · 3D</title><style>
@@ -62,7 +79,7 @@ article[hidden]{display:none}h2{font-size:18px;line-height:1.26;margin:6px 0}a{c
 [data-state=waiting] small{color:#934318}summary{cursor:pointer;font-size:14px}code,.sub{color:#536965;font-size:14px}#num{margin:18px 0 9px;color:#49615c}
 @media(max-width:630px){article{grid-template-columns:1fr;gap:2px}main{padding-top:20px}button{flex:1 0 41%;padding-inline:6px}}
 </style></head><body><header><main><small>Verdugo Digital  /  3D  ·  Prueba interna</small>
-<h1>''' + str(len(active))+' de '+str(len(included))+''' en una ejecución</h1>
+<h1>''' + str(len(active))+' de '+str(len(included))+''' en la cadena</h1>
 <p>Se cuentan herramientas y bibliotecas por repositorio de origen. El recuento incluye pesos, preparación y pruebas. Es independiente de la calidad visual y de la autorización comercial.</p></main></header>
 <main>'''+trip+'''<p>De las 200 entradas, 33 se repiten y 6 se excluyeron. De las que quedan sin prueba, '''+counts_summary+'''</p>
 <nav>'''+buttons+'''</nav><input id="find" type="search" placeholder="Buscar por nombre, función o número" aria-label="Buscar">

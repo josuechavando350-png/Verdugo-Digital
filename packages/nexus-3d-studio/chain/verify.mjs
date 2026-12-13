@@ -7,8 +7,10 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 const out=path.resolve(process.argv[2])
-const units=JSON.parse(fs.readFileSync(path.join(out,'units.json')))
-const read=name=>fs.readFileSync(path.join(out,name))
+const plus=!!process.argv[3],base=plus?path.resolve(process.argv[3]):out
+const more=plus?['recorte.png','jardin.glb','espacios.ids']:[]
+const read=name=>fs.readFileSync(path.join(more.includes(name)||name==='mobile.png'?out:base,name))
+const units=JSON.parse(read('units.json'))
 const hash=b=>createHash('sha256').update(b).digest('hex')
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,
   args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
@@ -17,6 +19,9 @@ try {
   page.setDefaultTimeout(26000)
   const errors=[],network=[]
   const {field,stops}=JSON.parse(read('walk.json'))
+  if(plus&&field)more.push('nube.las','terreno.obj')
+  const data=name=>JSON.parse(fs.readFileSync(path.join(out,name+'.json')))
+  const sun=plus?data('sun'):null, track=plus?data('track'):null
   page.on('console',m=>{if(m.type()==='warning'&&m.text().includes('Error'))console.log(m.text().slice(0,140))})
   page.on('pageerror',error=>{console.log(error.message.slice(0,180));errors.push(error.message.slice(0,120))})
   page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))})
@@ -40,6 +45,13 @@ try {
   for(const mode of ['IA','Planta','3D','Detalle','Mapa']){
     console.log(mode)
     await tap('[data-mode="'+mode+'"]')
+    if(plus&&mode==='IA'){
+      await tap('[data-matte="2"]')
+      await page.evaluate(()=>document.querySelector('.preview-2 img').decode())
+      assert.equal(await page.evaluate(()=>document.querySelector('.preview-2 img').naturalWidth),data('matte').width)
+      await screen('cutout')
+      await tap('[data-matte="0"]')
+    }
     if(mode==='3D'){
       await page.waitForSelector('#tuning[data-digits=ready][data-tier]')
       await tap('#tuning .lil-title')
@@ -81,7 +93,7 @@ try {
     assert.equal(hash(read(({'terreno.glb':'survey/terreno.glb','color.sog':'fit/color.sog'})[file]??file)),hash(fs.readFileSync(await dl.path())))
     files.push(file)
   }
-  assert.deepEqual(files.sort(),['mobile.glb','editable.glb','ground.glb','relief.glb','zones.ifc','materials.mtlx','huellas.dwg',...(field?['terreno.glb','color.sog']:[])].sort())
+  assert.deepEqual(files.sort(),[...more,'mobile.glb','editable.glb','ground.glb','relief.glb','zones.ifc','materials.mtlx','huellas.dwg',...(field?['terreno.glb','color.sog']:[])].sort())
   await tap('#panel')
   await page.locator('#state').selectOption('apartado')
   await page.fill('#price','3350000')
@@ -139,6 +151,36 @@ try {
   await tap('[data-unit="'+stops[0].n+'"]')
   await page.waitForSelector('.journey canvas[data-position="0.000"]')
   await page.waitForTimeout(350)
+  if(plus){
+    await page.waitForSelector('canvas[data-garden="'+data('garden').instances+'"]')
+    await page.waitForSelector('canvas[data-sun="2-39"]')
+    await page.evaluate(()=>window.scrollTo(0,0))
+    await page.waitForTimeout(330)
+    const canvas=()=>page.locator('.journey canvas').screenshot()
+    const baseline=await canvas()
+    await screen('sunset')
+    await tap('#plants')
+    assert.equal(await page.getAttribute('#plants','aria-pressed'),'false')
+    await page.waitForTimeout(300)
+    assert.notEqual(hash(baseline),hash(await canvas()))
+    await tap('#plants')
+    await tap('[data-season="1"]')
+    await page.locator('#hour').fill('22')
+    await page.waitForSelector('canvas[data-sun="1-22"]')
+    await page.waitForTimeout(400)
+    await screen('noon')
+    assert.notEqual(hash(baseline),hash(await canvas()))
+    await tap('#fins summary')
+    await page.locator('#slats').fill('120')
+    await page.waitForSelector('canvas[data-blades="120"]')
+    const angles=data('motion').banks.filter(b=>b.n===stops[0].n).map(b=>b.stop_deg.toFixed(1)+'°')
+    assert.deepEqual(await page.locator('#fins strong').allTextContents(),angles)
+    await screen('rotation')
+    await page.locator('#slats').fill('0')
+    await tap('#fins summary')
+    await tap('[data-season="0"]')
+    assert(await page.evaluate(()=>document.body.scrollWidth<=window.innerWidth))
+  }
   await screen('walk')
   if(stops.length>1){
     await tap('#next')
@@ -151,11 +193,15 @@ try {
     await tap('[data-unit="'+stop.n+'"]')
     await page.waitForSelector('.journey canvas[data-position="'+i+'.000"][data-focus="'+stop.n+'"]')
     assert.equal(await page.getAttribute('#live-unit','data-id'),String(stop.n))
+    if(plus){
+      assert.equal(Number(await page.getAttribute('canvas[data-frame]','data-frame')),i*track.steps)
+      assert.deepEqual(await page.locator('#solar > .hours strong').allTextContents(),sun.units[stop.n].map(h=>h[0].toFixed(1)+' h'))
+    }
   }
   await tap('[data-mode="Planta"]')
   assert.equal(await page.getAttribute('[data-map="'+id+'"]','class'),'apartado')
   assert.deepEqual(errors,[])
   assert.deepEqual(network,[])
-  fs.writeFileSync(path.join(out,'mobile.json'),JSON.stringify({offline:true,difference,errors,network,files,units:units.length,
+  fs.writeFileSync(path.join(out,'mobile.json'),JSON.stringify({...(plus?{sun:true,garden:true,cutout:true,track:true,slats:true}:{}),offline:true,difference,errors,network,files,units:units.length,
     priceReload:true,statusReload:true,samples,stops:stops.length,shared:true,sourceSaved:true,portableReload:true,mask:true,plan:true,interactiveMap:true,three:true,soundControl:true}))
 } finally {await browser.close()}

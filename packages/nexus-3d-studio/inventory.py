@@ -117,7 +117,7 @@ PENDING={
  137:"Vegetación procedural. La revisión fijada pide Python 3.11 y bpy 4.2.0. El agente usa Python 3.12 y Blender 4.3.2. Requiere un entorno independiente y revisión de dependencias.",
 }
 
-def inventory(root=ROOT):
+def inventory(root=ROOT, extended=True):
     def rows(name):
         with (root/name).open(encoding="utf-8") as file:
             return list(csv.DictReader(file))
@@ -197,7 +197,11 @@ def inventory(root=ROOT):
     count=Counter(d["state"] for d in ledger)
     if len(catalog)!=200 or len(first)!=167 or count["repetido"]!=33:
         raise ValueError("Los lotes han cambiado")
-    return dict(entries=len(catalog),unique=len(first),chain=len(IN_RUN),separate=len(EXTERNAL),unverified=len(PLANNED),counts=dict(count),rows=ledger)
+    result=dict(entries=len(catalog),unique=len(first),chain=len(IN_RUN),separate=len(EXTERNAL),unverified=len(PLANNED),counts=dict(count),rows=ledger)
+    if extended:
+        from plus.report import augment
+        return augment(result, chain_result, json.loads((root/'evidence/plus.json').read_bytes()), root)
+    return result
 
 
 def verify_snapshot(folder,root=ROOT):

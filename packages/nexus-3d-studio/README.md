@@ -2,6 +2,34 @@
 
 Prueba de producción en CPU, separada del catálogo comercial y SQLite de Verdugo Digital, con una herramienta de previsualización en el MCP existente. La demostración base usa **Casa Marea**, un edificio ficticio de cuatro niveles. No contiene planos ni información de clientes. No despliega servicios, compra cómputo o activa cuentas.
 
+## Visor ampliado para estudios inmobiliarios
+
+La [evidencia de la ampliación](evidence/plus.json) registra 137 orígenes distintos. Los 127 de la cadena base se verificaron otra vez a partir de sus manifiestos y archivos. Se ejecutaron diez integraciones adicionales sobre esas salidas, sin volver a renderizar la escena original. Faltan 24 proyectos. Esta cobertura incluye componentes concretos y pruebas. No acredita 137 programas completos en el teléfono, ni generación 3D general a partir de texto o fotos.
+
+El visor se entrega en `out/<proyecto>/plus/studio.html`. Funciona en un navegador local con WebGL 2. El cálculo de la maqueta y la inferencia usan el equipo Linux del agente. El archivo contiene datos de prueba y contacto. Consérvalo privado hasta revisar los datos.
+
+- **Recorrido** cambia la posición solar en tres fechas y 52 horarios. Muestra por nivel el tiempo medio de sol directo de nueve puntos a 1.1 m sobre la terraza, con dirección +Y supuesta como norte. Cristales y barandales se toman como transparentes. El cálculo omite terreno, plantas, clima, edificios vecinos y los cambios interactivos de las lamas.
+- **Simular giro de celosías** utiliza una ley de ángulo impuesta a un sólido rígido en Chrono. Se estudian dos segundos a 240 Hz, con 121 muestras de posición a 60 Hz. La geometría proyectada frena en la última muestra anterior al primer cruce. Los siete paneles de cada grupo giran juntos. La madera de 570 kg/m³ es un supuesto. El ensayo conceptual omite mecanismos reales, deformaciones, tolerancias y viento.
+- **IA** permite revisar un recorte de BiRefNet en dos fondos y descargar el PNG. Se conserva la imagen de profundidad. La máscara de primer plano necesita revisión manual.
+- **Estudio 3D y descargas** añade el jardín conceptual y el archivo IDS. La herramienta de buildingSMART audita la estructura y el contenido de la especificación. El control local con IfcOpenShell exige por separado un nombre de espacio exacto por módulo y nivel. Con captura se añaden la nube LAS y el OBJ de cuadriláteros. Las palmeras son ambientación fuera del polígono.
+- La nube se expresa en metros locales XYZ sin CRS. El formato LAS no indica una captura con LiDAR. La malla OBJ es una variante editable con Y hacia arriba. Sus bordes pueden diferir del GLB original, que permanece intacto.
+
+### Reproducir la ampliación
+
+Preparar el agente según el apartado de la cadena de estudio, con zstd, GCC, libgomp, bibliotecas del sistema Qt 5 y su complemento de plataforma offscreen. El instalador independiente verifica versiones y huellas antes de abrir un proyecto. Se requieren archivos públicos y un entorno Linux x86-64 con CPython 3.12.
+
+~~~sh
+.venv/bin/python n3d plus-assets
+.venv/bin/python n3d estate out/private/site.json --project estudio-03 --demo-terrain --plus
+.venv/bin/python n3d plus-check --project estudio-03
+.venv/bin/python n3d chain-report --plus --project estudio-03 > out/estudio-03/cobertura.html
+.venv/bin/python n3d chain-video --plus --project estudio-03
+~~~
+
+Para reanudar un proyecto que ya tenga `estate` y `chain` completos se usa `.venv/bin/python n3d plus --project estudio-02`. El comando verifica los manifiestos, los archivos y los datos de escena antes de partir del visor previo. Recompila la aplicación desde el código local. La versión anterior permanece intacta. Se detiene si ya existe una ampliación. Para solo plano se omiten LAS y retopología. El video automatizado se limita al caso de terreno sintético.
+
+Las pruebas bloquean conexiones de red en los procesos locales, comparan las descargas byte a byte, ejercitan controles, verifican el cambio de imagen del lienzo, editan precio y estado, y abren el HTML actualizado en un contexto limpio. Los resultados móviles corresponden a Chromium simulado. Pendientes de campo, revisión de obra y licencia comercial detallada en [evidencia y límites](evidence/plus.md).
+
 ## Ver la prueba
 
 Una única escena genera dos representaciones del mismo edificio. CadQuery hace los sólidos y su teselado. El STEP alimenta la planta DXF. El dibujo reabierto produce el PDF vectorial. Blender lee el GLB maestro, incorpora escenografía, calcula la visibilidad del sol por vértice y entrega una variante GLB junto al archivo de trabajo de Cycles. El render EXR se filtra en luz lineal con OIDN y se convierte a PNG mediante AgX. La lámina combina esa imagen y la planta. La web carga los controles de Three.js solo cuando se abre el modelo.
@@ -90,15 +118,14 @@ La [prueba de reconstrucción](evidence/terrain.md) incluye comandos reproducibl
 
 | Estado | Número |
 | --- | ---: |
-| Proyectos con uso probado localmente | 127 |
-| Pendientes | 2 |
-| Reserva, incluidas alternativas de una función existente | 14 |
-| Revisión de pesos o requisitos de IA | 18 |
+| Proyectos con uso probado localmente | 137 |
+| Reserva, incluidas alternativas de una función existente | 7 |
+| Revisión de pesos o requisitos de IA | 17 |
 | Excluidos de esta configuración | 6 |
 | Entradas repetidas de la segunda lista | 33 |
 | Total de entradas | 200 |
 
-El recuento de 127 incluye bibliotecas, herramientas, pruebas, enlaces nativos y pesos. Es una medida de cobertura local. La certificación de producción sigue abierta. Dos lotes de 100 referencias se reducen a 167 proyectos únicos. El archivo de licencia de referencia puede cubrir solo un componente o una de varias opciones. Para versiones concretas de ejecución se debe consultar THIRD_PARTY.md y los archivos de bloqueo. No se han descargado modelos generativos ni autorizado excepciones comerciales.
+El recuento de 137 incluye bibliotecas, herramientas, pruebas, enlaces nativos y pesos. Es una medida de cobertura local. La certificación de producción sigue abierta. Dos lotes de 100 referencias se reducen a 167 proyectos únicos. El archivo de licencia de referencia puede cubrir solo un componente o una de varias opciones. Para versiones concretas de ejecución se debe consultar THIRD_PARTY.md y los archivos de bloqueo. No se han descargado modelos generativos ni autorizado excepciones comerciales.
 
 ## Límites y evidencia
 
@@ -150,7 +177,7 @@ La prueba del panel usa una muestra privada con ocho módulos y mezcla conocida 
 
 ## Cadena de estudio con una escena privada
 
-La [prueba registrada](evidence/chain.json) cubre 127 de los 161 orígenes candidatos. El recuento incluye bibliotecas, pesos, preparación del entorno, programas y herramientas de validación usados en 22 etapas, incluida la generación inicial del conjunto. No equivale a 127 modelos de IA. Los nueve componentes que requerían ensayos separados ya participan en esta ruta. Se incorporaron ocho operaciones de otros proyectos del catálogo, con el alcance indicado en [el inventario](chain/registry.py). Hay 34 orígenes sin prueba integrada. Las seis exclusiones y las 33 repeticiones se contabilizan aparte.
+La [prueba base](evidence/chain.json) cubre 127 de los 161 orígenes candidatos. El recuento incluye bibliotecas, pesos, preparación del entorno, programas y herramientas de validación usados en 22 etapas, incluida la generación inicial del conjunto. No equivale a 127 modelos de IA. Los nueve componentes que requerían ensayos separados ya participan en esta ruta. Se incorporaron ocho operaciones de otros proyectos del catálogo, con el alcance indicado en [el inventario](chain/registry.py). Hay 34 orígenes sin prueba integrada. Las seis exclusiones y las 33 repeticiones se contabilizan aparte.
 
 El [orden de etapas](chain/graph.py) indica qué resultados consume cada operación. Cada etapa comprueba la integridad de las salidas anteriores y entrega archivos que se registran una sola vez. La edición de un precio en el visor actualiza el inventario y las vistas actuales. Para incorporar cambios a los archivos técnicos originales o modificar medidas se genera otra versión desde el JSON exportado. Las ediciones locales no se sincronizan entre vendedores.
 

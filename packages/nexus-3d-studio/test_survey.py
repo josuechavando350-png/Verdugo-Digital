@@ -102,8 +102,8 @@ class Counts(unittest.TestCase):
     def test_no_duplicate_execution(self):
         r=inventory.inventory()
         self.assertEqual((r["entries"],r["unique"],r["counts"]["repetido"]),(200,167,33))
-        self.assertEqual(r["counts"]["prueba local"],127)
-        self.assertEqual(len({row["repository"].lower() for row in r["rows"] if row["state"]=="prueba local"}),127)
+        self.assertEqual(r["counts"]["prueba local"],137)
+        self.assertEqual(len({row["repository"].lower() for row in r["rows"] if row["state"]=="prueba local"}),137)
         for row in r["rows"]:
             if row["state"]=="prueba local":
                 self.assertTrue(Path(row["code"]).is_file())

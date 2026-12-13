@@ -282,10 +282,11 @@ def generate(image:Path=typer.Argument(...,exists=True,dir_okay=False),project:s
 
 @app.command("estate")
 def estate(source:Path=typer.Argument(...,exists=True,dir_okay=False),project:str=typer.Option(...),
-           chain:bool=typer.Option(False,"--chain"),
+           chain:bool=typer.Option(False,"--chain"),plus:bool=typer.Option(False,"--plus"),
            demo_terrain:bool=typer.Option(False,"--demo-terrain"),
            capture:Path|None=typer.Option(None,"--capture",exists=True,file_okay=False)):
     """Crear un estudio local del conjunto a partir de un JSON privado."""
+    chain = chain or plus
     if (demo_terrain and capture) or ((demo_terrain or capture) and not chain):
         raise typer.BadParameter("Usa --chain y una sola fuente de terreno")
     from estate import produce
@@ -301,6 +302,9 @@ def estate(source:Path=typer.Argument(...,exists=True,dir_okay=False),project:st
     print(produce(source,location))
     if chain:
         print(link(location,demo_terrain,capture))
+        if plus:
+            from plus.run import build
+            print(json.dumps(build(location),indent=2))
 
 
 @app.command("chain-assets")
@@ -315,11 +319,34 @@ def chain_assets():
 
 
 @app.command("chain")
-def connect(project:str=typer.Option(...),demo_terrain:bool=typer.Option(False,"--demo-terrain"),
+def connect(project:str=typer.Option(...),plus:bool=typer.Option(False,"--plus"),demo_terrain:bool=typer.Option(False,"--demo-terrain"),
             capture:Path|None=typer.Option(None,"--capture",exists=True,file_okay=False)):
     """Completar una maqueta estate previamente verificada."""
     from chain.pipeline import link
     print(link(directory(project),demo_terrain,capture))
+    if plus:
+        extend(project)
+
+
+@app.command("plus-assets")
+def plus_assets():
+    """Preparar los recursos de la ampliación antes de abrir el proyecto."""
+    from plus.setup import install
+    print(install())
+
+
+@app.command("plus")
+def extend(project:str=typer.Option(...)):
+    """Ampliar una cadena validada sin repetir el render ni cambiar sus archivos."""
+    from plus.run import build
+    print(json.dumps(build(directory(project)),indent=2,ensure_ascii=False))
+
+
+@app.command("plus-check")
+def plus_check(project:str=typer.Option(...)):
+    """Verificar la cadena base y los resultados del visor ampliado."""
+    from plus.run import verify_project
+    print(json.dumps(verify_project(directory(project)),indent=2,ensure_ascii=False))
 
 
 @app.command("chain-check")
@@ -330,7 +357,7 @@ def chain_check(project:str=typer.Option(...)):
 
 
 @app.command("chain-video")
-def chain_video(project:str=typer.Option(...)):
+def chain_video(project:str=typer.Option(...),plus:bool=typer.Option(False,"--plus")):
     """Grabar el uso de una prueba sintética verificada con dos o más módulos."""
     from chain.offline import isolate
     isolate()
@@ -339,12 +366,17 @@ def chain_video(project:str=typer.Option(...)):
     report=receipt(folder)
     if report["mode"]!="demo" or report["units"]<2:
         raise ValueError("Se necesita una prueba sintética con al menos dos módulos")
-    target=folder/"demostracion"
+    source=folder/"chain/delivery/studio.html"
+    if plus:
+        from plus.run import verify_project
+        report["transfer"]=verify_project(folder)["viewer"]
+        source=folder/"plus/studio.html"
+    target=folder/("demostracion-plus" if plus else "demostracion")
     if target.exists() or target.is_symlink():
         raise FileExistsError("Demostración ya generada")
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         path=Path(tmp)
-        subprocess.run(["node","chain/showcase.mjs",folder/"chain/delivery/studio.html",path],
+        subprocess.run(["node","chain/showcase.mjs",source,path],
                        cwd=ROOT,timeout=420,check=True)
         data=json.loads((path/"showcase.json").read_bytes())
         if data['input']!=report['transfer'] or digest(path/'demostracion.mp4')!=data['video']:
@@ -353,12 +385,18 @@ def chain_video(project:str=typer.Option(...)):
 
 
 @app.command("chain-report")
-def chain_report(project:str=typer.Option(...)):
+def chain_report(project:str=typer.Option(...),plus:bool=typer.Option(False,"--plus")):
     """Emitir el inventario HTML de un proyecto verificado, sin datos personales."""
     from chain.receipt import receipt
     from chain.status import render
     from inventory import inventory
-    print(render(inventory(),receipt(directory(project))))
+    from chain.offline import isolate
+    isolate()
+    if plus:
+        from plus.report import report
+        print(report(directory(project)))
+    else:
+        print(render(inventory(extended=False),receipt(directory(project))))
 
 
 if __name__=="__main__":

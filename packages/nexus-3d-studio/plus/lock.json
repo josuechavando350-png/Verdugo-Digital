@@ -1,0 +1,132 @@
+{
+  "files": {
+    "10.license": {
+      "url": "https://raw.githubusercontent.com/facebookresearch/pytorch3d/590f1630a5c83e053d7f34af2b2c0b4cb3794282/LICENSE",
+      "sha256": "6da05663049417a91409fa349bfad5778ed56c9ef68226dde28dffd541481579"
+    },
+    "10.tgz": {
+      "url": "https://codeload.github.com/facebookresearch/pytorch3d/tar.gz/590f1630a5c83e053d7f34af2b2c0b4cb3794282",
+      "sha256": "bed6fca6061f0a845b87bdb4224564cc1d2f21d4037a03ddf56b6b8d8f64ce0d"
+    },
+    "34.license": {
+      "url": "https://raw.githubusercontent.com/NVIDIA/warp/b23ce6a75ef9bd67f3aa95f1c259fbcc3e3ccfd8/LICENSE.md",
+      "sha256": "47107323a174bfffeaffdc5b778152c3f9bdf66b2ecec4229542480d5937bcf9"
+    },
+    "34.tgz": {
+      "url": "https://codeload.github.com/NVIDIA/warp/tar.gz/b23ce6a75ef9bd67f3aa95f1c259fbcc3e3ccfd8",
+      "sha256": "3bdaa939ca13285f5160749dbc4a4c0007701082e10f8a83f2977a78ceba9fb3"
+    },
+    "35.license": {
+      "url": "https://raw.githubusercontent.com/guillaumeblanc/ozz-animation/744eb9d99f606eda849acb0b1204f7a3dc20bca1/LICENSE.md",
+      "sha256": "3ddd93e9888fe70b9d61675ceb1c4278a579dc67171678f015de114efe815852"
+    },
+    "35.tgz": {
+      "url": "https://codeload.github.com/guillaumeblanc/ozz-animation/tar.gz/744eb9d99f606eda849acb0b1204f7a3dc20bca1",
+      "sha256": "a29a8a014b571487d9a6dabebeed57627fc19bf1f0ebf531b0c76384840c3b74"
+    },
+    "74.license": {
+      "url": "https://raw.githubusercontent.com/PDAL/PDAL/7a7f3e3b31fd042e24e8648705346bd4e1ad6416/LICENSE.txt",
+      "sha256": "9ab1261b649806f4884539d5fd49d8f2c9a634762ee52f1ddd2330ef417f5cdf"
+    },
+    "74.tgz": {
+      "url": "https://codeload.github.com/PDAL/PDAL/tar.gz/7a7f3e3b31fd042e24e8648705346bd4e1ad6416",
+      "sha256": "2106728209a6b206ad96abf9b23399ad52f434f99cd80875c78c0e7ae782354c"
+    },
+    "75.license": {
+      "url": "https://raw.githubusercontent.com/potree/potree/b58a590ed6f1d2d19378f381149539b57f88416f/LICENSE",
+      "sha256": "e90db66e74cd5888d5bd8e254929f74835997f336d25372fcb824a7be53baf20"
+    },
+    "75.tgz": {
+      "url": "https://codeload.github.com/potree/potree/tar.gz/b58a590ed6f1d2d19378f381149539b57f88416f",
+      "sha256": "ea97e9b46615a3d69fd4c6cb8d56d322b0056090cf709a3936f94a225b917cc1"
+    },
+    "134.license": {
+      "url": "https://raw.githubusercontent.com/huxingyi/autoremesher/1068b15b6297fe530ff4f86a403e1b1365be322e/LICENSE",
+      "sha256": "1c334f5c8b5bf833d0be8c15566ac9180c12750b836d8e2fac88e9cb38c0e51e"
+    },
+    "137.license": {
+      "url": "https://raw.githubusercontent.com/princeton-vl/infinigen/3a33ea7191a9cece395eb572ee6136643b3c2a80/LICENSE",
+      "sha256": "e610a367a4cb695282366ffc5b669ed28e8b728ceac45e98f77aa77a7498559a"
+    },
+    "fern.py": {
+      "url": "https://raw.githubusercontent.com/princeton-vl/infinigen/3a33ea7191a9cece395eb572ee6136643b3c2a80/src/infinigen/assets/objects/small_plants/fern.py",
+      "sha256": "87153e0bff034dcfec3c0f9fab013424042310ae9284f78a4393a93f6cfb3b67"
+    },
+    "149.license": {
+      "url": "https://raw.githubusercontent.com/ZhengPeng7/BiRefNet/7982911c8eaf343995f73bf7d73f48a9a0e4fef6/LICENSE",
+      "sha256": "92a7089e0915fc32bc40067560b398f1e6a7a5958abd7d04eda393629a5acefb"
+    },
+    "README.md": {
+      "url": "https://huggingface.co/ZhengPeng7/BiRefNet/resolve/e2bf8e4460fc8fa32bba5ea4d94b3233d367b0e4/README.md",
+      "sha256": "ceac4a1bb69b807eac5510bff80ff5599f606ef7458bee3b54b68d866e868532"
+    },
+    "birefnet.py": {
+      "url": "https://huggingface.co/ZhengPeng7/BiRefNet/resolve/e2bf8e4460fc8fa32bba5ea4d94b3233d367b0e4/birefnet.py",
+      "sha256": "208771ae626f653d64128fbf2d6ac9f8e645c5cc5e286258a73ec3322bbfe5ef"
+    },
+    "BiRefNet_config.py": {
+      "url": "https://huggingface.co/ZhengPeng7/BiRefNet/resolve/e2bf8e4460fc8fa32bba5ea4d94b3233d367b0e4/BiRefNet_config.py",
+      "sha256": "e7b8c2a74f6cea6a59553d517f71d47f2c1d90e670a13416af17c25fe2f3dc52"
+    },
+    "model.safetensors": {
+      "url": "https://huggingface.co/ZhengPeng7/BiRefNet/resolve/e2bf8e4460fc8fa32bba5ea4d94b3233d367b0e4/model.safetensors",
+      "sha256": "9ab37426bf4de0567af6b5d21b16151357149139362e6e8992021b8ce356a154"
+    },
+    "134.AppImage": {
+      "url": "https://github.com/huxingyi/autoremesher/releases/download/1.2.0/autoremesher-1.2.0.AppImage",
+      "sha256": "7696394466412abef3eb06f1877bf28e7a670b99f241b384591ca04d2808e625"
+    },
+    "134.tag": {
+      "url": "https://raw.githubusercontent.com/huxingyi/autoremesher/1.2.0/LICENSE",
+      "sha256": "1c334f5c8b5bf833d0be8c15566ac9180c12750b836d8e2fac88e9cb38c0e51e"
+    },
+    "timm-1.0.32-py3-none-any.whl": {
+      "url": "https://files.pythonhosted.org/packages/d2/f7/de5b8fb7ec8c0594dc1424e81941e597d511473edcd68417fd5ba406a9db/timm-1.0.32-py3-none-any.whl",
+      "sha256": "62ed7f30d6826e4eef86d47e9d3f922282547343924dfd0e3d39467572a6d123",
+      "license": "timm-1.0.32.dist-info/licenses/LICENSE",
+      "license_sha256": "71b111620fa32c17a80ccd6db2da759d31a591e497d8b5f382174f59d1b59d49"
+    },
+    "einops-0.8.2-py3-none-any.whl": {
+      "url": "https://files.pythonhosted.org/packages/2a/09/f8d8f8f31e4483c10a906437b4ce31bdf3d6d417b73fe33f1a8b59e34228/einops-0.8.2-py3-none-any.whl",
+      "sha256": "54058201ac7087911181bfec4af6091bb59380360f069276601256a76af08193",
+      "license": "einops-0.8.2.dist-info/licenses/LICENSE",
+      "license_sha256": "30d984364296f51ffaecad4b01ee127e95250c5068918d4b66fc96206723e434"
+    },
+    "torchvision-0.29.1+cpu-cp312-cp312-manylinux_2_28_x86_64.whl": {
+      "url": "https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "sha256": "ef220d4b21878c58947851beb7337382897159105f012f0c9c07bf7e84174d7e",
+      "license": "torchvision-0.29.1+cpu.dist-info/LICENSE",
+      "license_sha256": "6502f676851cfe25f8af75531dfb32375b7325b73c37e7b43741fa422893e71d"
+    },
+    "55.license": {
+      "url": "https://raw.githubusercontent.com/buildingSMART/IDS-Audit-tool/4aee20d55cc329d785bf2c21abb2707902ff1a3d/LICENSE",
+      "sha256": "9066ba021f387b0da16c7c5b463644b365e2858c09e21edf406aaee87a6270fa"
+    },
+    "93.license": {
+      "url": "https://raw.githubusercontent.com/projectchrono/chrono/d3c616e221be073143e156a888b442a84d84264e/LICENSE",
+      "sha256": "5f625eb4c9e0ddf86db9d1ed9b6adb5b30296ea81919282b2f38c977136bf079"
+    },
+    "chrono.tag": {
+      "url": "https://raw.githubusercontent.com/projectchrono/chrono/10.0.0/LICENSE",
+      "sha256": "5f625eb4c9e0ddf86db9d1ed9b6adb5b30296ea81919282b2f38c977136bf079"
+    },
+    "ids.zip": {
+      "url": "https://api.nuget.org/v3-flatcontainer/ids-tool.commandline/1.0.125/ids-tool.commandline.1.0.125.nupkg",
+      "sha256": "bd5f29041b3ab9f690692faf88761ec855e64d9b6e12a085e4e53dd3f9fbb9c6"
+    },
+    "runtime.tgz": {
+      "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/8.0.34/dotnet-runtime-8.0.34-linux-x64.tar.gz",
+      "sha256": "eeeccf584ed7f114294eb8feec068f995573c9c2fe058294b5f46df46bbbd10c",
+      "license_sha256": "cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310"
+    },
+    "chrono.conda": {
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/pychrono-10.0.0-py312h3a49c4c_0.conda",
+      "sha256": "c8b8d1d237c4e1f41cca0b37340351473d6652085546fa6ab365dce328f87b1c"
+    },
+    "core.conda": {
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/chrono-10.0.0-py312h14c7f5c_0.conda",
+      "sha256": "56d1c396c2cc46500685025496e6b04825b521ebea1f3a3bbf391dcf0d22bc7a"
+    }
+  },
+  "executable": "23a1e3a68140b3e6040630c534e41fbef6076c802c33401b9c08f03b96767797"
+}

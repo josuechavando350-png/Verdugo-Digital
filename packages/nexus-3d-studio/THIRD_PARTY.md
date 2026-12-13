@@ -190,3 +190,26 @@ La [lista de archivos](chain/addons.json) fija la revisión y el SHA-256 de las 
 | KhronosGroup/glTF-Sample-Viewer | ff8138a7fde653099082a85ec1fb2044e0e3fe52 | [Apache-2.0](https://github.com/KhronosGroup/glTF-Sample-Viewer/blob/ff8138a7fde653099082a85ec1fb2044e0e3fe52/LICENSE.md) | Consulta del árbol de escena y nombres de propiedades de materiales |
 
 La versión de OpenVDB cargada desde el sistema usa la licencia MPL-2.0, distinta de la revisión de catálogo. El archivo LICENSE de v10.0.1 tiene SHA-256 1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5. Los hashes de la versión ejecutable de texture-synthesis y del archivo de distribución constan en [el instalador](chain/addons.py). El visor aplica el recurso generado a la costa conceptual. La textura no representa el sitio levantado.
+
+## Ampliación local de la cadena
+
+Las referencias de ejecución están fijadas por URL y SHA-256 en [plus/lock.json](plus/lock.json). El perfil utiliza componentes específicos del catálogo. Los binarios, el código descargado y los pesos de trabajo quedan en el agente. Se conservan los archivos de licencia junto a las herramientas. La identificación de licencias directas no sustituye la revisión de todas las dependencias y condiciones para redistribuir.
+
+| ID | Origen y versión | Componente ejecutado | Licencia consultada |
+|---:|---|---|---|
+| 10 | facebookresearch/pytorch3d 590f1630a5c8 | Transformaciones diferenciables de cámara | [BSD](https://raw.githubusercontent.com/facebookresearch/pytorch3d/590f1630a5c83e053d7f34af2b2c0b4cb3794282/LICENSE) |
+| 34 | NVIDIA/warp b23ce6a75ef9 | Intersección rayo y triángulo en cabeceras C++, solo CPU | [Apache-2.0](https://raw.githubusercontent.com/NVIDIA/warp/b23ce6a75ef9bd67f3aa95f1c259fbcc3e3ccfd8/LICENSE.md) |
+| 35 | guillaumeblanc/ozz-animation 744eb9d99f60 | Interpolación de vectores y cuaterniones | [MIT](https://raw.githubusercontent.com/guillaumeblanc/ozz-animation/744eb9d99f606eda849acb0b1204f7a3dc20bca1/LICENSE.md) |
+| 55 | buildingSMART/IDS-Audit-tool 4aee20d55cc3 | ids-tool.CommandLine 1.0.125 e ids-lib 1.0.124 | [MIT](https://raw.githubusercontent.com/buildingSMART/IDS-Audit-tool/4aee20d55cc329d785bf2c21abb2707902ff1a3d/LICENSE) |
+| 74 | PDAL/PDAL 7a7f3e3b31fd | LeExtractor para lectura binaria de LAS 1.2 | [BSD](https://raw.githubusercontent.com/PDAL/PDAL/7a7f3e3b31fd042e24e8648705346bd4e1ad6416/LICENSE.txt) |
+| 75 | potree/potree b58a590ed6f1 | LASExporter con la ruta de Three.js adaptada | [BSD](https://raw.githubusercontent.com/potree/potree/b58a590ed6f1d2d19378f381149539b57f88416f/LICENSE) |
+| 93 | projectchrono/chrono 10.0.0 | Chrono y PyChrono para el movimiento angular | [BSD](https://raw.githubusercontent.com/projectchrono/chrono/10.0.0/LICENSE) |
+| 134 | huxingyi/autoremesher 1.2.0 | Ejecutable independiente de Linux | [MIT](https://raw.githubusercontent.com/huxingyi/autoremesher/1.2.0/LICENSE) |
+| 137 | princeton-vl/infinigen 3a33ea7191a9 | Funciones de Beining Han para curvatura y separación de hojas, sin bpy | [BSD](https://raw.githubusercontent.com/princeton-vl/infinigen/3a33ea7191a9cece395eb572ee6136643b3c2a80/LICENSE) |
+| 149 | ZhengPeng7/BiRefNet 7982911c8eaf | Código de referencia de BiRefNet | [MIT](https://raw.githubusercontent.com/ZhengPeng7/BiRefNet/7982911c8eaf343995f73bf7d73f48a9a0e4fef6/LICENSE) |
+
+BiRefNet se ejecuta con el código de inferencia y los [pesos de la ficha MIT](https://huggingface.co/ZhengPeng7/BiRefNet/blob/e2bf8e4460fc8fa32bba5ea4d94b3233d367b0e4/README.md) en el mismo commit fijado de Hugging Face. La clase local revisada recibe los 754 tensores de un solo archivo safetensors verificado con carga estricta. No se usa resolución dinámica de código remoto ni pesos adicionales de backbone.
+
+El perfil incluye las dependencias de ejecución timm 1.0.32 (Apache-2.0), einops 0.8.2 (MIT), torchvision 0.29.1+cpu (BSD-3-Clause) y .NET Runtime 8.0.34 (MIT). Los archivos LICENSE exactos se verifican dentro de [cada distribución fijada](plus/lock.json). El runtime de .NET incluye ThirdPartyNotices.txt. PyChrono y Chrono proceden de conda-forge para CPython 3.12. Se extraen únicamente las bibliotecas requeridas sin los datos y escenas de ejemplo.
+
+AutoRemesher se ejecuta como CLI independiente con sus bibliotecas Qt 5 e ICU sin modificar. El complemento offscreen lo aporta el sistema. El uso de Warp se limita a la ruta de intersección nativa de CPU. Se excluye el paquete de aceleración CUDA. No se incluye ninguno de estos motores ni sus binarios en la descarga del visor.
