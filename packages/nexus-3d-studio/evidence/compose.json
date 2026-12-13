@@ -1,0 +1,102 @@
+{
+  "fecha": "2026-12-12",
+  "alcance": "Compositor de conjuntos. No ejecuta la cadena.",
+  "entorno": {
+    "sistema": "Linux x86-64, 2 núcleos, sin GPU",
+    "python": "3.12.3",
+    "paquetes": {
+      "pydantic": "2.13.4",
+      "shapely": "2.2.0",
+      "ezdxf": "1.4.5",
+      "matplotlib": "3.10.8",
+      "cadquery": "2.7.0",
+      "numpy": "2.3.5"
+    },
+    "instalacion": [
+      "uv sync --locked",
+      "npm ci --ignore-scripts --no-audit --no-fund"
+    ]
+  },
+  "pedido_objetivo": {
+    "proyecto": "marea-40",
+    "departamentos": 40,
+    "modulos": 10,
+    "niveles": 4,
+    "albercas": 2,
+    "fragmentos_sin_interpretar": 0,
+    "terreno_m": [
+      102.0,
+      43.6
+    ],
+    "terreno_m2": 4447.2,
+    "huella_m2": 1792.4,
+    "altura_m": 13.6,
+    "tipo": "2RL",
+    "modulo_m": [
+      8.4,
+      12.4
+    ],
+    "terraza_m": 3.2,
+    "habitaciones": 7,
+    "muebles": 45,
+    "sha256": {
+      "site.json": "d2591ace7c371f149b630f0b07cb79251f66a859bf659d66f7ddc4e810506be5",
+      "programa.json": "ba7a0c64d18374f341c6f75fa397d92e131dd6590079e95ea347b87b767d6a25",
+      "inventario.csv": "9634a3fbe74bde54337a689ff820464d3971a15cc5f3b6e6bc0a0004669557c9",
+      "interior-2RL.json": "272c9714e10fafe9acd75b6d13e1b66016c3e65650e573cabde1163a6ff032f4",
+      "interior-2RL.glb": "e35ce15c6a734be8ee3b5707b999c7989ee8857c3595a8c5b4d3ce1b08fdf65b"
+    }
+  },
+  "pruebas": {
+    "unitarias": "python -m unittest test_compose: 9 pruebas, correctas",
+    "junto_a_existentes": "test_compose test_estate test_studio: 22 pruebas, correctas",
+    "barrido": {
+      "combinaciones_validas": 21002,
+      "plantas_rechazadas": 0,
+      "descripcion": "Recámaras 1 a 3, dos niveles de acabado, anchos cada 7 cm y fondos cada 23 cm hasta 14 x 16 m, con y sin albercas",
+      "holguras_minimas_m": {
+        "pie de cama principal": 0.7,
+        "pie de cama 2": 0.7,
+        "pie de cama 3": 0.7,
+        "isla a muro": 0.96,
+        "paso junto al comedor": 0.965,
+        "mesa de centro a consola": 0.44
+      }
+    },
+    "repetible": "Dos ejecuciones con el mismo proyecto repiten byte a byte JSON, CSV, GLB y PNG. El DXF cambia por su fecha de escritura."
+  },
+  "gltf_validator": {
+    "version": "2.0.0-dev.3.10",
+    "archivo": "interior-2RL.glb",
+    "errores": 0,
+    "advertencias": 0,
+    "informativos": 0,
+    "sugerencias": 0,
+    "llamadas_de_dibujo": 11,
+    "triangulos": 132,
+    "nota": "Los nodos comparten un cubo unitario; las medidas van en la escala de cada nodo."
+  },
+  "cad_de_la_cadena": {
+    "funcion": "estate.build(estate.solids(site))",
+    "solidos": 904,
+    "segundos": 6.9,
+    "step_bytes": 16309831,
+    "glb_bytes": 785292,
+    "envolvente_step_m": [
+      94.0,
+      35.6,
+      13.6
+    ],
+    "diferencia_maxima_step_glb_mm": 0.0015,
+    "advertencias_de_auditoria": 0
+  },
+  "base_del_repositorio": "python -m unittest discover -s tests: 831 pruebas con 3 fallas y 1 error en test_closed_loop antes de este cambio. Este cambio no toca ese código.",
+  "no_ejecutado": [
+    "n3d product ni las etapas chain, plus y forge",
+    "Render de Blender 4.3.2 de la cadena",
+    "Carga de la planta en el visor",
+    "Android físico",
+    "Revisión profesional de la planta",
+    "Revisión de licencias: no se agregan fuentes nuevas"
+  ]
+}
